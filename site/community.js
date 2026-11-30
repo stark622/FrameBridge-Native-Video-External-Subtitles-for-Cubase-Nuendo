@@ -10,6 +10,7 @@
   var labels = section.dataset;
   var widgetId = null;
   var turnstileToken = '';
+  var challengeToken = '';
 
   function say(text, bad) {
     status.textContent = text || '';
@@ -52,8 +53,8 @@
 
   function loadTurnstile(sitekey) {
     if (!sitekey) {
-      submit.disabled = true;
-      say(labels.unavailable, true);
+      submit.disabled = !challengeToken;
+      if (!challengeToken) say(labels.unavailable, true);
       return;
     }
     var script = document.createElement('script');
@@ -76,12 +77,21 @@
 
   fetch('/api/community', { headers: { Accept: 'application/json' } })
     .then(function (response) { if (!response.ok) throw new Error('load'); return response.json(); })
-    .then(function (data) { render(Array.isArray(data.messages) ? data.messages : []); loadTurnstile(data.turnstileSiteKey || ''); })
+    .then(function (data) { challengeToken = data.challengeToken || ''; render(Array.isArray(data.messages) ? data.messages : []); loadTurnstile(data.turnstileSiteKey || ''); })
     .catch(function () { render([]); submit.disabled = true; say(labels.unavailable, true); });
 
+  function renewChallenge() {
+    fetch('/api/community', { headers: { Accept: 'application/json' } })
+      .then(function (response) { if (!response.ok) throw new Error('challenge'); return response.json(); })
+      .then(function (data) {
+        challengeToken = data.challengeToken || '';
+        if (widgetId == null) submit.disabled = !challengeToken;
+      })
+      .catch(function () { if (widgetId == null) submit.disabled = true; });
+  }
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    if (!turnstileToken) return say(labels.error, true);
+    if (!turnstileToken && !challengeToken) return say(labels.error, true);
     submit.disabled = true;
     say(labels.sending);
     var data = new FormData(form);
@@ -90,7 +100,7 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         type: data.get('type'), name: data.get('name'), email: data.get('email'), website: data.get('website'),
-        message: data.get('message'), company: data.get('company'), turnstile: turnstileToken,
+        message: data.get('message'), company: data.get('company'), turnstile: turnstileToken, challenge: challengeToken,
       }),
     }).then(function (response) { if (!response.ok) throw new Error('submit'); return response.json(); })
       .then(function () {
@@ -98,11 +108,13 @@
         say(labels.sent);
         turnstileToken = '';
         if (window.turnstile && widgetId != null) window.turnstile.reset(widgetId);
+        else renewChallenge();
       })
       .catch(function () {
         say(labels.error, true);
         turnstileToken = '';
         if (window.turnstile && widgetId != null) window.turnstile.reset(widgetId);
+        else renewChallenge();
       });
   });
 })();
