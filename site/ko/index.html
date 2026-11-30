@@ -54,6 +54,7 @@
       <a href="#compatibility">호환성</a>
       <a href="#pricing">가격</a>
       <a href="#faq">FAQ</a>
+      <a href="#community">후기 및 질문</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -311,7 +312,36 @@
       </details>
     </div>
   </section>
-
+  <section id="community" class="alt" data-review="후기" data-question="질문" data-website="웹사이트" data-reply="Roman Aksonov의 답변" data-sending="보내는 중…" data-sent="승인 요청을 보냈습니다. 감사합니다." data-error="메시지를 보낼 수 없습니다. 입력 항목과 스팸 방지를 확인한 후 다시 시도해 주세요." data-unavailable="메시지 기능을 일시적으로 사용할 수 없습니다.">
+    <div class="wrap">
+      <h2>후기 및 질문</h2>
+      <p class="section-lead">FrameBridge 후기를 남기거나 질문해 주세요. 메시지는 승인된 후에만 표시되며 Roman Aksonov의 답변도 함께 표시됩니다.</p>
+      <div class="community-grid">
+        <form class="community-form card" data-feed-scope="global">
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>메시지 유형<select name="type"><option value="review">후기</option><option value="question">질문</option></select></label>
+            <label>이름<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>이메일(선택 사항)<input name="email" type="email" maxlength="160"></label>
+            <label>업무용 웹사이트(선택 사항)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>메시지<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+          <p class="fine">이메일은 답변에만 사용되며 공개되지 않습니다. 이름, 업무용 웹사이트 및 메시지는 승인 후 공개될 수 있습니다.</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>승인 요청 보내기</button>
+          <p class="fine">Cloudflare Turnstile로 보호됩니다.</p>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed" data-feed-scope="global">
+          <h3>게시된 메시지</h3>
+          <div class="card empty-state"><p>아직 후기나 질문이 없습니다</p></div>
+          <div class="community-feed-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -322,6 +352,7 @@
       <a href="/eula">최종 사용자 라이선스</a>
       <a href="/notice">타사 고지</a>
       <a href="/compatibility">호환성</a>
+      <a href="#community">후기 및 질문</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -329,8 +360,15 @@
       <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
       <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
     </div>
+    <div id="contact" class="footer-contact">
+      <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+      <div>
     <p>법률 문서와 호환성 안내는 영문으로만 제공되며, 영문판이 우선합니다.</p>
-    <p id="contact">연락처: Roman Aksonov, 더빙·보이스오버 사운드 엔지니어, FrameBridge 개발자 — 우크라이나. 결제는 Creem이 처리합니다.</p>
+        <p>Roman Aksonov, 더빙·보이스오버 사운드 엔지니어이자 FrameBridge 독립 개발자 — 우크라이나 키이우.</p>
+        <p>결제는 Merchant of Record인 Creem이 처리합니다.</p>
+        <p><a href="/legal-notice.html">법적 고지</a></p>
+      </div>
+    </div>
     <p>지원: stark622@ukr.net</p>
     <p>FrameBridge는 독립 소프트웨어이며 Steinberg와 제휴 관계가 없고, Steinberg의 후원이나 승인을 받지 않았습니다. Cubase와 Nuendo는 각 소유자의 상표입니다. FFmpeg는 Fabrice Bellard의 상표입니다. 제3자 영상은 동영상 호환성과 자막 표시를 보여 주기 위한 목적으로만 사용되었습니다. 원본 자료에 대한 모든 권리는 각 저작권자에게 있습니다. FrameBridge에는 제3자 영상이 포함되어 있지 않습니다. 클립에 사용된 공개 라이선스 영화: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
     <p>© 2026 FrameBridge</p>
@@ -526,11 +564,15 @@
   if (!d) return;
   d.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[data-lang]') : null;
-    if (a) { try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {} }
+    if (a) {
+      if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+      try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {}
+    }
   });
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
+<script src="/community.js?v=1" defer></script>
 </body>
 </html>

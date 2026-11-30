@@ -54,6 +54,7 @@
       <a href="#compatibility">兼容性</a>
       <a href="#pricing">价格</a>
       <a href="#faq">常见问题</a>
+      <a href="#community">评价与问题</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -311,7 +312,36 @@
       </details>
     </div>
   </section>
-
+  <section id="community" class="alt" data-review="评价" data-question="问题" data-website="网站" data-reply="Roman Aksonov 的回复" data-sending="正在发送…" data-sent="已提交审核。谢谢。" data-error="无法发送消息。请检查字段和反垃圾验证后重试。" data-unavailable="消息功能暂时不可用。">
+    <div class="wrap">
+      <h2>评价与问题</h2>
+      <p class="section-lead">留下对 FrameBridge 的评价或提出问题。消息仅在审核后显示；Roman Aksonov 的回复会与消息一起显示。</p>
+      <div class="community-grid">
+        <form class="community-form card" data-feed-scope="global">
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>消息类型<select name="type"><option value="review">评价</option><option value="question">问题</option></select></label>
+            <label>姓名<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>电子邮件（可选）<input name="email" type="email" maxlength="160"></label>
+            <label>专业网站（可选）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>消息<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+          <p class="fine">您的电子邮件仅用于回复，绝不会公开。您的姓名、专业网站和消息可在审核后公开。</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>提交审核</button>
+          <p class="fine">受 Cloudflare Turnstile 保护。</p>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed" data-feed-scope="global">
+          <h3>已发布消息</h3>
+          <div class="card empty-state"><p>暂无评价或问题</p></div>
+          <div class="community-feed-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -322,6 +352,7 @@
       <a href="/eula">最终用户许可</a>
       <a href="/notice">第三方声明</a>
       <a href="/compatibility">兼容性</a>
+      <a href="#community">评价与问题</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -329,8 +360,15 @@
       <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
       <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
     </div>
+    <div id="contact" class="footer-contact">
+      <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+      <div>
     <p>法律文件和兼容性说明仅提供英文版本，以英文版本为准。</p>
-    <p id="contact">联系人：Roman Aksonov，配音与旁白录音师，FrameBridge 开发者 — 乌克兰。付款由 Creem 处理。</p>
+        <p>Roman Aksonov，配音与旁白录音师、FrameBridge 独立开发者 — 乌克兰基辅。</p>
+        <p>付款由 Creem 作为 Merchant of Record 处理。</p>
+        <p><a href="/legal-notice.html">法律声明</a></p>
+      </div>
+    </div>
     <p>支持： stark622@ukr.net</p>
     <p>FrameBridge 是独立软件，与 Steinberg 无关联，也未获得 Steinberg 的赞助或认可。Cubase 和 Nuendo 是其各自所有者的商标。FFmpeg 是 Fabrice Bellard 的商标。 第三方影音片段仅用于演示视频兼容性和字幕显示。原始素材的全部权利归各自的版权所有者所有。FrameBridge 不包含任何第三方影音素材。 片段中使用的开放授权影片：Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
     <p>© 2026 FrameBridge</p>
@@ -526,11 +564,15 @@
   if (!d) return;
   d.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[data-lang]') : null;
-    if (a) { try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {} }
+    if (a) {
+      if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+      try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {}
+    }
   });
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
+<script src="/community.js?v=1" defer></script>
 </body>
 </html>

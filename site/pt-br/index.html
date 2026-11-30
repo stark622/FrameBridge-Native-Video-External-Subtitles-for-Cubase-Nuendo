@@ -54,6 +54,7 @@
       <a href="#compatibility">Compatibilidade</a>
       <a href="#pricing">Preço</a>
       <a href="#faq">Dúvidas</a>
+      <a href="#community">Avaliações e perguntas</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -311,7 +312,36 @@
       </details>
     </div>
   </section>
-
+  <section id="community" class="alt" data-review="Avaliação" data-question="Pergunta" data-website="Site" data-reply="Resposta de Roman Aksonov" data-sending="Enviando…" data-sent="Enviado para aprovação. Obrigado." data-error="Não foi possível enviar a mensagem. Verifique os campos e a proteção antispam e tente novamente." data-unavailable="As mensagens estão temporariamente indisponíveis.">
+    <div class="wrap">
+      <h2>Avaliações e perguntas</h2>
+      <p class="section-lead">Deixe uma avaliação do FrameBridge ou faça uma pergunta. As mensagens aparecem somente após aprovação; as respostas de Roman Aksonov são exibidas junto delas.</p>
+      <div class="community-grid">
+        <form class="community-form card" data-feed-scope="global">
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>Tipo de mensagem<select name="type"><option value="review">Avaliação</option><option value="question">Pergunta</option></select></label>
+            <label>Nome<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>E-mail (opcional)<input name="email" type="email" maxlength="160"></label>
+            <label>Site profissional (opcional)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>Mensagem<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+          <p class="fine">Seu e-mail é usado apenas para responder e nunca é publicado. Seu nome, site profissional e mensagem podem ser publicados após aprovação.</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>Enviar para aprovação</button>
+          <p class="fine">Protegido pelo Cloudflare Turnstile.</p>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed" data-feed-scope="global">
+          <h3>Mensagens publicadas</h3>
+          <div class="card empty-state"><p>Ainda não há avaliações nem perguntas</p></div>
+          <div class="community-feed-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -322,6 +352,7 @@
       <a href="/eula">Licença de usuário final</a>
       <a href="/notice">Avisos de terceiros</a>
       <a href="/compatibility">Compatibilidade</a>
+      <a href="#community">Avaliações e perguntas</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -329,8 +360,15 @@
       <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
       <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
     </div>
+    <div id="contact" class="footer-contact">
+      <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+      <div>
     <p>Os documentos legais e as notas de compatibilidade estão disponíveis apenas em inglês; prevalece a versão em inglês.</p>
-    <p id="contact">Contato: Roman Aksonov, engenheiro de som de dublagem e locução, desenvolvedor do FrameBridge — Ucrânia. Os pagamentos são processados pela Creem.</p>
+        <p>Roman Aksonov, engenheiro de som de dublagem e locução e desenvolvedor independente do FrameBridge — Kyiv, Ucrânia.</p>
+        <p>Os pagamentos são processados pela Creem como Merchant of Record.</p>
+        <p><a href="/legal-notice.html">Aviso legal</a></p>
+      </div>
+    </div>
     <p>Suporte: stark622@ukr.net</p>
     <p>O FrameBridge é um software independente e não é afiliado, patrocinado nem endossado pela Steinberg. Cubase e Nuendo são marcas comerciais de seu respectivo proprietário. FFmpeg é uma marca comercial de Fabrice Bellard. Trechos audiovisuais de terceiros são exibidos apenas para demonstrar a compatibilidade de vídeo e a exibição de legendas. Todos os direitos sobre o material original pertencem aos respectivos titulares. O FrameBridge não inclui material de terceiros. Filmes livres nos clipes: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
     <p>© 2026 FrameBridge</p>
@@ -526,11 +564,15 @@
   if (!d) return;
   d.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[data-lang]') : null;
-    if (a) { try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {} }
+    if (a) {
+      if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+      try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {}
+    }
   });
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
+<script src="/community.js?v=1" defer></script>
 </body>
 </html>

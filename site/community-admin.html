@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Community moderation — FrameBridge</title>
+  <link rel="stylesheet" href="/style.css?v=20261201-community">
+  <style>
+    .moderation{max-width:1000px;margin:90px auto;padding:0 24px}.moderation-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:22px 0}.moderation-bar label{display:grid;gap:6px;flex:1;min-width:260px}.moderation-bar input,.moderation textarea{padding:11px 13px;border:1px solid var(--hair-2);border-radius:10px;background:rgba(0,0,0,.22);color:var(--text);font:inherit}.moderation-list{display:grid;gap:16px}.moderation-item{padding:20px}.moderation-meta{color:var(--muted);font-size:13px}.moderation-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.moderation textarea{width:100%;box-sizing:border-box;margin-top:14px}.moderation-status{min-height:24px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<main class="moderation">
+  <h1>Community moderation</h1>
+  <p class="moderation-status" id="status"></p>
+  <div class="moderation-bar">
+    <label>Admin key<input id="key" type="password" autocomplete="current-password"></label>
+    <button class="btn btn-primary" id="pending" type="button">Pending</button>
+    <button class="btn btn-ghost" id="approved" type="button">Published</button>
+  </div>
+  <div class="moderation-list" id="list"></div>
+</main>
+<script src="/community-admin.js?v=1" defer></script>
+</body>
+</html>

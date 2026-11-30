@@ -54,6 +54,7 @@
       <a href="#compatibility">Uyumluluk</a>
       <a href="#pricing">Fiyat</a>
       <a href="#faq">SSS</a>
+      <a href="#community">Yorumlar ve sorular</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -311,7 +312,36 @@
       </details>
     </div>
   </section>
-
+  <section id="community" class="alt" data-review="Yorum" data-question="Soru" data-website="Web sitesi" data-reply="Roman Aksonov’un yanıtı" data-sending="Gönderiliyor…" data-sent="Onaya gönderildi. Teşekkürler." data-error="Mesaj gönderilemedi. Alanları ve spam korumasını kontrol edip yeniden deneyin." data-unavailable="Mesajlar geçici olarak kullanılamıyor.">
+    <div class="wrap">
+      <h2>Yorumlar ve sorular</h2>
+      <p class="section-lead">FrameBridge hakkında yorum bırakın veya soru sorun. Mesajlar yalnızca onaylandıktan sonra görünür; Roman Aksonov’un yanıtları mesajlarla birlikte gösterilir.</p>
+      <div class="community-grid">
+        <form class="community-form card" data-feed-scope="global">
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>Mesaj türü<select name="type"><option value="review">Yorum</option><option value="question">Soru</option></select></label>
+            <label>Ad<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>E-posta (isteğe bağlı)<input name="email" type="email" maxlength="160"></label>
+            <label>Profesyonel web sitesi (isteğe bağlı)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>Mesaj<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+          <p class="fine">E-posta adresiniz yalnızca yanıt vermek için kullanılır ve asla yayımlanmaz. Adınız, profesyonel web siteniz ve mesajınız onaydan sonra yayımlanabilir.</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>Onaya gönder</button>
+          <p class="fine">Cloudflare Turnstile ile korunmaktadır.</p>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed" data-feed-scope="global">
+          <h3>Yayımlanan mesajlar</h3>
+          <div class="card empty-state"><p>Henüz yorum veya soru yok</p></div>
+          <div class="community-feed-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -322,6 +352,7 @@
       <a href="/eula">Son Kullanıcı Lisansı</a>
       <a href="/notice">Üçüncü taraf bildirimleri</a>
       <a href="/compatibility">Uyumluluk</a>
+      <a href="#community">Yorumlar ve sorular</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -329,8 +360,15 @@
       <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
       <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
     </div>
+    <div id="contact" class="footer-contact">
+      <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+      <div>
     <p>Yasal belgeler ve uyumluluk notları yalnızca İngilizce olarak sunulur; İngilizce sürüm esas alınır.</p>
-    <p id="contact">İletişim: Roman Aksonov, dublaj ve seslendirme ses mühendisi, FrameBridge geliştiricisi — Ukrayna. Ödemeler Creem üzerinden alınır.</p>
+        <p>Roman Aksonov, dublaj ve seslendirme ses mühendisi ve bağımsız FrameBridge geliştiricisi — Kyiv, Ukrayna.</p>
+        <p>Ödemeler Merchant of Record olarak Creem tarafından işlenir.</p>
+        <p><a href="/legal-notice.html">Yasal bildirim</a></p>
+      </div>
+    </div>
     <p>Destek: stark622@ukr.net</p>
     <p>FrameBridge bağımsız bir yazılımdır; Steinberg ile bağlantılı değildir, Steinberg tarafından desteklenmez veya onaylanmaz. Cubase ve Nuendo, ilgili sahibinin ticari markalarıdır. FFmpeg, Fabrice Bellard’ın ticari markasıdır. Üçüncü taraflara ait görsel-işitsel içerik yalnızca video uyumluluğunu ve altyazı gösterimini tanıtmak için gösterilmektedir. Orijinal materyalin tüm hakları ilgili hak sahiplerine aittir. FrameBridge üçüncü taraf içerik içermez. Kliplerdeki serbest lisanslı filmler: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
     <p>© 2026 FrameBridge</p>
@@ -526,11 +564,15 @@
   if (!d) return;
   d.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[data-lang]') : null;
-    if (a) { try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {} }
+    if (a) {
+      if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+      try { localStorage.setItem('fb-lang', a.getAttribute('data-lang')); } catch (x) {}
+    }
   });
   document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
+<script src="/community.js?v=1" defer></script>
 </body>
 </html>
