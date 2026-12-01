@@ -35,12 +35,6 @@ export async function ensureCommunityTables(db) {
     window_start INTEGER NOT NULL,
     count INTEGER NOT NULL
   )`).run();
-  await db.prepare(`CREATE TABLE IF NOT EXISTS community_challenges (
-    token TEXT PRIMARY KEY,
-    created_at INTEGER NOT NULL,
-    expires_at INTEGER NOT NULL,
-    fingerprint TEXT NOT NULL
-  )`).run();
   ready = true;
 }
 
@@ -58,18 +52,11 @@ function cleanWebsite(value) {
   }
 }
 
-async function fingerprint(request, env) {
+async function fingerprint(request, secret) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const ua = clip(request.headers.get('User-Agent'), 240);
-  const input = new TextEncoder().encode(`${ip}\n${ua}`);
-  const secret = clip(env.COMMENTS_RATE_SALT, 256);
-  let signed;
-  if (secret) {
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    signed = await crypto.subtle.sign('HMAC', key, input);
-  } else {
-    signed = await crypto.subtle.digest('SHA-256', input);
-  }
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signed = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${ip}\n${ua}`));
   return [...new Uint8Array(signed)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
@@ -85,23 +72,6 @@ async function limited(db, fp, now) {
   }
   await db.prepare('DELETE FROM community_rate WHERE window_start < ?').bind(now - 48 * hour).run();
   return false;
-}
-
-async function issueChallenge(db, fp, now) {
-  const token = crypto.randomUUID() + crypto.randomUUID();
-  await db.prepare('DELETE FROM community_challenges WHERE expires_at < ?').bind(now).run();
-  await db.prepare('INSERT INTO community_challenges(token, created_at, expires_at, fingerprint) VALUES(?,?,?,?)')
-    .bind(token, now, now + 15 * 60 * 1000, fp).run();
-  return token;
-}
-
-async function verifyChallenge(db, token, fp, now) {
-  token = clip(token, 100);
-  if (!token) return false;
-  const row = await db.prepare('SELECT created_at, expires_at, fingerprint FROM community_challenges WHERE token = ?').bind(token).first();
-  if (!row || row.fingerprint !== fp || row.expires_at < now || now - row.created_at < 1500) return false;
-  await db.prepare('DELETE FROM community_challenges WHERE token = ?').bind(token).run();
-  return true;
 }
 
 async function verifyTurnstile(token, request, env) {
@@ -123,19 +93,15 @@ async function verifyTurnstile(token, request, env) {
   }
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ env }) {
   if (!env.DB) return json({ error: 'storage_unavailable' }, 503);
   await ensureCommunityTables(env.DB);
-  const now = Date.now();
-  const fp = await fingerprint(request, env);
-  const challengeToken = await issueChallenge(env.DB, fp, now);
   const { results } = await env.DB.prepare(`SELECT id, type, name, website, message, reply, created_at, replied_at
     FROM community_messages WHERE status = 'approved' ORDER BY approved_at DESC, id DESC LIMIT 100`).all();
   return json({
     messages: results || [],
     turnstileSiteKey: clip(env.TURNSTILE_SITE_KEY, 128),
-    challengeToken,
-  }, 200, { 'Cache-Control': 'no-store' });
+  }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -155,17 +121,15 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'invalid_fields' }, 400);
   }
 
+  const rateSecret = clip(env.COMMENTS_RATE_SALT || env.COMMENTS_ADMIN_KEY, 256);
+  if (!rateSecret) return json({ error: 'configuration_required' }, 503);
   await ensureCommunityTables(env.DB);
+  const turnstile = await verifyTurnstile(clip(body && body.turnstile, 2048), request, env);
+  if (!turnstile.configured) return json({ error: 'configuration_required' }, 503);
+  if (!turnstile.success) return json({ error: 'antispam_failed' }, 400);
+
+  const fp = await fingerprint(request, rateSecret);
   const now = Date.now();
-  const fp = await fingerprint(request, env);
-  const turnstileEnabled = Boolean(env.TURNSTILE_SITE_KEY || env.TURNSTILE_SECRET_KEY);
-  if (turnstileEnabled) {
-    const turnstile = await verifyTurnstile(clip(body && body.turnstile, 2048), request, env);
-    if (!turnstile.configured) return json({ error: 'configuration_required' }, 503);
-    if (!turnstile.success) return json({ error: 'antispam_failed' }, 400);
-  } else if (!(await verifyChallenge(env.DB, body && body.challenge, fp, now))) {
-    return json({ error: 'antispam_failed' }, 400);
-  }
   if (await limited(env.DB, fp, now)) return json({ error: 'rate_limited' }, 429, { 'Retry-After': '3600' });
 
   await env.DB.prepare(`INSERT INTO community_messages
