@@ -19,8 +19,8 @@ const OWNER_COUNTRIES = ['UA'];
 // single visits by the owner's friends (start time of the visit), left out like the owner's own
 const FRIEND_VISITS = ['2026-11-14T08:41:11.360Z', '2026-11-14T08:53:55.705Z', '2026-11-14T18:45:23.236Z', '2026-11-14T20:01:06.090Z'].map(Date.parse);
 const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this country, from 10 min before to 2 h after
-const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice)(\.html)?$/;
-const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq'];
+const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$/;
+const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
 const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was closed or hidden (counter from 19.11)
 
 // Every visitor Cloudflare saw (it keeps request details for 31 days), including those before this counter existed.
@@ -214,7 +214,8 @@ export async function onRequestGet({ request, env }) {
     || r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop';
   const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !OWNER_COUNTRIES.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
-  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {};
+  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {};
+  let communitySubmissions = 0;
   for (const r of results) {
     if (!keep.has(r.sid)) continue;
     if (r.ev === 'demo_dl') inc(demoFrom, r.val);
@@ -227,6 +228,11 @@ export async function onRequestGet({ request, env }) {
     else if (r.ev === 'buy') inc(buyFrom, r.val);
     else if (r.ev === 'check') inc(checks, r.val);
     else if (r.ev === 'clip' || r.ev === 'zoom') inc(clips, r.ev + ': ' + r.val);
+    else if (r.ev === 'contact') inc(contacts, r.val);
+    else if (r.ev === 'community_submit' || r.ev === 'community_error') {
+      inc(community, r.ev + ': ' + r.val);
+      if (r.ev === 'community_submit') communitySubmissions++;
+    }
     if (r.ev !== 'see' && r.ev !== 'leave' && r.ev !== 'pv') inc(ev, r.ev);
   }
   for (const s of human) for (const id of s.sees) inc(seen, id);
@@ -238,7 +244,7 @@ export async function onRequestGet({ request, env }) {
     days, sessions_all: sessions.length, sessions_real_browser: human.length, sessions_engaged: engaged.length,
     sessions_flagged_bot: sessions.filter((s) => s.bot).length, sessions_owner_excluded: owner.length, buy_click_sessions: human.filter((s) => s.buy).length,
     video_play_sessions: human.filter((s) => s.play).length, avg_active_seconds_engaged: avgTime,
-    demo_downloads: downloads.length, demo_download_bots: dlBots,
+    demo_downloads: downloads.length, demo_download_bots: dlBots, community_submissions: communitySubmissions,
     demo_click_sessions: human.filter((s) => s.trail.some((x) => /^demo_dl|^nav:\/download\//.test(x))).length,
   };
 
@@ -265,7 +271,7 @@ export async function onRequestGet({ request, env }) {
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString() })) : null, cf_error: cfError || undefined,
       summary, per_day: perDay, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
-      left_at: leftAt, demo_button: demoFrom, hover_cards: cards,
+      left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community,
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
@@ -299,6 +305,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
+<div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 </div>
 <div class="layout">
 <div class="col-visits">
@@ -325,6 +332,8 @@ ${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
 ${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card', 'Count'])}
 ${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
 ${table('Left the page at (section on screen, from 19 Nov)', LEFT_AT.filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
+${table('Contact, legal and studio clicks', sorted(contacts), ['Target', 'Count'])}
+${table('Reviews and questions submitted', sorted(community), ['Action', 'Count'])}
 ${table('Clicks', sorted(ev), ['Action', 'Count'])}
 ${table('File checks (kind:result, no file names)', sorted(checks), ['Check', 'Count'])}
 ${table('Demo clips (tab / enlarge)', sorted(clips), ['Clip', 'Count'])}

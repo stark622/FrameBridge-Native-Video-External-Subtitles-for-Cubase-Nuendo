@@ -94,12 +94,14 @@
       }),
     }).then(function (response) { if (!response.ok) throw new Error('submit'); return response.json(); })
       .then(function () {
+        if (window.fbTrack) window.fbTrack('community_submit', String(data.get('type') || ''));
         form.reset();
         say(labels.sent);
         turnstileToken = '';
         if (window.turnstile && widgetId != null) window.turnstile.reset(widgetId);
       })
       .catch(function () {
+        if (window.fbTrack) window.fbTrack('community_error', String(data.get('type') || ''));
         say(labels.error, true);
         turnstileToken = '';
         if (window.turnstile && widgetId != null) window.turnstile.reset(widgetId);

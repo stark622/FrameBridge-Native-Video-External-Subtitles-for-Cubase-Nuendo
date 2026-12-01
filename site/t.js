@@ -72,6 +72,12 @@
       else ev('demo_dl', place);
     }
     else if (h === '#check') ev('to_check', a.classList.contains('hero-check') ? 'hero' : a.closest('.tabbar') ? 'tabbar' : a.closest('#faq') ? 'faq' : 'menu');
+    else if (h === '#community' || /\/#community$/.test(h)) ev('to_community', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
+    else if (h === '#contact' || /\/#contact$/.test(h)) ev('to_contact', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
+    else if (h === 'mailto:roman@framebridge.cc') ev('contact', 'primary_email');
+    else if (h === 'mailto:stark622@ukr.net') ev('contact', 'additional_email');
+    else if (h.indexOf('studio-uamax.pages.dev') >= 0) ev('contact', 'studio_portfolio');
+    else if (/\/(legal-notice|de\/impressum)(\.html)?$/.test(h)) ev('contact', h.indexOf('impressum') >= 0 ? 'impressum' : 'legal_notice');
     else if (h.indexOf('creem.io') >= 0) ev('buy', a.id === 'buy' ? 'pricing' : (a.closest('.site-header') ? 'header' : 'hero'));
     else if (a.hasAttribute('data-lang')) ev('lang', a.getAttribute('data-lang'));
     else if (h.indexOf('NjNHtkc8-OE') >= 0) ev('ext_video');
@@ -111,7 +117,7 @@
         if (x.isIntersecting && !seen[x.target.id]) { seen[x.target.id] = 1; ev('see', x.target.id); io.unobserve(x.target); }
       });
     }, { threshold: 0.35 });
-    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq'].forEach(function (id) {
+    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
       var el = document.getElementById(id); if (el) io.observe(el);
     });
   }
@@ -122,7 +128,7 @@
   // the section on screen when the page is closed or hidden: the last one whose top is above the middle of the window
   function where() {
     var at = 'top', mid = innerHeight / 2;
-    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq'].forEach(function (id) {
+    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
       var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < mid) at = id;
     });
     return at;
