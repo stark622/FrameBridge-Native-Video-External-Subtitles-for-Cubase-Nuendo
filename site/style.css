@@ -1062,3 +1062,20 @@ details.lang .globe { flex: none; }
 #community .community-form[hidden] { display: none; }
 @media (max-width: 760px) { .community-open { width: 100%; max-width: 340px; justify-content: center; } }
 .reveal-phone { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* Reviews v2 (02.12): form left, reviews or "no reviews yet" right; admin-only moderation button */
+.community-body { margin-top: 22px; }
+.community-body.open { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: 24px; align-items: start; }
+#community .community-body .community-form { margin-top: 0; max-width: none; }
+.community-feed .community-feed-list:not(:empty) { margin-top: 0; }
+.community-empty { display: none; margin: 0; padding: 22px; border: 1px dashed var(--hair-2); border-radius: 14px; color: var(--muted); }
+.community-body.open .community-feed:not(.has-messages) .community-empty { display: block; }
+.community-body:not(.open) .community-feed:not(.has-messages) { display: none; }
+@media (max-width: 760px) { .community-body.open { grid-template-columns: 1fr; } }
+.admin-badge { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 9px; border-radius: 14px 0 0 14px; background: rgba(16, 26, 46, .94); border: 1px solid var(--hair-2); border-right: 0; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: padding .2s, background .2s; }
+.admin-badge:hover { padding-right: 14px; }
+.admin-badge .ab-text { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .04em; }
+.admin-badge .ab-n { min-width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--muted); font-size: 14px; }
+.admin-badge .ab-dot { display: none; }
+.admin-badge.has-new { color: #fff; border-color: #f5a524; background: linear-gradient(180deg, rgba(245, 165, 36, .28), rgba(16, 26, 46, .94)); box-shadow: -4px 0 22px rgba(245, 165, 36, .45); }
+.admin-badge.has-new .ab-n { background: #f5a524; color: #1a1205; animation: abp 1.4s infinite; }
+@keyframes abp { 50% { box-shadow: 0 0 0 6px rgba(245, 165, 36, .25); } }

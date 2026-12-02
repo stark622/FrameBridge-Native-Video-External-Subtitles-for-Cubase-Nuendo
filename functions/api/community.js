@@ -1,3 +1,5 @@
+import { notifyNew } from './tg.js';
+
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
@@ -104,7 +106,7 @@ export async function onRequestGet({ env }) {
   }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.DB) return json({ error: 'storage_unavailable' }, 503);
   if (Number(request.headers.get('content-length') || 0) > 16384) return json({ error: 'too_large' }, 413);
   let body;
@@ -132,9 +134,12 @@ export async function onRequestPost({ request, env }) {
   const now = Date.now();
   if (await limited(env.DB, fp, now)) return json({ error: 'rate_limited' }, 429, { 'Retry-After': '3600' });
 
-  await env.DB.prepare(`INSERT INTO community_messages
+  const inserted = await env.DB.prepare(`INSERT INTO community_messages
     (created_at, updated_at, type, name, email, website, message, status, reply, fingerprint)
     VALUES(?,?,?,?,?,?,?,'pending','',?)`).bind(now, now, type, name, email, website, message, fp).run();
+  // the owner gets it in Telegram with publish / reply / delete buttons (functions/api/tg.js); never delays the visitor
+  const id = inserted && inserted.meta && inserted.meta.last_row_id;
+  if (id && typeof waitUntil === 'function') waitUntil(notifyNew(env, id).catch(() => {}));
   return json({ ok: true, status: 'pending' }, 202);
 }
 

@@ -3,7 +3,8 @@
   var list = document.getElementById('list');
   var status = document.getElementById('status');
   var current = 'pending';
-  try { keyInput.value = sessionStorage.getItem('fb-community-key') || ''; } catch (_) {}
+  // the key is remembered in this browser (also turns on the admin "Reviews" button on every page of the site)
+  try { keyInput.value = localStorage.getItem('fb-admin-key') || sessionStorage.getItem('fb-community-key') || ''; } catch (_) {}
 
   function say(text) { status.textContent = text || ''; }
   function node(tag, className, text) {
@@ -15,7 +16,7 @@
   function request(url, options) {
     var key = keyInput.value.trim();
     if (!key) return Promise.reject(new Error('Enter the admin key'));
-    try { sessionStorage.setItem('fb-community-key', key); } catch (_) {}
+    try { localStorage.setItem('fb-admin-key', key); } catch (_) {}
     options = options || {};
     options.headers = Object.assign({}, options.headers, { Authorization: 'Bearer ' + key, Accept: 'application/json' });
     return fetch(url, options).then(function (response) {
@@ -65,4 +66,5 @@
   document.getElementById('pending').onclick = function () { current = 'pending'; load(); };
   document.getElementById('approved').onclick = function () { current = 'approved'; load(); };
   keyInput.addEventListener('keydown', function (event) { if (event.key === 'Enter') load(); });
+  if (keyInput.value) load(); // remembered key: open the pending queue at once
 })();
