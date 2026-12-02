@@ -37,6 +37,23 @@
   ev('pv', ref);
 
   // clicks
+  // where a link sits: free Beta 3 line / press line under the price, mobile tab bar, footer, Legal Notice page
+  function linkPlace(a) {
+    if (/legal-notice|impressum/.test(location.pathname) && !a.closest('.site-footer') && !a.closest('.site-header')) return 'legal_page';
+    if (a.closest('.tabbar')) return 'tabbar';
+    if (a.closest('#author')) return a.closest('p') && a.closest('p').querySelector('a[href^="mailto:"]') ? 'free_beta_line' : 'press_line';
+    if (a.closest('.site-footer')) return 'footer';
+    if (a.closest('.site-header')) return 'header';
+    return 'page';
+  }
+  function press(h) {
+    return h.indexOf('kvraudio.com/news') >= 0 ? 'kvr_news' : h.indexOf('gearspace.com') >= 0 ? 'gearspace' : h.indexOf('multilingual.com') >= 0 ? 'multilingual'
+      : h.indexOf('noizefield.com') >= 0 ? 'noizefield' : '';
+  }
+  function social(h) {
+    return h.indexOf('github.com') >= 0 ? 'github' : h.indexOf('kvraudio.com/product') >= 0 ? 'kvr_product' : h.indexOf('youtube.com/@') >= 0 ? 'youtube_channel' : '';
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a, summary, button') : null;
     if (!a) return;
@@ -74,10 +91,12 @@
     else if (h === '#check') ev('to_check', a.classList.contains('hero-check') ? 'hero' : a.closest('.tabbar') ? 'tabbar' : a.closest('#faq') ? 'faq' : 'menu');
     else if (h === '#community' || /\/#community$/.test(h)) ev('to_community', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
     else if (h === '#contact' || /\/#contact$/.test(h)) ev('to_contact', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
-    else if (h === 'mailto:roman@framebridge.cc') ev('contact', 'primary_email');
-    else if (h === 'mailto:stark622@ukr.net') ev('contact', 'additional_email');
-    else if (h.indexOf('studio-uamax.pages.dev') >= 0) ev('contact', 'studio_portfolio');
-    else if (/\/(legal-notice|de\/impressum)(\.html)?$/.test(h)) ev('contact', h.indexOf('impressum') >= 0 ? 'impressum' : 'legal_notice');
+    else if (h === 'mailto:roman@framebridge.cc') ev('contact', 'primary_email:' + linkPlace(a));
+    else if (h === 'mailto:stark622@ukr.net') ev('contact', 'additional_email:' + linkPlace(a));
+    else if (h.indexOf('studio-uamax.pages.dev') >= 0) ev('contact', 'studio_portfolio:' + linkPlace(a));
+    else if (/\/(legal-notice|de\/impressum)(\.html)?$/.test(h)) ev('contact', (h.indexOf('impressum') >= 0 ? 'impressum' : 'legal_notice') + ':' + linkPlace(a));
+    else if (press(h)) ev('press', press(h) + ':' + linkPlace(a));
+    else if (social(h)) ev('social', social(h));
     else if (h.indexOf('creem.io') >= 0) ev('buy', a.id === 'buy' ? 'pricing' : (a.closest('.site-header') ? 'header' : 'hero'));
     else if (a.hasAttribute('data-lang')) ev('lang', a.getAttribute('data-lang'));
     else if (h.indexOf('NjNHtkc8-OE') >= 0) ev('ext_video');

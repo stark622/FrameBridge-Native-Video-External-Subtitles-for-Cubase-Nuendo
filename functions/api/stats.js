@@ -214,7 +214,7 @@ export async function onRequestGet({ request, env }) {
     || r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop';
   const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !OWNER_COUNTRIES.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
-  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {};
+  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {};
   let communitySubmissions = 0;
   for (const r of results) {
     if (!keep.has(r.sid)) continue;
@@ -229,6 +229,7 @@ export async function onRequestGet({ request, env }) {
     else if (r.ev === 'check') inc(checks, r.val);
     else if (r.ev === 'clip' || r.ev === 'zoom') inc(clips, r.ev + ': ' + r.val);
     else if (r.ev === 'contact') inc(contacts, r.val);
+    else if (r.ev === 'press' || r.ev === 'social') inc(pressLinks, r.ev + ': ' + r.val);
     else if (r.ev === 'community_open') inc(community, 'form opened');
     else if (r.ev === 'community_submit' || r.ev === 'community_error') {
       inc(community, r.ev + ': ' + r.val);
@@ -272,7 +273,7 @@ export async function onRequestGet({ request, env }) {
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString() })) : null, cf_error: cfError || undefined,
       summary, per_day: perDay, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
-      left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community,
+      left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
@@ -333,7 +334,8 @@ ${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
 ${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card', 'Count'])}
 ${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
 ${table('Left the page at (section on screen, from 19 Nov)', LEFT_AT.filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
-${table('Contact, legal and studio clicks', sorted(contacts), ['Target', 'Count'])}
+${table('Contact, legal and studio clicks (target:where)', sorted(contacts), ['Target', 'Count'])}
+${table('Press and social links (KVR, Gearspace, MultiLingual, Noizefield, GitHub, YouTube)', sorted(pressLinks), ['Link', 'Count'])}
 ${table('Reviews and questions (form opened / submitted)', sorted(community), ['Action', 'Count'])}
 ${table('Clicks', sorted(ev), ['Action', 'Count'])}
 ${table('File checks (kind:result, no file names)', sorted(checks), ['Check', 'Count'])}
