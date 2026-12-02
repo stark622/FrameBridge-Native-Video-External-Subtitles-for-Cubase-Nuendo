@@ -22,6 +22,16 @@ const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this cou
 const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$/;
 const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
 const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was closed or hidden (counter from 19.11)
+// One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
+// events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
+// Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
+const SITES = {
+  fb: { name: 'FrameBridge', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
+  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders)\.html)?$/,
+    sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
+  studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)\.html)?$/,
+    sections: ['hero', 'works', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: [], key: 'contact', keyName: 'contact click' },
+};
 
 // Every visitor Cloudflare saw (it keeps request details for 31 days), including those before this counter existed.
 // A person = a browser that loaded the site's stylesheet; bots, data-centre crawlers, faked Chrome strings and
@@ -134,9 +144,13 @@ export async function onRequestGet({ request, env }) {
   const allTime = url.searchParams.get('days') === 'all';
   const days = allTime ? 'all' : Math.min(Math.max(parseInt(url.searchParams.get('days') || '7', 10) || 7, 1), 365);
   const since = allTime ? 0 : Date.now() - days * 86400000;
-  const { results } = await env.DB.prepare(
-    'SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? ORDER BY ts, rowid LIMIT 200000'
-  ).bind(since).all();
+  const siteKey = SITES[url.searchParams.get('site')] ? url.searchParams.get('site') : 'fb';
+  const SITE = SITES[siteKey];
+  const { results } = await (siteKey === 'fb'
+    ? env.DB.prepare("SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND instr(path, ':') = 0 ORDER BY ts, rowid LIMIT 200000").bind(since)
+    : env.DB.prepare('SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND path LIKE ? ORDER BY ts, rowid LIMIT 200000').bind(since, siteKey + ':%')
+  ).all();
+  if (siteKey !== 'fb') for (const r of results) r.path = r.path.slice(siteKey.length + 1);
 
   // build sessions (file downloads from functions/download are not page visits: listed separately)
   const S = new Map();
@@ -145,7 +159,7 @@ export async function onRequestGet({ request, env }) {
     let s = S.get(r.sid);
     if (!s) {
       s = { sid: r.sid, t0: r.ts, t1: r.ts, os: r.os, br: r.br, dev: r.dev, country: r.country, ref: '', lang: r.lang,
-            bot: r.bot, pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '' };
+            bot: r.bot, pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '', evs: new Set() };
       S.set(r.sid, s);
     }
     s.t1 = r.ts;
@@ -162,6 +176,7 @@ export async function onRequestGet({ request, env }) {
       continue;
     }
     s.acts++;
+    s.evs.add(r.ev);
     if (r.ev === 'buy') s.buy++;
     if (r.ev === 'play') s.play++;
     s.trail.push(r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev));
@@ -176,11 +191,11 @@ export async function onRequestGet({ request, env }) {
     if (!s.bot && s.time < 4 && !s.acts) s.bot = 1;
     // 5+ sections "seen" within 6 seconds; or only addresses that are not pages of the site (404s such as /download)
     if (!s.bot && s.sees.size >= 5 && s.time <= 6) s.bot = 1;
-    if (!s.bot && ![...s.pages].some((p) => REAL_PAGE.test(p))) s.bot = 1;
+    if (!s.bot && ![...s.pages].some((p) => SITE.real.test(p))) s.bot = 1;
   }
   // the owner tests the site from Ukraine, so those visits are left out of the report (rows stay stored; &owner=1 shows them)
   const showOwner = url.searchParams.get('owner') === '1';
-  const owner = sessions.filter((s) => !s.bot && !showOwner && (OWNER_COUNTRIES.includes(s.country) || FRIEND_VISITS.includes(s.t0)));
+  const owner = sessions.filter((s) => !s.bot && !showOwner && (SITE.ownerCountries.includes(s.country) || (siteKey === 'fb' && FRIEND_VISITS.includes(s.t0))));
   const human = sessions.filter((s) => !s.bot && !owner.includes(s));
   const keep = new Set(human.map((s) => s.sid));
   const engaged = human.filter((s) => s.acts > 0 || s.sees.size >= 2 || s.time >= 15);
@@ -197,7 +212,7 @@ export async function onRequestGet({ request, env }) {
     perDay[d] = perDay[d] || [0, 0, 0];
     perDay[d][0]++;
     if (engaged.includes(s)) perDay[d][1]++;
-    if (s.buy) perDay[d][2]++;
+    if (siteKey === 'fb' ? s.buy : s.evs.has(SITE.key)) perDay[d][2]++;
   }
   // demo file downloads (counted from 26.11, also from direct links such as the GitHub README); the owner's are left out like his visits
   // link scanners (mail/messenger previews, antivirus URL checks) fetch the file several times within seconds with
@@ -214,7 +229,7 @@ export async function onRequestGet({ request, env }) {
     || r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop';
   const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !OWNER_COUNTRIES.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
-  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {};
+  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
   for (const r of results) {
     if (!keep.has(r.sid)) continue;
@@ -236,6 +251,9 @@ export async function onRequestGet({ request, env }) {
       if (r.ev === 'community_submit') communitySubmissions++;
     }
     if (r.ev !== 'see' && r.ev !== 'leave' && r.ev !== 'pv') inc(ev, r.ev);
+    if (r.ev === 'pv') inc(pagesOpened, r.path);
+    else if (r.ev !== 'see' && r.ev !== 'leave') inc(actions, r.val ? r.ev + ': ' + r.val : r.ev);
+    if (siteKey !== 'fb' && r.ev === SITE.key) inc(keyVals, r.val || '—');
   }
   for (const s of human) for (const id of s.sees) inc(seen, id);
   const leftAt = {};
@@ -251,7 +269,7 @@ export async function onRequestGet({ request, env }) {
   };
 
   let cf = null, cfError = '';
-  if (env.CF_API_TOKEN) {
+  if (env.CF_API_TOKEN && siteKey === 'fb') {
     try { cf = await cfVisitors(String(env.CF_API_TOKEN).trim(), since, showOwner); } catch (e) { cfError = String((e && e.message) || e); }
     if (cf && !showOwner) cf.visits = cf.visits.filter((v) => !(v.country === FRIEND_COUNTRY && FRIEND_VISITS.some((t) => v.t >= t - 600000 && v.t <= t + 7200000)));
   }
@@ -271,7 +289,7 @@ export async function onRequestGet({ request, env }) {
         })),
       } : {}),
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString() })) : null, cf_error: cfError || undefined,
-      summary, per_day: perDay, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
+      site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
@@ -287,19 +305,20 @@ export async function onRequestGet({ request, env }) {
   const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>FrameBridge stats</title><style>
+<meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
 body{margin:0;padding:24px;background:#070c16;color:#e8eef8;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.tile{background:#101a2e;border:1px solid #1d2a44;border-radius:12px;padding:12px 16px;min-width:150px}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
-.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}</style></head><body>
-<h1>FrameBridge — visit statistics</h1>
+.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
+<nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
+<h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a> · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
-<a href="?key=${esc(url.searchParams.get('key'))}&days=1">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7">7 days</a> ·
-<a href="?key=${esc(url.searchParams.get('key'))}&days=30">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all">all</a></div>
+<a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
+<a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
 <div class="tiles">
-<div class="tile"><b>${human.length}</b>visits (browsers)</div>
+${siteKey === 'fb' ? `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
 <div class="tile"><b>${engaged.length}</b>engaged visits<br><span class="muted">clicked, read 2+ sections or stayed 15 s+</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
@@ -308,6 +327,15 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
+` : `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
+<div class="tile"><b>${engaged.length}</b>engaged visits<br><span class="muted">clicked, read 2+ sections or stayed 15 s+</span></div>
+<div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
+${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
+<div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
+<div class="tile"><b>${human.filter((s) => s.evs.has('audio')).length}</b>played the radio spot</div>`}
+<div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
+<div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
+`}
 </div>
 <div class="layout">
 <div class="col-visits">
@@ -315,7 +343,7 @@ ${table('Recent visits (newest first, Kyiv time)', human.slice(-100).reverse().m
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : ''),
   ]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
-${!env.CF_API_TOKEN
+${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
     ? '<h2>All visitors seen by Cloudflare</h2><p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to list here every visitor of the last 31 days, including those before this counter.</p>'
     : cfError
       ? `<h2>All visitors seen by Cloudflare</h2><p class="muted">Cloudflare error: ${esc(cfError)}</p>`
@@ -327,7 +355,7 @@ ${!env.CF_API_TOKEN
 </div>
 <div class="col-summary">
 <div class="cards">
-${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
+${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
 ${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
     kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'])}
 ${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
@@ -350,6 +378,19 @@ ${table('Browser', by('br'), ['Browser', 'Visits', 'Engaged'])}
 ${table('Device', by('dev'), ['Device', 'Visits', 'Engaged'])}
 ${table('Language switched to', sorted(langSw), ['Language', 'Count'])}
 ${table('Outbound links', sorted(out), ['Site', 'Count'])}
+` : `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', SITE.keyName])}
+${table(siteKey === 'uamax' ? 'Releases opened in Telegram' : 'Contact clicks', sorted(keyVals), [siteKey === 'uamax' ? 'Release' : 'Contact', 'Count'])}
+${table('Pages opened', sorted(pagesOpened), ['Page', 'Count'])}
+${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id, seen[id], pct(seen[id])]), ['Section', 'Visits', 'Share'])}
+${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
+${table('All actions (event: value)', sorted(actions), ['Action', 'Count'])}
+${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
+${table('Came from', by('ref'), ['Referrer', 'Visits', 'Engaged'])}
+${table('Operating system', by('os'), ['OS', 'Visits', 'Engaged'])}
+${table('Browser', by('br'), ['Browser', 'Visits', 'Engaged'])}
+${table('Device', by('dev'), ['Device', 'Visits', 'Engaged'])}
+${table('Site language at open', by('lang'), ['Language', 'Visits', 'Engaged'])}
+`}
 </div>
 </div>
 </div>

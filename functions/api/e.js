@@ -45,8 +45,24 @@ export function staleUA(ua) {
 
 const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
 
+// The owner's other sites send their events here too (Cloudflare Pages, also preview deployments <hash>.<project>.pages.dev).
+// Their rows are stored with the page path prefixed by the site name; framebridge.cc rows keep a plain "/path".
+const OTHER_SITES = [[/^https:\/\/([a-z0-9-]+\.)?uamax\.pages\.dev$/, 'uamax'], [/^https:\/\/([a-z0-9-]+\.)?studio-uamax\.pages\.dev$/, 'studio']];
+export function siteOf(origin) {
+  for (const [re, name] of OTHER_SITES) if (re.test(origin)) return name;
+  return '';
+}
+function cors(origin) {
+  return siteOf(origin) ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {};
+}
+
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return new Response(null, { status: 204 });
+  const origin = request.headers.get('origin') || '';
+  const site = siteOf(origin);
+  // a browser on another site may post only from the owner's sites listed above
+  if (origin && origin !== 'null' && !site && origin !== new URL(request.url).origin) return new Response(null, { status: 403 });
+  const h = cors(origin);
+  if (!env.DB) return new Response(null, { status: 204, headers: h });
   if (Number(request.headers.get('content-length') || 0) > 8192) return new Response(null, { status: 413 });
   let b;
   try { b = await request.json(); } catch (e) { return new Response(null, { status: 400 }); }
@@ -55,7 +71,7 @@ export async function onRequestPost({ request, env }) {
 
   const u = parseUA(request.headers.get('user-agent') || '');
   const country = (request.cf && request.cf.country) || '';
-  const sid = clip(b.s, 16), path = clip(b.p, 80), lang = clip(b.l, 10);
+  const sid = clip(b.s, 16), path = site ? site + ':' + clip(b.p, 70) : clip(b.p, 80), lang = clip(b.l, 10);
   const now = Date.now();
 
   await ensureTable(env.DB);
@@ -65,7 +81,12 @@ export async function onRequestPost({ request, env }) {
     return stmt.bind(now, sid, path, lang, ev, ev === 'pv' ? '' : val, u.os, u.br, u.dev, country, ev === 'pv' ? val : '', u.bot);
   });
   await env.DB.batch(rows);
-  return new Response(null, { status: 204 });
+  return new Response(null, { status: 204, headers: h });
+}
+
+export async function onRequestOptions({ request }) {
+  const h = cors(request.headers.get('origin') || '');
+  return new Response(null, { status: h['Access-Control-Allow-Origin'] ? 204 : 403, headers: h });
 }
 
 export async function onRequest() {
