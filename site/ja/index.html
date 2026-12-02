@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ja/", "inLanguage": "ja", "description": "FrameBridge は Windows 版 Cubase と Nuendo のネイティブビデオエンジンを拡張します。最新のビデオフォーマットを内蔵のビデオトラックで扱い、外部字幕を映像の上に表示。変換は不要です。", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase や Nuendo で「形式が不適切であるか、対応していないファイルです。」と表示されます。FrameBridge なら開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "多くの場合、開けます。このメッセージは、標準のビデオエンジンがファイルのコンテナ、コーデック、フレームレートに対応できないときに表示されます。たとえば MKV、WebM、MXF、iPhone などのスマートフォンで撮影した HEVC、可変フレームレートのビデオです。FrameBridge は独自のデコーダーでこれらのファイルを読み込みます。検証済みのフォーマットは上記のとおりです。それでもファイルが開けない場合は、14日以内なら全額返金します。"}}, {"@type": "Question", "name": "「ファイル → 読み込み → ビデオファイル」から読み込むと、MKV が一覧に出てこない", "acceptedAnswer": {"@type": "Answer", "text": "読み込みウィンドウ下部のファイルの種類で、(*.*) で終わる項目（英語版 Cubase では “Any Type (*.*)”）を選ぶと、すべてのファイルが表示されます。私たちはすべて、ファイルをフォルダーからプロジェクトへ直接ドラッグして確認しました。これがいちばん簡単ですが、読み込みウィンドウでも動作します。"}}, {"@type": "Question", "name": "FrameBridge はビデオファイルを変更しますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。字幕は再生時に映像の上に表示されるだけで、ビデオファイルも字幕ファイルもそのまま変わりません。 Cubase の Export Video で動画を保存する場合、字幕は書き出した動画に焼き込まれる点に注意してください（Cubase 15 で確認）。字幕なしの映像が必要なら、書き出し前に字幕ファイルの名前を変更してください。"}}, {"@type": "Question", "name": "インストーラーがプログラムのファイルを置き換えても安全ですか？ウイルス対策ソフトが警告したら？", "acceptedAnswer": {"@type": "Answer", "text": "インストーラーは元どおりに戻せるように作られています。置き換える前に元のファイルを検証して保存し、UNINSTALL.cmd でバイト単位まで同じ状態に戻します。ネットワーク接続、サービス、自動起動はなく、パッケージに Steinberg のファイルは一切含まれません。VirusTotal：0/61（レポート、2026 年 11 月 26 日時点）。ファイルにはまだデジタル署名がないため、ヒューリスティック型のスキャナーが DLL の置き換えに反応することはありますが、これは手順のパターンへの反応であり、脅威が見つかったわけではありません。PC で何が変わるか、ご自身での確認方法は SECURITY.md（英語）をご覧ください。"}}, {"@type": "Question", "name": "VST プラグインですか？Mac 版はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "どちらもいいえです。FrameBridge はプラグインではなく、Cubase と Nuendo 標準のビデオエンジンを拡張します。そのため、ビデオは内蔵のビデオプレーヤーで再生されます。プラグインスロットは不要で、プロジェクトごとに何かを読み込む必要も、MTC 同期も要りません。Windows x64 専用です。"}}, {"@type": "Question", "name": "Cubase や Nuendo をアップデートしても動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge は上記のビルド（Cubase 16.0.5 / Nuendo 15.0.40 まで）で検証済みです。新しいメジャーバージョンでビデオエンジンが変わった場合、インストーラーはそのインストールを候補に出さず、何も変更しません。Cubase / Nuendo をアップデートしたら、もう一度 INSTALL.cmd を実行するだけです。Cubase / Nuendo のアップデート後に FrameBridge が動作しなくなった場合は、サポートまでご連絡ください。"}}, {"@type": "Question", "name": "どの形式の吹き替え台本が読み込めますか？", "acceptedAnswer": {"@type": "Answer", "text": "吹き替え台本は動画と同じ名前にします（film.mkv + film.docx）。同じ名前の通常の字幕ファイルがあればそちらが優先されます。DOCX、DOC、XLSX、XLS、PDF、RTF、ODT、ODS、TXT、CSV — 見出しの有無を問わない表、開始時間のみ、テイク形式にも対応。上の「購入前にチェック」に台本をドラッグすると、FrameBridge がどう読むかがすぐに分かります。"}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">互換性</a>
       <a href="#pricing">価格</a>
       <a href="#faq">よくある質問</a>
-      <a href="#community">レビューと質問</a>
+      <a href="#community">レビュー</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">デモをダウンロード</span><span class="lbl-t">Windows PC 用デモ</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Windows PC でダウンロードしてください — デモは Cubase / Nuendo にインストールされます</span><span>ベータ2で動作します — 前の安定版です（Nuendo 15.0.40 は製品版のみ対応）</span><span>お使いの Cubase / Nuendo に FrameBridge が入るか確認できます</span><span>開けなかったファイルが開いて再生できます</span><span class="hc-more">デモ：透かし入り、1ファイルにつき再生 40 秒</span><span class="hc-more">製品版（Beta 3）：より高速で、不具合も修正。</span></span></span>
         <p class="fine">決済は販売代理店（Merchant of Record）である Creem が行います。適用される税金と最終価格は決済画面に表示されます。購入前に<a href="#compatibility">互換性リスト</a>をご確認ください。返金については<a href="/terms">利用規約</a>（英語）をご覧ください。</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">吹き替え・ボイスオーバースタジオおよび報道関係者の方は、完全版 Beta 3 を無料でテストできます。ご連絡は <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a> まで。</p>
         <p class="fine">FrameBridge 掲載： <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="レビュー" data-question="質問" data-website="ウェブサイト" data-reply="Roman Aksonov からの返信" data-sending="送信中…" data-sent="承認待ちとして送信しました。ありがとうございます。" data-error="メッセージを送信できませんでした。入力内容とスパム対策を確認して、もう一度お試しください。" data-unavailable="メッセージ機能は一時的に利用できません。">
     <div class="wrap">
-      <h2>レビューと質問</h2>
-      <p class="section-lead">FrameBridge のレビューを投稿するか、質問してください。メッセージは承認後にのみ表示され、Roman Aksonov からの返信も一緒に表示されます。</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>メッセージの種類<select name="type"><option value="review">レビュー</option><option value="question">質問</option></select></label>
-            <label>名前<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>メール（任意）<input name="email" type="email" maxlength="160"></label>
-            <label>仕事用ウェブサイト（任意）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>メッセージ<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">メールは返信のためだけに使用され、公開されません。名前、仕事用ウェブサイト、メッセージは承認後に公開される場合があります。</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>承認待ちとして送信</button>
-          <p class="fine">Cloudflare Turnstile で保護されています。</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>公開済みメッセージ</h3>
-          <div class="card empty-state"><p>レビューや質問はまだありません</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>レビュー</h2>
+          <p class="community-lead">FrameBridge をお使いですか？ レビューやご質問をお寄せください。承認後、回答と一緒にここに掲載されます。</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">レビュー・質問を書く</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>メッセージの種類<select name="type"><option value="review">レビュー</option><option value="question">質問</option></select></label>
+          <label>名前<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>メール（任意）<input name="email" type="email" maxlength="160"></label>
+          <label>仕事用ウェブサイト（任意）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>メッセージ<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">メールは返信のためだけに使用され、公開されません。名前、仕事用ウェブサイト、メッセージは承認後に公開される場合があります。</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>承認待ちとして送信</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">エンドユーザー使用許諾</a>
       <a href="/notice">サードパーティに関する表記</a>
       <a href="/compatibility">互換性</a>
-      <a href="#community">レビューと質問</a>
+      <a href="#community">レビュー</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>互換性</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>価格</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>よくある質問</span></a>
-  <a href="/ja/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/ja/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>連絡先</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>

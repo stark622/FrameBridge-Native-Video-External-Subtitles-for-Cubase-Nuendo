@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/uk/", "inLanguage": "uk", "description": "FrameBridge розширює штатний відеорушій Cubase і Nuendo у Windows: сучасні відеоформати та зовнішні субтитри на відеодоріжці, без конвертації.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase або Nuendo пише «Invalid or not supported file!» («Повреждённый или неподдерживаемый файл!») — чи відкриє FrameBridge це відео?", "acceptedAnswer": {"@type": "Answer", "text": "Часто так. Cubase і Nuendo показують це повідомлення, коли штатний відеорушій не справляється з контейнером, кодеком або частотою кадрів файлу — наприклад MKV, WebM, MXF, HEVC із телефонів на кшталт iPhone чи відео зі змінною частотою кадрів. FrameBridge читає такі файли власним декодером; перевірені формати перелічено вище. Якщо ваш файл однаково не відкриється — повне повернення коштів протягом 14 днів."}}, {"@type": "Question", "name": "Імпортую через File → Import → Video File, а мого MKV у вікні немає", "acceptedAnswer": {"@type": "Answer", "text": "Унизу вікна імпорту виберіть тип «Any Type (*.*)» — тоді з’являться всі файли. Ми все перевіряли, перетягуючи файл із теки просто в проєкт, — так найпростіше; через вікно імпорту теж працює."}}, {"@type": "Question", "name": "FrameBridge змінює мої відеофайли?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Субтитри показуються поверх зображення під час відтворення; відеофайл і файл субтитрів залишаються точно такими, як були. Якщо зберігаєте відео через Export Video у Cubase, врахуйте: субтитри пропалюються в експортоване відео (перевірено в Cubase 15); потрібна чиста картинка — перед експортом перейменуйте файл субтитрів."}}, {"@type": "Question", "name": "Чи безпечно, що інсталятор замінює файл програми? А якщо свариться антивірус?", "acceptedAnswer": {"@type": "Answer", "text": "Інсталятор зроблено під точний відкат: перед заміною оригінальний файл перевіряється й зберігається, а UNINSTALL.cmd повертає його байт у байт. Жодної мережі, служб і автозапуску, і жодного файлу Steinberg у пакеті. VirusTotal: 0/61 (звіт, 26 листопада 2026). Файли поки без цифрового підпису, тож евристичний сканер усе ж може зреагувати на заміну DLL — це реакція на сценарій, а не знайдена загроза. Що саме змінюється на комп’ютері і як перевірити це самому: SECURITY.md (англійською)"}}, {"@type": "Question", "name": "Це VST-плагін? Чи є версія для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Ні і ні. FrameBridge — не плагін: він розширює штатний відеорушій Cubase і Nuendo, тому відео відтворюється у вбудованому відеоплеєрі — не займає слот плагіна, нічого не треба підключати в кожному проєкті, не потрібна синхронізація по MTC. Працює лише у Windows x64."}}, {"@type": "Question", "name": "Чи працюватиме після оновлення Cubase або Nuendo?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge перевірено на збірках зі списку вище, до Cubase 16.0.5 і Nuendo 15.0.40 включно. Нова основна версія може змінити відеорушій — тоді інсталятор просто не запропонує таке встановлення і нічого не змінить. Після оновлення Cubase або Nuendo просто знову запустіть INSTALL.cmd. Якщо після оновлення вашого Cubase або Nuendo FrameBridge перестав працювати, напишіть у підтримку."}}, {"@type": "Question", "name": "Які монтажні листи читаються?", "acceptedAnswer": {"@type": "Answer", "text": "Лист називається як відео (film.mkv + film.docx); звичайний файл субтитрів із тією ж назвою має перевагу. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — таблиці із заголовками й без, час лише початку, тейки. Перетягніть свій лист у «Перевірте до покупки» вище — сайт одразу покаже, як FrameBridge його прочитає."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">Сумісність</a>
       <a href="#pricing">Ціна</a>
       <a href="#faq">Питання</a>
-      <a href="#community">Відгуки та запитання</a>
+      <a href="#community">Відгуки</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">Завантажити демо</span><span class="lbl-t">Демо для ПК з Windows</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Завантажте на комп'ютері з Windows — демо встановлюється в Cubase / Nuendo</span><span>Працює на беті 2 — попередній робочій версії (у Nuendo 15.0.40 — лише повна версія)</span><span>Покаже, що FrameBridge стане на ваш Cubase / Nuendo</span><span>Ваші файли, які не відкривалися, відкриються й заграють</span><span class="hc-more">Демо: з водяним знаком, 40 секунд відтворення на файл</span><span class="hc-more">Повна версія (бета 3): швидше й з виправленнями.</span></span></span>
         <p class="fine">Оплату проводить Creem — наш офіційний продавець (merchant of record). Чинні податки й остаточна ціна показуються під час оформлення замовлення. Перед покупкою перевірте <a href="#compatibility">список сумісності</a>. Умови повернення коштів — в <a href="/terms">Умовах обслуговування</a> (англійською).</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">Студії дубляжу та озвучення, а також видання можуть безкоштовно отримати повну бету 3 для тесту — напишіть на <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>.</p>
         <p class="fine">FrameBridge на: <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="Відгук" data-question="Запитання" data-website="Сайт" data-reply="Відповідь Roman Aksonov" data-sending="Надсилання…" data-sent="Надіслано на модерацію. Дякуємо." data-error="Не вдалося надіслати повідомлення. Перевірте поля й антиспам-захист і спробуйте ще раз." data-unavailable="Повідомлення тимчасово недоступні.">
     <div class="wrap">
-      <h2>Відгуки та запитання</h2>
-      <p class="section-lead">Залиште відгук про FrameBridge або поставте запитання. Повідомлення з’являються лише після схвалення; відповіді Roman Aksonov показуються разом із ними.</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>Тип повідомлення<select name="type"><option value="review">Відгук</option><option value="question">Запитання</option></select></label>
-            <label>Ім’я<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>Електронна пошта (необов’язково)<input name="email" type="email" maxlength="160"></label>
-            <label>Професійний сайт (необов’язково)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>Повідомлення<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">Електронна пошта використовується лише для відповіді й ніколи не публікується. Ім’я, професійний сайт і повідомлення можуть бути опубліковані після схвалення.</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>Надіслати на модерацію</button>
-          <p class="fine">Захищено Cloudflare Turnstile.</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>Опубліковані повідомлення</h3>
-          <div class="card empty-state"><p>Відгуків і запитань поки немає</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>Відгуки</h2>
+          <p class="community-lead">Користуєтеся FrameBridge? Залиште відгук або поставте запитання — після перевірки він з’явиться тут разом із відповіддю.</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">Написати відгук або запитання</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>Тип повідомлення<select name="type"><option value="review">Відгук</option><option value="question">Запитання</option></select></label>
+          <label>Ім’я<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>Електронна пошта (необов’язково)<input name="email" type="email" maxlength="160"></label>
+          <label>Професійний сайт (необов’язково)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>Повідомлення<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">Електронна пошта використовується лише для відповіді й ніколи не публікується. Ім’я, професійний сайт і повідомлення можуть бути опубліковані після схвалення.</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>Надіслати на модерацію</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">Ліцензія користувача</a>
       <a href="/notice">Сторонні компоненти</a>
       <a href="/compatibility">Сумісність</a>
-      <a href="#community">Відгуки та запитання</a>
+      <a href="#community">Відгуки</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>Сумісність</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>Ціна</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>Питання</span></a>
-  <a href="/uk/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/uk/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Контакти</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>

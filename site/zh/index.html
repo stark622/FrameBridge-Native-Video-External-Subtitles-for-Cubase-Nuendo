@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/zh/", "inLanguage": "zh-CN", "description": "FrameBridge 扩展 Windows 版 Cubase 和 Nuendo 的原生视频引擎：在内置视频轨上使用现代视频格式，并将外挂字幕显示在画面上，无需转码。", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase 或 Nuendo 提示“无效或不支持的文件！”——FrameBridge 能打开这个视频吗？", "acceptedAnswer": {"@type": "Answer", "text": "很多情况下可以。当内置视频引擎无法处理文件的容器、编码或帧率时，Cubase 和 Nuendo 就会显示这条提示，例如 MKV、WebM、MXF、iPhone 等手机拍摄的 HEVC，或可变帧率的视频。FrameBridge 用自己的解码器读取这类文件；已验证的格式见上文。如果您的文件仍然无法打开，14 天内全额退款。"}}, {"@type": "Question", "name": "用“文件 → 导入 → 视频文件”导入时，列表里看不到我的 MKV", "acceptedAnswer": {"@type": "Answer", "text": "在导入窗口底部的文件类型中，选择以 (*.*) 结尾的一项（英文版 Cubase 中为 “Any Type (*.*)”），即可显示所有文件。我们所有测试都是把文件从文件夹直接拖进工程完成的，这是最简单的方法；用导入窗口也可以。"}}, {"@type": "Question", "name": "FrameBridge 会修改我的视频文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。字幕只是在播放时显示在画面上，视频文件和字幕文件都保持原样。 如果用 Cubase 的 Export Video 保存视频，请注意字幕会被烧录进导出的视频（已在 Cubase 15 中验证）；如需无字幕画面，请在导出前重命名字幕文件。"}}, {"@type": "Question", "name": "安装程序替换程序文件安全吗？如果杀毒软件报警怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "安装程序为精确还原而设计：替换之前会校验并保存原始文件，UNINSTALL.cmd 会逐字节还原。不联网、不装服务、不设自启动，安装包中也没有任何 Steinberg 文件。VirusTotal：0/61（报告，截至 2026 年 11 月 26 日）。文件暂时还没有数字签名，因此启发式扫描器仍可能对替换 DLL 的操作作出反应——这是对操作模式的反应，并非发现了威胁。安装程序在电脑上具体改了什么、如何自行检查：SECURITY.md（英文）"}}, {"@type": "Question", "name": "这是 VST 插件吗？有 Mac 版吗？", "acceptedAnswer": {"@type": "Answer", "text": "都不是。FrameBridge 不是插件：它扩展 Cubase 和 Nuendo 的原生视频引擎，视频在内置视频播放器中播放——不占插件槽位，无需在每个工程中加载任何东西，也不需要 MTC 同步。仅支持 Windows x64。"}}, {"@type": "Question", "name": "升级 Cubase 或 Nuendo 后还能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge 已在上方列出的版本（最高至 Cubase 16.0.5 和 Nuendo 15.0.40）上验证。新的主版本可能会更改视频引擎，这时安装程序不会提供该安装，也不会做任何更改。升级 Cubase 或 Nuendo 后，只需重新运行 INSTALL.cmd。如果升级您的 Cubase 或 Nuendo 后 FrameBridge 不再工作，请联系支持。"}}, {"@type": "Question", "name": "支持哪些配音台本格式？", "acceptedAnswer": {"@type": "Answer", "text": "配音台本与视频同名（film.mkv + film.docx）；同名的普通字幕文件优先。支持 DOCX、DOC、XLSX、XLS、PDF、RTF、ODT、ODS、TXT、CSV —— 有无表头的表格、仅有开始时间、按段（take）排列均可。把您的台本拖到上方的“购买前先检查”，即可立即看到 FrameBridge 如何读取它。"}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">兼容性</a>
       <a href="#pricing">价格</a>
       <a href="#faq">常见问题</a>
-      <a href="#community">评价与问题</a>
+      <a href="#community">评价</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">下载演示版</span><span class="lbl-t">Windows 电脑版演示</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">请在 Windows 电脑上下载 — 演示版安装到 Cubase / Nuendo 中</span><span>基于 Beta 2 运行 — 上一个可用版本（Nuendo 15.0.40 仅支持完整版）</span><span>确认 FrameBridge 能装到您的 Cubase / Nuendo 上</span><span>以前打不开的文件可以打开并播放</span><span class="hc-more">演示版：带水印，每个文件可播放 40 秒</span><span class="hc-more">完整版（Beta 3）：更快，并修复了问题。</span></span></span>
         <p class="fine">付款由我们的记录商户（Merchant of Record）Creem 处理。适用的税费和最终价格会在结账时显示。购买前请查看<a href="#compatibility">兼容性列表</a>。退款事宜请参阅<a href="/terms">服务条款</a>（英文）。</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">配音和旁白工作室以及媒体可免费获取完整版 Beta 3 进行测试——请发邮件至 <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>。</p>
         <p class="fine">FrameBridge 发布于： <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="评价" data-question="问题" data-website="网站" data-reply="Roman Aksonov 的回复" data-sending="正在发送…" data-sent="已提交审核。谢谢。" data-error="无法发送消息。请检查字段和反垃圾验证后重试。" data-unavailable="消息功能暂时不可用。">
     <div class="wrap">
-      <h2>评价与问题</h2>
-      <p class="section-lead">留下对 FrameBridge 的评价或提出问题。消息仅在审核后显示；Roman Aksonov 的回复会与消息一起显示。</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>消息类型<select name="type"><option value="review">评价</option><option value="question">问题</option></select></label>
-            <label>姓名<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>电子邮件（可选）<input name="email" type="email" maxlength="160"></label>
-            <label>专业网站（可选）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>消息<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">您的电子邮件仅用于回复，绝不会公开。您的姓名、专业网站和消息可在审核后公开。</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>提交审核</button>
-          <p class="fine">受 Cloudflare Turnstile 保护。</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>已发布消息</h3>
-          <div class="card empty-state"><p>暂无评价或问题</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>评价</h2>
+          <p class="community-lead">正在使用 FrameBridge？欢迎留下评价或提问——审核通过后将连同回复一起显示在这里。</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">撰写评价或提问</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>消息类型<select name="type"><option value="review">评价</option><option value="question">问题</option></select></label>
+          <label>姓名<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>电子邮件（可选）<input name="email" type="email" maxlength="160"></label>
+          <label>专业网站（可选）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>消息<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">您的电子邮件仅用于回复，绝不会公开。您的姓名、专业网站和消息可在审核后公开。</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>提交审核</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">最终用户许可</a>
       <a href="/notice">第三方声明</a>
       <a href="/compatibility">兼容性</a>
-      <a href="#community">评价与问题</a>
+      <a href="#community">评价</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>兼容性</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>价格</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>常见问题</span></a>
-  <a href="/zh/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/zh/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>联系</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>

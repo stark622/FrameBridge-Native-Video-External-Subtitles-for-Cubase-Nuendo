@@ -1050,4 +1050,15 @@ details.lang .globe { flex: none; }
 .community-kind{color:var(--muted);font-size:13px}
 .community-site{display:inline-block;margin-top:4px}
 .developer-reply{margin-top:16px;padding:14px 16px;border-left:3px solid var(--accent);background:rgba(58,168,255,.07);border-radius:8px}
-.developer-reply p{margin:6px 0 0}
+.developer-reply p{margin:6px 0 0}/* Reviews block, compact (02.12) */
+#community { padding-top: 8px; }
+.community-head { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; }
+.community-head h2 { margin-bottom: 6px; }
+.community-lead { color: var(--muted); max-width: 640px; margin: 0; }
+.community-open { flex: none; }
+.community-open[aria-expanded="true"] { border-color: var(--accent); }
+.community-feed-list:not(:empty) { margin-top: 22px; }
+#community .community-form { max-width: 760px; margin-top: 22px; gap: 14px; }
+#community .community-form[hidden] { display: none; }
+@media (max-width: 760px) { .community-open { width: 100%; max-width: 340px; justify-content: center; } }
+.reveal-phone { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }

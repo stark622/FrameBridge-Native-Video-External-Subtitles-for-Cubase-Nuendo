@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/fr/", "inLanguage": "fr", "description": "FrameBridge étend le moteur vidéo natif de Cubase et Nuendo sous Windows : formats vidéo modernes et sous-titres externes, sans conversion.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase ou Nuendo affiche « Fichier non valide ou non supporté ! » — FrameBridge ouvrira-t-il la vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Souvent, oui. Cubase et Nuendo affichent ce message lorsque leur moteur vidéo intégré ne gère pas le conteneur, le codec ou la fréquence d’images du fichier — par exemple MKV, WebM, MXF, HEVC de smartphones comme l’iPhone, ou une vidéo à fréquence d’images variable. FrameBridge lit ces fichiers avec son propre décodeur ; les formats vérifiés sont listés plus haut. Si votre fichier ne s’ouvre toujours pas, vous êtes intégralement remboursé sous 14 jours."}}, {"@type": "Question", "name": "J’importe via Fichier → Importer → Fichier vidéo, et mon MKV n’apparaît pas dans la liste", "acceptedAnswer": {"@type": "Answer", "text": "En bas de la fenêtre d’importation, choisissez le type qui se termine par (*.*) (« Any Type (*.*) » dans Cubase en anglais) : tous les fichiers s’affichent alors. Nous avons tout testé en glissant le fichier depuis son dossier directement dans le projet — le plus simple ; la fenêtre d’importation fonctionne aussi."}}, {"@type": "Question", "name": "FrameBridge modifie-t-il mes fichiers vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les sous-titres sont affichés sur l’image pendant la lecture ; le fichier vidéo et le fichier de sous-titres restent exactement tels quels. Si vous enregistrez une vidéo avec Export Video de Cubase, sachez que les sous-titres sont incrustés dans la vidéo exportée (vérifié dans Cubase 15) ; renommez le fichier de sous-titres avant l’export si vous voulez une image propre."}}, {"@type": "Question", "name": "Est-ce sûr que l’installateur remplace un fichier du programme ? Et si mon antivirus m’alerte ?", "acceptedAnswer": {"@type": "Answer", "text": "L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/61 (rapport, 26 novembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : SECURITY.md (en anglais)"}}, {"@type": "Question", "name": "Est-ce un plug-in VST ? Existe-t-il une version Mac ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, dans les deux cas. FrameBridge n’est pas un plug-in : il étend le moteur vidéo natif de Cubase et Nuendo, la vidéo est donc lue dans le Lecteur vidéo intégré — aucun slot de plug-in, rien à charger dans chaque projet, aucune synchro MTC. Il fonctionne uniquement sous Windows x64."}}, {"@type": "Question", "name": "Fonctionnera-t-il après une mise à jour de Cubase ou Nuendo ?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.5 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support."}}, {"@type": "Question", "name": "Quelles mises en page de script de doublage sont lues ?", "acceptedAnswer": {"@type": "Answer", "text": "Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — tableaux avec ou sans en-tête, temps de début seuls, boucles. Déposez votre script dans « Vérifiez avant d’acheter » ci-dessus : vous voyez aussitôt comment FrameBridge le lit."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">Compatibilité</a>
       <a href="#pricing">Prix</a>
       <a href="#faq">FAQ</a>
-      <a href="#community">Avis et questions</a>
+      <a href="#community">Avis</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">Télécharger la démo</span><span class="lbl-t">Démo pour PC Windows</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Téléchargez-la sur votre PC Windows — la démo s'installe dans Cubase / Nuendo</span><span>Fonctionne sur la Beta 2 — la version précédente, fonctionnelle (Nuendo 15.0.40 : version complète uniquement)</span><span>Montre que FrameBridge s’installe sur votre Cubase / Nuendo</span><span>Vos fichiers qui ne s’ouvraient pas s’ouvrent et se lisent</span><span class="hc-more">Démo : avec filigrane, 40 secondes de lecture par fichier</span><span class="hc-more">Version complète (Beta 3) : plus rapide et avec des corrections.</span></span></span>
         <p class="fine">Le paiement est géré par Creem, notre revendeur officiel (merchant of record). Les taxes applicables et le prix final sont indiqués lors du paiement. Vérifiez la <a href="#compatibility">liste de compatibilité</a> avant d’acheter. Pour les remboursements, consultez les <a href="/terms">conditions d’utilisation</a> (en anglais).</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">Les studios de doublage et de voice-over, ainsi que la presse, peuvent obtenir gratuitement la Beta 3 complète pour la tester — écrivez à <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>.</p>
         <p class="fine">FrameBridge sur : <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="Avis" data-question="Question" data-website="Site web" data-reply="Réponse de Roman Aksonov" data-sending="Envoi…" data-sent="Envoyé pour approbation. Merci." data-error="Impossible d’envoyer le message. Vérifiez les champs et la protection antispam, puis réessayez." data-unavailable="Les messages sont temporairement indisponibles.">
     <div class="wrap">
-      <h2>Avis et questions</h2>
-      <p class="section-lead">Laissez un avis sur FrameBridge ou posez une question. Les messages apparaissent uniquement après approbation ; les réponses de Roman Aksonov sont affichées avec eux.</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>Type de message<select name="type"><option value="review">Avis</option><option value="question">Question</option></select></label>
-            <label>Nom<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>E-mail (facultatif)<input name="email" type="email" maxlength="160"></label>
-            <label>Site professionnel (facultatif)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>Message<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">Votre e-mail sert uniquement à vous répondre et ne sera jamais publié. Votre nom, votre site professionnel et votre message peuvent être publiés après approbation.</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>Envoyer pour approbation</button>
-          <p class="fine">Protégé par Cloudflare Turnstile.</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>Messages publiés</h3>
-          <div class="card empty-state"><p>Aucun avis ni aucune question pour le moment</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>Avis</h2>
+          <p class="community-lead">Vous utilisez FrameBridge ? Laissez un avis ou posez une question — il apparaîtra ici après validation, avec la réponse.</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">Écrire un avis ou une question</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>Type de message<select name="type"><option value="review">Avis</option><option value="question">Question</option></select></label>
+          <label>Nom<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>E-mail (facultatif)<input name="email" type="email" maxlength="160"></label>
+          <label>Site professionnel (facultatif)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>Message<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">Votre e-mail sert uniquement à vous répondre et ne sera jamais publié. Votre nom, votre site professionnel et votre message peuvent être publiés après approbation.</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>Envoyer pour approbation</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">Licence utilisateur final</a>
       <a href="/notice">Mentions des tiers</a>
       <a href="/compatibility">Compatibilité</a>
-      <a href="#community">Avis et questions</a>
+      <a href="#community">Avis</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>Compati­bilité</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>Prix</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>FAQ</span></a>
-  <a href="/fr/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/fr/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Contact</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>

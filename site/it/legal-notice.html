@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261201-contact-preview">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
 </head>
 <body>
@@ -39,7 +39,7 @@
       <a href="/it/#compatibility">Compatibilità</a>
       <a href="/it/#pricing">Prezzo</a>
       <a href="/it/#faq">FAQ</a>
-      <a href="/it/#community">Recensioni e domande</a>
+      <a href="/it/#community">Recensioni</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -69,11 +69,12 @@
   <p class="meta">Ultimo aggiornamento: 1 dicembre 2026</p>
   <h2>Fornitore</h2>
   <div class="footer-contact">
-    <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+    <img src="/img/roman-aksonov.jpg" alt="Roman Aksonov" width="190" height="290">
     <div>
       <p><strong>Roman Aksonov</strong><br>Sviluppatore indipendente di FrameBridge<br>Kyiv, Ucraina</p>
       <p>Contatto principale: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p>
       <p>Contatto aggiuntivo: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p>
+      <p>Telefono: <button type="button" class="reveal-phone" data-p="Nzc5MTc4Mzc5MDgzKw==">Mostra numero</button></p>
       <p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Portfolio dello studio di registrazione</a></p>
     </div>
   </div>
@@ -82,5 +83,6 @@
   <h2>Indipendenza</h2>
   <p>FrameBridge è un software indipendente e non è affiliato, sponsorizzato o approvato da Steinberg. Cubase e Nuendo sono marchi dei rispettivi proprietari.</p>
 </div></main>
-<footer class="site-footer"><div class="wrap"><div class="links"><a href="/it/">Home</a><a href="/it/legal-notice.html">Note legali</a></div><p>Supporto: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p>&copy; 2026 FrameBridge</p></div></footer>
+<footer class="site-footer"><div class="wrap"><div class="links"><a href="/it/">Home</a><a href="/it/legal-notice.html">Note legali</a></div><p>Contatto: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>&copy; 2026 FrameBridge</p></div></footer>
+<script>document.querySelectorAll('.reveal-phone').forEach(function(b){b.addEventListener('click',function(){var n=atob(b.dataset.p).split('').reverse().join('');var a=document.createElement('a');a.href='tel:'+n;a.textContent=n.replace(/^(\+\d{2})(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4 $5');b.replaceWith(a);if(window.fbTrack)window.fbTrack('contact','phone');});});</script>
 </body></html>

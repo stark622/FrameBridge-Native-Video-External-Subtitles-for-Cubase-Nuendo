@@ -229,6 +229,7 @@ export async function onRequestGet({ request, env }) {
     else if (r.ev === 'check') inc(checks, r.val);
     else if (r.ev === 'clip' || r.ev === 'zoom') inc(clips, r.ev + ': ' + r.val);
     else if (r.ev === 'contact') inc(contacts, r.val);
+    else if (r.ev === 'community_open') inc(community, 'form opened');
     else if (r.ev === 'community_submit' || r.ev === 'community_error') {
       inc(community, r.ev + ': ' + r.val);
       if (r.ev === 'community_submit') communitySubmissions++;
@@ -333,7 +334,7 @@ ${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card'
 ${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
 ${table('Left the page at (section on screen, from 19 Nov)', LEFT_AT.filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
 ${table('Contact, legal and studio clicks', sorted(contacts), ['Target', 'Count'])}
-${table('Reviews and questions submitted', sorted(community), ['Action', 'Count'])}
+${table('Reviews and questions (form opened / submitted)', sorted(community), ['Action', 'Count'])}
 ${table('Clicks', sorted(ev), ['Action', 'Count'])}
 ${table('File checks (kind:result, no file names)', sorted(checks), ['Check', 'Count'])}
 ${table('Demo clips (tab / enlarge)', sorted(clips), ['Clip', 'Count'])}

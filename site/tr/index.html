@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/tr/", "inLanguage": "tr", "description": "FrameBridge, Windows’taki Cubase ve Nuendo’nun yerel video motorunu genişletir: modern video formatları ve harici altyazılar, dönüştürme olmadan.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase veya Nuendo “Invalid or not supported file!” diyor — FrameBridge bu videoyu açar mı?", "acceptedAnswer": {"@type": "Answer", "text": "Çoğu zaman evet. Cubase ve Nuendo bu mesajı, yerleşik video motoru dosyanın kapsayıcısını, kodeğini veya kare hızını işleyemediğinde gösterir; örneğin MKV, WebM, MXF, iPhone gibi telefonlardan gelen HEVC ya da değişken kare hızlı video. FrameBridge bu dosyaları kendi kod çözücüsüyle okur; doğrulanmış formatlar yukarıda listelenmiştir. Dosyanız yine de açılmazsa 14 gün içinde ödediğiniz tutarın tamamı iade edilir."}}, {"@type": "Question", "name": "File → Import → Video File ile içe aktarıyorum ama MKV dosyam listede yok", "acceptedAnswer": {"@type": "Answer", "text": "İçe aktarma penceresinin altında dosya türü olarak “Any Type (*.*)” seçin; böylece tüm dosyalar görünür. Her şeyi dosyayı klasöründen doğrudan projeye sürükleyerek test ettik — en kolay yol bu; içe aktarma penceresi de çalışır."}}, {"@type": "Question", "name": "FrameBridge video dosyalarımı değiştirir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Altyazılar oynatma sırasında görüntünün üzerinde gösterilir; video dosyası ve altyazı dosyası olduğu gibi kalır. Videoyu Cubase’in Export Video özelliğiyle kaydederseniz, altyazıların dışa aktarılan videoya gömüleceğini unutmayın (Cubase 15’te denendi); temiz görüntü gerekiyorsa dışa aktarmadan önce altyazı dosyasının adını değiştirin."}}, {"@type": "Question", "name": "Yükleyicinin bir program dosyasını değiştirmesi güvenli mi? Antivirüs uyarırsa ne olacak?", "acceptedAnswer": {"@type": "Answer", "text": "Yükleyici birebir geri alma için tasarlandı: orijinal dosya değiştirilmeden önce doğrulanıp saklanır, UNINSTALL.cmd onu bayt bayt geri koyar. Ağ erişimi, hizmet, otomatik başlatma yok; pakette tek bir Steinberg dosyası da yok. VirusTotal: 0/61 (rapor, 26 Kasım 2026). Dosyalar henüz dijital olarak imzalı değil, bu yüzden sezgisel bir tarayıcı yine de DLL değişimine tepki verebilir — bu bulunan bir tehdit değil, kalıba verilen bir tepkidir. Bilgisayarınızda tam olarak neyin değiştiği ve bunu kendiniz nasıl kontrol edeceğiniz: SECURITY.md (İngilizce)"}}, {"@type": "Question", "name": "VST eklentisi mi? Mac sürümü var mı?", "acceptedAnswer": {"@type": "Answer", "text": "İkisine de hayır. FrameBridge bir eklenti değildir: Cubase ve Nuendo’nun yerel video motorunu genişletir; video yerleşik Video Player’da oynatılır — eklenti yuvası, her projede bir şey yüklemek ya da MTC senkronu gerekmez. Yalnızca Windows x64 içindir."}}, {"@type": "Question", "name": "Cubase veya Nuendo güncellemesinden sonra çalışır mı?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge, yukarıda listelenen sürümlerle, Cubase 16.0.5 ve Nuendo 15.0.40’a kadar doğrulanmıştır. Yeni bir ana sürüm video motorunu değiştirebilir; bu durumda yükleyici o kurulumu sunmaz ve hiçbir şeyi değiştirmez. Cubase veya Nuendo’yu güncelledikten sonra INSTALL.cmd’yi yeniden çalıştırmanız yeterli. Cubase veya Nuendo’nuzu güncelledikten sonra FrameBridge çalışmayı bırakırsa desteğe yazın."}}, {"@type": "Question", "name": "Hangi dublaj metni düzenleri okunur?", "acceptedAnswer": {"@type": "Answer", "text": "Dublaj metnini videoyla aynı adla kaydedin (film.mkv + film.docx); aynı adlı normal bir altyazı dosyası önceliklidir. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — başlıklı veya başlıksız tablolar, yalnızca başlangıç zamanları, take’ler. Metninizi yukarıdaki “Satın almadan önce kontrol edin” bölümüne sürükleyin: FrameBridge’in onu nasıl okuduğunu hemen görürsünüz."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">Uyumluluk</a>
       <a href="#pricing">Fiyat</a>
       <a href="#faq">SSS</a>
-      <a href="#community">Yorumlar ve sorular</a>
+      <a href="#community">Yorumlar</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">Demoyu indir</span><span class="lbl-t">Windows PC için demo</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Windows PC'nize indirin — demo Cubase / Nuendo'ya kurulur</span><span>Beta 2 üzerinde çalışır — önceki, çalışan sürüm (Nuendo 15.0.40: yalnızca tam sürüm)</span><span>FrameBridge’in Cubase / Nuendo’nuza kurulduğunu gösterir</span><span>Açılmayan dosyalarınız açılır ve oynar</span><span class="hc-more">Demo: filigranlı, dosya başına 40 saniye oynatma</span><span class="hc-more">Tam sürüm (Beta 3): daha hızlı ve düzeltmelerle.</span></span></span>
         <p class="fine">Ödeme, yetkili satıcımız (merchant of record) Creem tarafından yapılır. Geçerli vergiler ve nihai fiyat ödeme sayfasında gösterilir. Satın almadan önce lütfen <a href="#compatibility">uyumluluk listesine</a> göz atın. İadeler için <a href="/terms">Hizmet Şartları</a>’na (İngilizce) bakın.</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">Dublaj ve seslendirme stüdyoları ile basın, test için tam Beta 3’ü ücretsiz alabilir — şu adrese yazın: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>.</p>
         <p class="fine">FrameBridge şurada: <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="Yorum" data-question="Soru" data-website="Web sitesi" data-reply="Roman Aksonov’un yanıtı" data-sending="Gönderiliyor…" data-sent="Onaya gönderildi. Teşekkürler." data-error="Mesaj gönderilemedi. Alanları ve spam korumasını kontrol edip yeniden deneyin." data-unavailable="Mesajlar geçici olarak kullanılamıyor.">
     <div class="wrap">
-      <h2>Yorumlar ve sorular</h2>
-      <p class="section-lead">FrameBridge hakkında yorum bırakın veya soru sorun. Mesajlar yalnızca onaylandıktan sonra görünür; Roman Aksonov’un yanıtları mesajlarla birlikte gösterilir.</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>Mesaj türü<select name="type"><option value="review">Yorum</option><option value="question">Soru</option></select></label>
-            <label>Ad<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>E-posta (isteğe bağlı)<input name="email" type="email" maxlength="160"></label>
-            <label>Profesyonel web sitesi (isteğe bağlı)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>Mesaj<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">E-posta adresiniz yalnızca yanıt vermek için kullanılır ve asla yayımlanmaz. Adınız, profesyonel web siteniz ve mesajınız onaydan sonra yayımlanabilir.</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>Onaya gönder</button>
-          <p class="fine">Cloudflare Turnstile ile korunmaktadır.</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>Yayımlanan mesajlar</h3>
-          <div class="card empty-state"><p>Henüz yorum veya soru yok</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>Yorumlar</h2>
+          <p class="community-lead">FrameBridge kullanıyor musunuz? Yorum bırakın veya soru sorun — onaydan sonra yanıtıyla birlikte burada görünür.</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">Yorum veya soru yaz</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>Mesaj türü<select name="type"><option value="review">Yorum</option><option value="question">Soru</option></select></label>
+          <label>Ad<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>E-posta (isteğe bağlı)<input name="email" type="email" maxlength="160"></label>
+          <label>Profesyonel web sitesi (isteğe bağlı)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>Mesaj<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">E-posta adresiniz yalnızca yanıt vermek için kullanılır ve asla yayımlanmaz. Adınız, profesyonel web siteniz ve mesajınız onaydan sonra yayımlanabilir.</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>Onaya gönder</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">Son Kullanıcı Lisansı</a>
       <a href="/notice">Üçüncü taraf bildirimleri</a>
       <a href="/compatibility">Uyumluluk</a>
-      <a href="#community">Yorumlar ve sorular</a>
+      <a href="#community">Yorumlar</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>Uyumluluk</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>Fiyat</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>SSS</span></a>
-  <a href="/tr/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/tr/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>İletişim</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>

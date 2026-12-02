@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261201-contact-preview">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
 </head>
 <body>
@@ -39,7 +39,7 @@
       <a href="/ko/#compatibility">호환성</a>
       <a href="/ko/#pricing">가격</a>
       <a href="/ko/#faq">FAQ</a>
-      <a href="/ko/#community">후기 및 질문</a>
+      <a href="/ko/#community">후기</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -69,11 +69,12 @@
   <p class="meta">최종 업데이트: 2026년 12월 1일</p>
   <h2>제공자</h2>
   <div class="footer-contact">
-    <img src="/img/roman-aksonov.png" alt="Roman Aksonov" width="190" height="290">
+    <img src="/img/roman-aksonov.jpg" alt="Roman Aksonov" width="190" height="290">
     <div>
       <p><strong>Roman Aksonov</strong><br>FrameBridge 독립 개발자<br>우크라이나 키이우</p>
       <p>기본 연락처: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p>
       <p>추가 연락처: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p>
+      <p>전화: <button type="button" class="reveal-phone" data-p="Nzc5MTc4Mzc5MDgzKw==">번호 보기</button></p>
       <p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">레코딩 스튜디오 포트폴리오</a></p>
     </div>
   </div>
@@ -82,5 +83,6 @@
   <h2>독립성</h2>
   <p>FrameBridge는 독립 소프트웨어이며 Steinberg와 제휴, 후원 또는 보증 관계가 없습니다. Cubase와 Nuendo는 각 소유자의 상표입니다.</p>
 </div></main>
-<footer class="site-footer"><div class="wrap"><div class="links"><a href="/ko/">홈</a><a href="/ko/legal-notice.html">법적 고지</a></div><p>지원: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p>&copy; 2026 FrameBridge</p></div></footer>
+<footer class="site-footer"><div class="wrap"><div class="links"><a href="/ko/">홈</a><a href="/ko/legal-notice.html">법적 고지</a></div><p>연락처: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>&copy; 2026 FrameBridge</p></div></footer>
+<script>document.querySelectorAll('.reveal-phone').forEach(function(b){b.addEventListener('click',function(){var n=atob(b.dataset.p).split('').reverse().join('');var a=document.createElement('a');a.href='tel:'+n;a.textContent=n.replace(/^(\+\d{2})(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4 $5');b.replaceWith(a);if(window.fbTrack)window.fbTrack('contact','phone');});});</script>
 </body></html>

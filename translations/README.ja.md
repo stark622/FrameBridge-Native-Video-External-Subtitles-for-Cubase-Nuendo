@@ -112,9 +112,13 @@ FrameBridge に内蔵された同じ FFmpeg 9.0.2 でデコードされます。
 
 ## FrameBridge の開発者
 
-吹き替え・ボイスオーバーのエンジニアで、FrameBridge の開発者の stark622 です。自分の仕事のために作りました。クライアントから届くビデオは Cubase で開けないフォーマットであることが多く、字幕も別ファイルです。納品のたびに変換したり、字幕を映像に焼き込んだりするのは時間がかかります。ご質問やご意見は直接私に届きます：stark622@ukr.net。
+吹き替え・ボイスオーバーのエンジニアで、FrameBridge の開発者の stark622 です。自分の仕事のために作りました。クライアントから届くビデオは Cubase で開けないフォーマットであることが多く、字幕も別ファイルです。納品のたびに変換したり、字幕を映像に焼き込んだりするのは時間がかかります。ご質問やご意見は直接私に届きます：roman@framebridge.cc · stark622@ukr.net。
 
-関連ページ： [KVR Audio](https://www.kvraudio.com/news/framebridge-brings-modern-video-formats-and-external-subtitles-to-the-native-cubase-and-nuendo-video-player-69505) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-extends-cubase-nuendo-video-engine)
+関連ページ： [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+
+吹き替え・ボイスオーバースタジオおよび報道関係者の方は、完全版 Beta 3 を無料でテストできます。ご連絡は roman@framebridge.cc まで。
+
+[レコーディングスタジオのポートフォリオ](https://studio-uamax.pages.dev/) · [法的表示](https://framebridge.cc/ja/legal-notice.html)
 
 ## 価格とサポート
 

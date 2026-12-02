@@ -112,9 +112,13 @@ Cubase и Nuendo показывают видео в одном окне Виде
 
 ## Кто делает FrameBridge
 
-Я Roman Aksonov, звукорежиссёр дубляжа и озвучания, разработчик FrameBridge. Сделал его для своей работы: видео от клиентов часто приходят в форматах, которые Cubase не открывает, а субтитры — отдельными файлами, и конвертировать каждую поставку или вшивать субтитры в картинку — это потеря времени. Вопросы и отзывы приходят напрямую мне: stark622@ukr.net.
+Я Roman Aksonov, звукорежиссёр дубляжа и озвучания, разработчик FrameBridge. Сделал его для своей работы: видео от клиентов часто приходят в форматах, которые Cubase не открывает, а субтитры — отдельными файлами, и конвертировать каждую поставку или вшивать субтитры в картинку — это потеря времени. Вопросы и отзывы приходят напрямую мне: roman@framebridge.cc · stark622@ukr.net.
 
-Также на: [KVR Audio](https://www.kvraudio.com/news/framebridge-brings-modern-video-formats-and-external-subtitles-to-the-native-cubase-and-nuendo-video-player-69505) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-extends-cubase-nuendo-video-engine)
+Также на: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+
+Студии озвучания и дубляжа, а также издания могут бесплатно получить полную бету 3 для теста — напишите на roman@framebridge.cc.
+
+[Портфолио студии звукозаписи](https://studio-uamax.pages.dev/) · [Юридическая информация](https://framebridge.cc/ru/legal-notice.html)
 
 ## Цена и поддержка
 

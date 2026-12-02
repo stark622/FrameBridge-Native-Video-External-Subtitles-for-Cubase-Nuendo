@@ -3,13 +3,15 @@
   if (!section) return;
   var form = section.querySelector('.community-form');
   var feed = section.querySelector('.community-feed-list');
-  var empty = section.querySelector('.empty-state');
+  var opener = section.querySelector('.community-open');
   var status = section.querySelector('.form-status');
   var submit = form.querySelector('[type="submit"]');
   var turnstileBox = form.querySelector('.turnstile-box');
   var labels = section.dataset;
   var widgetId = null;
   var turnstileToken = '';
+  var siteKey = null;
+  var turnstileRequested = false;
 
   function say(text, bad) {
     status.textContent = text || '';
@@ -25,7 +27,6 @@
 
   function render(messages) {
     feed.textContent = '';
-    empty.hidden = messages.length > 0;
     messages.forEach(function (item) {
       var card = el('article', 'card community-message');
       var head = el('div', 'community-message-head');
@@ -50,8 +51,11 @@
     });
   }
 
-  function loadTurnstile(sitekey) {
-    if (!sitekey) {
+  // Turnstile is loaded only when the visitor opens the form.
+  function loadTurnstile() {
+    if (turnstileRequested || siteKey === null) return;
+    turnstileRequested = true;
+    if (!siteKey) {
       submit.disabled = true;
       say(labels.unavailable, true);
       return;
@@ -62,7 +66,7 @@
     script.defer = true;
     script.onload = function () {
       widgetId = window.turnstile.render(turnstileBox, {
-        sitekey: sitekey,
+        sitekey: siteKey,
         theme: 'dark',
         size: 'flexible',
         callback: function (token) { turnstileToken = token; submit.disabled = false; say(''); },
@@ -74,10 +78,26 @@
     document.head.appendChild(script);
   }
 
+  opener.addEventListener('click', function () {
+    var open = form.hidden;
+    form.hidden = !open;
+    opener.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      if (window.fbTrack) window.fbTrack('community_open', '');
+      loadTurnstile();
+      var first = form.querySelector('input[name="name"]');
+      if (first) first.focus({ preventScroll: true });
+    }
+  });
+
   fetch('/api/community', { headers: { Accept: 'application/json' } })
     .then(function (response) { if (!response.ok) throw new Error('load'); return response.json(); })
-    .then(function (data) { render(Array.isArray(data.messages) ? data.messages : []); loadTurnstile(data.turnstileSiteKey || ''); })
-    .catch(function () { render([]); submit.disabled = true; say(labels.unavailable, true); });
+    .then(function (data) {
+      render(Array.isArray(data.messages) ? data.messages : []);
+      siteKey = data.turnstileSiteKey || '';
+      if (!form.hidden) loadTurnstile();
+    })
+    .catch(function () { render([]); siteKey = ''; submit.disabled = true; say(labels.unavailable, true); });
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();

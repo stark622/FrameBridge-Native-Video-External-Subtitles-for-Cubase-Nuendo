@@ -36,7 +36,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ko/", "inLanguage": "ko", "description": "FrameBridge는 Windows용 Cubase와 Nuendo의 네이티브 비디오 엔진을 확장합니다. 최신 비디오 포맷을 내장 비디오 트랙에서 사용하고, 외부 자막을 화면 위에 표시합니다. 트랜스코딩이 필요 없습니다.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase나 Nuendo에서 “Invalid or not supported file!”이라고 나옵니다. FrameBridge로 열 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "대부분 가능합니다. 이 메시지는 기본 비디오 엔진이 파일의 컨테이너, 코덱 또는 프레임 레이트를 처리하지 못할 때 표시됩니다. 예를 들어 MKV, WebM, MXF, iPhone 같은 스마트폰으로 촬영한 HEVC, 가변 프레임 레이트 비디오 등입니다. FrameBridge는 자체 디코더로 이러한 파일을 읽습니다. 검증된 포맷은 위에 나와 있습니다. 그래도 파일이 열리지 않으면 14일 이내에 전액 환불해 드립니다."}}, {"@type": "Question", "name": "File → Import → Video File로 가져오는데 목록에 MKV가 보이지 않아요", "acceptedAnswer": {"@type": "Answer", "text": "가져오기 창 아래쪽 파일 형식에서 “Any Type (*.*)”을 선택하면 모든 파일이 표시됩니다. 저희는 모든 테스트를 파일을 폴더에서 프로젝트로 바로 끌어다 놓는 방식으로 했습니다. 이 방법이 가장 쉽고, 가져오기 창으로도 동작합니다."}}, {"@type": "Question", "name": "FrameBridge가 비디오 파일을 변경하나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 자막은 재생 중에 화면 위에 표시될 뿐이며, 비디오 파일과 자막 파일은 그대로 유지됩니다. Cubase의 Export Video로 영상을 저장하면 자막이 내보낸 영상에 입혀진다는 점에 유의하세요(Cubase 15에서 확인). 깨끗한 화면이 필요하면 내보내기 전에 자막 파일 이름을 바꾸세요."}}, {"@type": "Question", "name": "설치 프로그램이 프로그램 파일을 교체해도 안전한가요? 백신이 경고하면요?", "acceptedAnswer": {"@type": "Answer", "text": "설치 프로그램은 정확한 복원을 위해 만들어졌습니다. 교체하기 전에 원본 파일을 검증해 보관하고, UNINSTALL.cmd가 바이트 단위까지 그대로 되돌립니다. 네트워크 접속, 서비스, 자동 실행이 없으며 패키지에 Steinberg 파일은 하나도 없습니다. VirusTotal: 0/61(보고서, 2026년 11월 26일 기준). 파일에 아직 디지털 서명이 없어 휴리스틱 검사기가 DLL 교체에 반응할 수는 있지만, 이는 동작 패턴에 대한 반응일 뿐 위협이 발견된 것이 아닙니다. PC에서 정확히 무엇이 바뀌는지와 직접 확인하는 방법: SECURITY.md(영어)"}}, {"@type": "Question", "name": "VST 플러그인인가요? Mac 버전이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "둘 다 아닙니다. FrameBridge는 플러그인이 아니라 Cubase와 Nuendo의 기본 비디오 엔진을 확장합니다. 따라서 비디오는 내장 비디오 플레이어에서 재생되며, 플러그인 슬롯도, 프로젝트마다 불러올 것도, MTC 동기화도 필요 없습니다. Windows x64 전용입니다."}}, {"@type": "Question", "name": "Cubase나 Nuendo를 업데이트해도 작동하나요?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge는 위에 나열된 빌드(Cubase 16.0.5 및 Nuendo 15.0.40까지)에서 검증되었습니다. 새 메이저 버전에서 비디오 엔진이 바뀌면 설치 프로그램은 그 설치를 제안하지 않고 아무것도 변경하지 않습니다. Cubase나 Nuendo를 업데이트한 뒤에는 INSTALL.cmd를 다시 실행하기만 하면 됩니다. Cubase나 Nuendo 업데이트 후 FrameBridge가 작동하지 않으면 지원팀에 문의하세요."}}, {"@type": "Question", "name": "어떤 더빙 대본 형식을 읽을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "대본 파일 이름을 영상과 같게 하세요 (film.mkv + film.docx). 같은 이름의 일반 자막 파일이 있으면 그것이 우선합니다. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — 머리글이 있거나 없는 표, 시작 시간만 있는 대본, 테이크 형식. 위의 구매 전에 확인하세요에 대본을 끌어다 놓으면 FrameBridge가 어떻게 읽는지 바로 보입니다."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261126e">
+  <link rel="stylesheet" href="/style.css?v=20261202a">
   <script src="/t.js?v=7" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -54,7 +54,7 @@
       <a href="#compatibility">호환성</a>
       <a href="#pricing">가격</a>
       <a href="#faq">FAQ</a>
-      <a href="#community">후기 및 질문</a>
+      <a href="#community">후기</a>
     </nav>
     <div class="header-actions">
       <details class="lang">
@@ -270,7 +270,8 @@
         <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">데모 다운로드</span><span class="lbl-t">Windows PC용 데모</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Windows PC에서 다운로드하세요 — 데모는 Cubase / Nuendo에 설치됩니다</span><span>베타 2 기반으로 동작합니다 — 이전의 정상 동작 버전 (Nuendo 15.0.40은 정식 버전만 지원)</span><span>FrameBridge가 내 Cubase / Nuendo에 설치되는지 확인</span><span>열리지 않던 파일이 열리고 재생됩니다</span><span class="hc-more">데모: 워터마크 포함, 파일당 40초 재생</span><span class="hc-more">정식 버전(Beta 3): 더 빠르고 수정 사항 반영.</span></span></span>
         <p class="fine">결제는 공식 판매 대행사(Merchant of Record)인 Creem이 처리합니다. 적용되는 세금과 최종 가격은 결제 화면에 표시됩니다. 구매 전에 <a href="#compatibility">호환성 목록</a>을 확인해 주세요. 환불은 <a href="/terms">서비스 약관</a>(영문)을 참고하세요.</p>
       </div>
-      <div id="author" style="max-width:680px;margin:56px auto 0;text-align:center">
+      <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
+        <p class="fine">더빙·보이스오버 스튜디오와 언론은 전체 Beta 3를 무료로 받아 테스트할 수 있습니다. 문의: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p>
         <p class="fine">FrameBridge 소개: <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -312,32 +313,30 @@
   </section>
   <section id="community" class="alt" data-review="후기" data-question="질문" data-website="웹사이트" data-reply="Roman Aksonov의 답변" data-sending="보내는 중…" data-sent="승인 요청을 보냈습니다. 감사합니다." data-error="메시지를 보낼 수 없습니다. 입력 항목과 스팸 방지를 확인한 후 다시 시도해 주세요." data-unavailable="메시지 기능을 일시적으로 사용할 수 없습니다.">
     <div class="wrap">
-      <h2>후기 및 질문</h2>
-      <p class="section-lead">FrameBridge 후기를 남기거나 질문해 주세요. 메시지는 승인된 후에만 표시되며 Roman Aksonov의 답변도 함께 표시됩니다.</p>
-      <div class="community-grid">
-        <form class="community-form card" data-feed-scope="global">
-          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-          <div class="form-row">
-            <label>메시지 유형<select name="type"><option value="review">후기</option><option value="question">질문</option></select></label>
-            <label>이름<input name="name" maxlength="80" required></label>
-          </div>
-          <div class="form-row">
-            <label>이메일(선택 사항)<input name="email" type="email" maxlength="160"></label>
-            <label>업무용 웹사이트(선택 사항)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-          </div>
-          <label>메시지<textarea name="message" rows="6" maxlength="3000" required></textarea></label>
-          <p class="fine">이메일은 답변에만 사용되며 공개되지 않습니다. 이름, 업무용 웹사이트 및 메시지는 승인 후 공개될 수 있습니다.</p>
-          <div class="turnstile-box"></div>
-          <button class="btn btn-primary" type="submit" disabled>승인 요청 보내기</button>
-          <p class="fine">Cloudflare Turnstile로 보호됩니다.</p>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="community-feed" data-feed-scope="global">
-          <h3>게시된 메시지</h3>
-          <div class="card empty-state"><p>아직 후기나 질문이 없습니다</p></div>
-          <div class="community-feed-list"></div>
+      <div class="community-head">
+        <div>
+          <h2>후기</h2>
+          <p class="community-lead">FrameBridge를 사용 중이신가요? 후기를 남기거나 질문해 주세요. 승인 후 답변과 함께 여기에 표시됩니다.</p>
         </div>
+        <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">후기 또는 질문 작성</button>
       </div>
+      <div class="community-feed-list"></div>
+      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="form-row">
+          <label>메시지 유형<select name="type"><option value="review">후기</option><option value="question">질문</option></select></label>
+          <label>이름<input name="name" maxlength="80" required></label>
+        </div>
+        <div class="form-row">
+          <label>이메일(선택 사항)<input name="email" type="email" maxlength="160"></label>
+          <label>업무용 웹사이트(선택 사항)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+        </div>
+        <label>메시지<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+        <p class="fine">이메일은 답변에만 사용되며 공개되지 않습니다. 이름, 업무용 웹사이트 및 메시지는 승인 후 공개될 수 있습니다.</p>
+        <div class="turnstile-box"></div>
+        <button class="btn btn-primary" type="submit" disabled>승인 요청 보내기</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -350,7 +349,7 @@
       <a href="/eula">최종 사용자 라이선스</a>
       <a href="/notice">타사 고지</a>
       <a href="/compatibility">호환성</a>
-      <a href="#community">후기 및 질문</a>
+      <a href="#community">후기</a>
     </div>
     <div class="social">
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -378,7 +377,7 @@
   <a href="#compatibility"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg><span>호환성</span></a>
   <a href="#pricing"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1 1 0 0 1 0 1.4l-7.4 7.4a1 1 0 0 1-1.4 0z"/><circle cx="8.3" cy="8.3" r="1.5"/></svg><span>가격</span></a>
   <a href="#faq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.7-.9 1.3v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg><span>FAQ</span></a>
-  <a href="/ko/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>Impressum</span></a>
+  <a href="/ko/legal-notice.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6"/></svg><span>연락처</span></a>
 </nav>
 
 <script>
@@ -571,6 +570,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=2" defer></script>
+<script src="/community.js?v=3" defer></script>
 </body>
 </html>
