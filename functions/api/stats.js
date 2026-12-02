@@ -27,9 +27,9 @@ const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was clo
 // Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
 const SITES = {
   fb: { name: 'FrameBridge', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
-  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders)\.html)?$/,
+  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders)(\.html)?)?$/,
     sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
-  studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)\.html)?$/,
+  studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
     sections: ['hero', 'works', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: [], key: 'contact', keyName: 'contact click' },
 };
 
@@ -186,11 +186,12 @@ export async function onRequestGet({ request, env }) {
   const sessions = [...S.values()];
   for (const s of sessions) {
     // behaviour no person shows: several pages in no time, or 3+ sections "seen" within 2 seconds
-    if (!s.bot && ((s.views.length >= 3 && s.time === 0 && !s.acts) || (s.time <= 2 && s.sees.size >= 3))) s.bot = 1;
+    // a visit that clicked something is a person even when it scrolled fast (phones fire many sections at once)
+    if (!s.bot && !s.acts && ((s.views.length >= 3 && s.time === 0) || (s.time <= 2 && s.sees.size >= 3))) s.bot = 1;
     // under 4 seconds and no click at all (Buy, video, YouTube, links, language, FAQ): not a person reading the site
     if (!s.bot && s.time < 4 && !s.acts) s.bot = 1;
     // 5+ sections "seen" within 6 seconds; or only addresses that are not pages of the site (404s such as /download)
-    if (!s.bot && s.sees.size >= 5 && s.time <= 6) s.bot = 1;
+    if (!s.bot && !s.acts && s.sees.size >= 5 && s.time <= 6) s.bot = 1;
     if (!s.bot && ![...s.pages].some((p) => SITE.real.test(p))) s.bot = 1;
   }
   // the owner tests the site from Ukraine, so those visits are left out of the report (rows stay stored; &owner=1 shows them)
