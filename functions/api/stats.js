@@ -26,7 +26,7 @@ const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was clo
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
 // Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
 const SITES = {
-  fb: { name: 'FrameBridge', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
+  fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
   uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders)(\.html)?)?$/,
     sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
   studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
@@ -314,7 +314,7 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
-<h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a> · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1</div>` : ''}
+<h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'fb' ? '' : " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1"}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
