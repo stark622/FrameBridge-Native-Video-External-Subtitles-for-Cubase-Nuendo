@@ -27,6 +27,7 @@
 
   function render(messages) {
     feed.textContent = '';
+    feed.parentNode.classList.toggle('has-messages', messages.length > 0);
     messages.forEach(function (item) {
       var card = el('article', 'card community-message');
       var head = el('div', 'community-message-head');
@@ -82,6 +83,7 @@
     var open = form.hidden;
     form.hidden = !open;
     opener.setAttribute('aria-expanded', open ? 'true' : 'false');
+    form.parentNode.classList.toggle('open', open);
     if (open) {
       if (window.fbTrack) window.fbTrack('community_open', '');
       loadTurnstile();

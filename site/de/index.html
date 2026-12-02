@@ -320,23 +320,25 @@
         </div>
         <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">Bewertung oder Frage schreiben</button>
       </div>
-      <div class="community-feed-list"></div>
-      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
-        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-        <div class="form-row">
-          <label>Art des Beitrags<select name="type"><option value="review">Bewertung</option><option value="question">Frage</option></select></label>
-          <label>Name<input name="name" maxlength="80" required></label>
-        </div>
-        <div class="form-row">
-          <label>E-Mail (optional)<input name="email" type="email" maxlength="160"></label>
-          <label>Berufliche Website (optional)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-        </div>
-        <label>Nachricht<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-        <p class="fine">Ihre E-Mail-Adresse wird nur für eine Antwort verwendet und niemals veröffentlicht. Ihr Name, Ihre berufliche Website und Ihre Nachricht können nach Freigabe veröffentlicht werden.</p>
-        <div class="turnstile-box"></div>
-        <button class="btn btn-primary" type="submit" disabled>Zur Freigabe senden</button>
-        <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
+      <div class="community-body">
+        <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>Art des Beitrags<select name="type"><option value="review">Bewertung</option><option value="question">Frage</option></select></label>
+            <label>Name<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>E-Mail (optional)<input name="email" type="email" maxlength="160"></label>
+            <label>Berufliche Website (optional)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>Nachricht<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <p class="fine">Ihre E-Mail-Adresse wird nur für eine Antwort verwendet und niemals veröffentlicht. Ihr Name, Ihre berufliche Website und Ihre Nachricht können nach Freigabe veröffentlicht werden.</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>Zur Freigabe senden</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed"><p class="community-empty">Noch keine Bewertungen – Ihre könnte die erste sein.</p><div class="community-feed-list"></div></div>
+      </div>
     </div>
   </section>
 </main>
@@ -570,7 +572,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=3" defer></script>
+<script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
 </body>
 </html>

@@ -320,23 +320,25 @@
         </div>
         <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">撰写评价或提问</button>
       </div>
-      <div class="community-feed-list"></div>
-      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
-        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-        <div class="form-row">
-          <label>消息类型<select name="type"><option value="review">评价</option><option value="question">问题</option></select></label>
-          <label>姓名<input name="name" maxlength="80" required></label>
-        </div>
-        <div class="form-row">
-          <label>电子邮件（可选）<input name="email" type="email" maxlength="160"></label>
-          <label>专业网站（可选）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-        </div>
-        <label>消息<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-        <p class="fine">您的电子邮件仅用于回复，绝不会公开。您的姓名、专业网站和消息可在审核后公开。</p>
-        <div class="turnstile-box"></div>
-        <button class="btn btn-primary" type="submit" disabled>提交审核</button>
-        <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
+      <div class="community-body">
+        <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>消息类型<select name="type"><option value="review">评价</option><option value="question">问题</option></select></label>
+            <label>姓名<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>电子邮件（可选）<input name="email" type="email" maxlength="160"></label>
+            <label>专业网站（可选）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>消息<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <p class="fine">您的电子邮件仅用于回复，绝不会公开。您的姓名、专业网站和消息可在审核后公开。</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>提交审核</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed"><p class="community-empty">还没有评价——欢迎成为第一位。</p><div class="community-feed-list"></div></div>
+      </div>
     </div>
   </section>
 </main>
@@ -570,7 +572,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=3" defer></script>
+<script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
 </body>
 </html>

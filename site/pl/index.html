@@ -320,23 +320,25 @@
         </div>
         <button type="button" class="btn btn-ghost community-open" aria-expanded="false" aria-controls="community-form">Napisz opinię lub pytanie</button>
       </div>
-      <div class="community-feed-list"></div>
-      <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
-        <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-        <div class="form-row">
-          <label>Rodzaj wiadomości<select name="type"><option value="review">Opinia</option><option value="question">Pytanie</option></select></label>
-          <label>Imię<input name="name" maxlength="80" required></label>
-        </div>
-        <div class="form-row">
-          <label>E-mail (opcjonalnie)<input name="email" type="email" maxlength="160"></label>
-          <label>Strona zawodowa (opcjonalnie)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
-        </div>
-        <label>Wiadomość<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-        <p class="fine">Twój e-mail służy wyłącznie do odpowiedzi i nigdy nie jest publikowany. Imię, strona zawodowa i wiadomość mogą zostać opublikowane po zatwierdzeniu.</p>
-        <div class="turnstile-box"></div>
-        <button class="btn btn-primary" type="submit" disabled>Wyślij do zatwierdzenia</button>
-        <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
+      <div class="community-body">
+        <form class="community-form card" id="community-form" data-feed-scope="global" hidden>
+          <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="form-row">
+            <label>Rodzaj wiadomości<select name="type"><option value="review">Opinia</option><option value="question">Pytanie</option></select></label>
+            <label>Imię<input name="name" maxlength="80" required></label>
+          </div>
+          <div class="form-row">
+            <label>E-mail (opcjonalnie)<input name="email" type="email" maxlength="160"></label>
+            <label>Strona zawodowa (opcjonalnie)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
+          </div>
+          <label>Wiadomość<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <p class="fine">Twój e-mail służy wyłącznie do odpowiedzi i nigdy nie jest publikowany. Imię, strona zawodowa i wiadomość mogą zostać opublikowane po zatwierdzeniu.</p>
+          <div class="turnstile-box"></div>
+          <button class="btn btn-primary" type="submit" disabled>Wyślij do zatwierdzenia</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="community-feed"><p class="community-empty">Nie ma jeszcze opinii — Twoja może być pierwsza.</p><div class="community-feed-list"></div></div>
+      </div>
     </div>
   </section>
 </main>
@@ -570,7 +572,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=3" defer></script>
+<script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
 </body>
 </html>
