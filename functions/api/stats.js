@@ -277,6 +277,14 @@ export async function onRequestGet({ request, env }) {
   if (env.CF_API_TOKEN && siteKey === 'fb') {
     try { cf = await cfVisitors(String(env.CF_API_TOKEN).trim(), since, showOwner); } catch (e) { cfError = String((e && e.message) || e); }
     if (cf && !showOwner) cf.visits = cf.visits.filter((v) => !(v.country === FRIEND_COUNTRY && FRIEND_VISITS.some((t) => v.t >= t - 600000 && v.t <= t + 7200000)));
+    // Cloudflare's free plan gives no referrer: for a visit the counter also saw, take "from" of the counter visit
+    // of the same country that started closest in time (within 5 minutes)
+    if (cf) for (const v of cf.visits) {
+      if (!v.counter) continue;
+      let best = null;
+      for (const s of sessions) if (s.country === v.country && Math.abs(s.t0 - v.t) < 300000 && (!best || Math.abs(s.t0 - v.t) < Math.abs(best.t0 - v.t))) best = s;
+      v.from = best ? best.ref || 'direct' : '';
+    }
   }
 
   if (url.searchParams.get('format') === 'json') {
@@ -356,8 +364,8 @@ ${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
       ? `<h2>All visitors seen by Cloudflare</h2><p class="muted">Cloudflare error: ${esc(cfError)}</p>`
       : table('All visitors seen by Cloudflare, also before this counter (newest first, Kyiv time; Cloudflare keeps 31 days)',
           cf.visits.slice().reverse().map((v) => [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'person',
-            v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—', v.counter ? 'yes' : '']),
-          ['Start', 'Type', 'Country', 'Network', 'System', 'On site', 'Pages', 'In this counter']) +
+            v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—', v.counter ? (v.from ? 'yes · from ' + v.from : 'yes') : '']),
+          ['Start', 'Type', 'Country', 'Network', 'System', 'On site', 'Pages', 'In this counter · came from']) +
         `<div class="muted" style="margin-top:6px">${cf.visits.filter((v) => v.k === 'human').length} people · ${cf.visits.filter((v) => v.k === 'vpn').length} via VPN/servers (person or bot, unclear) · left out: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded before 4 Nov · Buy clicks and video plays are only in this counter</div>`}
 </div>
 <div class="col-summary">
