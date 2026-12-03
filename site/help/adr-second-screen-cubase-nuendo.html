@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>ADR in Cubase / Nuendo: full-screen video for the actor and a copy for the engineer</title>
+  <meta name="description" content="A second video window for ADR and dubbing in Cubase and Nuendo: the actor watches the Video Player in full screen, the engineer keeps a live copy next to the project — no splitter, no video card.">
+  <link rel="canonical" href="https://framebridge.cc/help/adr-second-screen-cubase-nuendo">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ADR in Cubase / Nuendo: full-screen video for the actor and a copy for the engineer">
+  <meta property="og:description" content="A second video window for ADR and dubbing in Cubase and Nuendo: the actor watches the Video Player in full screen, the engineer keeps a live copy next to the project — no splitter, no video card.">
+  <meta property="og:url" content="https://framebridge.cc/help/adr-second-screen-cubase-nuendo">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); }
+  .hyt .player { aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=9" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer", "description": "A second video window for ADR and dubbing in Cubase and Nuendo: the actor watches the Video Player in full screen, the engineer keeps a live copy next to the project — no splitter, no video card.", "url": "https://framebridge.cc/help/adr-second-screen-cubase-nuendo", "inLanguage": "en", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/help/"}, {"@type": "ListItem", "position": 3, "name": "ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer", "item": "https://framebridge.cc/help/adr-second-screen-cubase-nuendo"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/#features">Features</a>
+      <a href="/#formats">Formats</a>
+      <a href="/#compatibility">Compatibility</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/#pricing">Buy</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">FrameBridge</a> › <a href="/help/">Guides</a></p>
+    <h1>ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer</h1>
+    <p class="lead">For ADR and dubbing you need two video windows: one large for the voice talent on another monitor (often in another room), one for the engineer next to the project. Cubase and Nuendo have one Video Player, so the usual answers are an HDMI splitter, a Blackmagic/AJA card or a separate sync program — and simply duplicating the screen shows the talent your whole project window.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/afgGp9zb5ao" target="_blank" rel="noopener" data-yt="afgGp9zb5ao" aria-label="Play: ADR: a second video screen for the actor in Cubase / Nuendo — no capture card"><img src="https://i.ytimg.com/vi/afgGp9zb5ao/maxresdefault.jpg" alt="ADR: a second video screen for the actor in Cubase / Nuendo — no capture card" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Watch on YouTube</span></span></a><figcaption>ADR: a second video screen for the actor in Cubase / Nuendo — no capture card</figcaption></figure>
+<h2>How it works with FrameBridge</h2>
+<ol>
+<li>Put the Cubase/Nuendo Video Player in full screen on the actor’s monitor or TV.</li>
+<li>Click the FrameBridge icon in the Windows tray — a window with a live copy of the Video Player opens on your screen.</li>
+<li>Place the copy next to the project. It shows the same frame at the same moment, with subtitles or script lines.</li>
+</ol>
+<p>The copy is made by Windows itself: no second decoding, no separate playback, nothing to sync.</p>
+
+<h2>Good to know</h2>
+<ul>
+<li>Use two different monitors for the full-screen player and the copy: a window covered by another one stops updating.</li>
+<li>The copy is as sharp as the player it copies, so the actor gets the real Video Player and the engineer gets the copy.</li>
+<li>Subtitles and dubbing scripts are visible on both screens (see <a href="/help/subtitles-over-video-cubase-nuendo">subtitles</a> and <a href="/help/dubbing-script-over-video-nuendo-cubase">dubbing scripts</a>).</li>
+<li>Verified on Cubase 8–16 and Nuendo 10–15.</li>
+</ul>
+<figure class="hclip"><video src="/img/clip/adr.mp4?v=4" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline controls preload="none"></video><figcaption>Left: the engineer’s screen with the project and a live copy of the player. Right: the actor’s screen with the Video Player in full screen. Real recording, not edited.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 and Nuendo 10–15. One-time US$29, full refund within 14 days if it does not work for you.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Download demo</a> <a class="btn btn-ghost" href="/#check">Check your file before you buy</a> <a class="btn btn-ghost" href="/#pricing">Pricing</a></p>
+</div><section class="hfaq"><h2>Questions</h2><h3>Do I need extra hardware?</h3><p>No splitter and no video card are needed — a second monitor or TV connected to the computer is enough.</p><h3>Does it add delay against the Steinberg player?</h3><p>The copy shows what the Video Player draws on screen; there is no separate playback that could drift.</p><h3>Is there a Mac version?</h3><p>No. FrameBridge runs on Windows x64 only.</p></section><h2>More guides</h2><ul><li><a href="/help/cubase-nuendo-invalid-or-not-supported-file">Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video</a></li><li><a href="/help/subtitles-over-video-cubase-nuendo">Subtitles over the video in Cubase and Nuendo (SRT, ASS, VTT and more)</a></li><li><a href="/help/dubbing-script-over-video-nuendo-cubase">Dubbing scripts and dialogue lists over the video in Nuendo and Cubase</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Terms of Service</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/eula">End-User License</a>
+      <a href="/notice">Third-party notices</a>
+      <a href="/compatibility">Compatibility</a>
+      <a href="/help/">Guides</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <p>Support: stark622@ukr.net</p>
+    <p>FrameBridge is independent software and is not affiliated with, sponsored by, or endorsed by Steinberg. Cubase and Nuendo are trademarks of their respective owner. FFmpeg is a trademark of Fabrice Bellard.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

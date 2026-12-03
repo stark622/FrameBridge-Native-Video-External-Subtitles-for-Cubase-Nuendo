@@ -488,4 +488,24 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/legal-notice"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://framebridge.cc/legal-notice"/>
   </url>
+  <url>
+    <loc>https://framebridge.cc/help/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://framebridge.cc/help/subtitles-over-video-cubase-nuendo</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://framebridge.cc/help/adr-second-screen-cubase-nuendo</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
 </urlset>

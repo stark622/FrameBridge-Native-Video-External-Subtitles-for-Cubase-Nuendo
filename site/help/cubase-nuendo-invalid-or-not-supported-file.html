@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Cubase / Nuendo: “Invalid or not supported file!” when importing video — why and what to do</title>
+  <meta name="description" content="Why Cubase and Nuendo refuse MKV, WebM, MXF, HEVC phone videos and variable-frame-rate video, how to see MKV in the import window, and how to open them without converting.">
+  <link rel="canonical" href="https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cubase / Nuendo: “Invalid or not supported file!” when importing video — why and what to do">
+  <meta property="og:description" content="Why Cubase and Nuendo refuse MKV, WebM, MXF, HEVC phone videos and variable-frame-rate video, how to see MKV in the import window, and how to open them without converting.">
+  <meta property="og:url" content="https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); }
+  .hyt .player { aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=9" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video", "description": "Why Cubase and Nuendo refuse MKV, WebM, MXF, HEVC phone videos and variable-frame-rate video, how to see MKV in the import window, and how to open them without converting.", "url": "https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file", "inLanguage": "en", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/help/"}, {"@type": "ListItem", "position": 3, "name": "Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video", "item": "https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/#features">Features</a>
+      <a href="/#formats">Formats</a>
+      <a href="/#compatibility">Compatibility</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/#pricing">Buy</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">FrameBridge</a> › <a href="/help/">Guides</a></p>
+    <h1>Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video</h1>
+    <p class="lead">Can’t import video into Cubase or Nuendo? The built-in video engine accepts only a short list of containers and codecs. Everything else ends with “Invalid or not supported file!” in the Import Video window — even when the same file plays in any media player.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/z0ABvgb6z7k" target="_blank" rel="noopener" data-yt="z0ABvgb6z7k" aria-label="Play: Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting"><img src="https://i.ytimg.com/vi/z0ABvgb6z7k/maxresdefault.jpg" alt="Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Watch on YouTube</span></span></a><figcaption>Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting</figcaption></figure>
+<h2>Which files cause the message</h2>
+<p>On Windows, Cubase and Nuendo open by themselves mainly MP4 and MOV with H.264, ProRes, DNxHD/DNxHR and DV, and AVI only with DV or Motion-JPEG. Typical files they refuse:</p>
+<ul>
+<li><b>MKV and WebM</b> — the usual containers of films, series and web downloads (H.264, HEVC, VP9, AV1 inside).</li>
+<li><b>HEVC (H.265)</b>, also 10-bit and HDR — including HEVC MOV files recorded by phones such as the iPhone.</li>
+<li><b>Video with a variable frame rate</b> — phone recordings and screen recordings often have it; a file of this kind can be refused even when it is an ordinary MP4 or MOV (for example a 60 fps iPhone video).</li>
+<li><b>MXF</b> — Cubase/Nuendo import only the audio from it, the picture stays missing.</li>
+<li><b>AVI with Xvid or DivX</b>, <b>WMV / VC-1</b>, <b>M2TS / MTS</b> (AVCHD cameras, Blu-ray), <b>MPEG-2</b>, <b>FLV</b>, <b>3GP</b>, <b>RM / RMVB</b>, <b>OGV</b>, and production codecs such as <b>CineForm</b>, <b>HAP</b>, <b>FFV1</b>, <b>Lagarith</b>, <b>Canopus</b>.</li>
+</ul>
+
+<h2>“My MKV is not even in the list”</h2>
+<p>In <b>File → Import → Video File</b> the window shows only the types Cubase knows. Choose <b>“Any Type (*.*)”</b> at the bottom of the window so that all files are visible — or simply drag the file from its folder straight into the project.</p>
+
+<h2>Option 1: convert the video</h2>
+<p>The usual advice on forums is to re-encode the file to H.264 MP4 or ProRes with a constant frame rate (for example with HandBrake or FFmpeg). It works, but:</p>
+<ul>
+<li>a long 4K or 10-bit HEVC file can take from tens of minutes to more than an hour on an ordinary computer;</li>
+<li>every new version of the edit from the client means converting again — many users end up converting every single file, or move to another DAW because of it;</li>
+<li>subtitles have to be burned into the picture, and every fix in the subtitles means another full conversion.</li>
+</ul>
+
+<h2>Option 2: open the original file with FrameBridge</h2>
+<p>FrameBridge extends the native video engine of Cubase and Nuendo. After a one-time install the files above open on the <b>native video track</b> and play in the <b>built-in Video Player</b>, with thumbnails on the timeline — no plug-in, nothing to load in each project, no conversion. Audio from the video comes to an audio track with the usual <b>Extract audio from video</b>. HDR video is shown in normal colors.</p>
+<p>The full list of tested containers and codecs and the verified Cubase/Nuendo builds are on the <a href="/compatibility">Compatibility</a> page. Ordinary video up to 1080p plays smoothly on most computers; for 4K 10-bit a graphics card from 2016 or newer helps.</p>
+<figure class="hclip"><video src="/img/clip/video.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline controls preload="none"></video><figcaption>MTS, WebM and MKV dragged into Cubase: picture on the native video track, HDR shown in normal colors, audio on an audio track. Real recording, not edited.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 and Nuendo 10–15. One-time US$29, full refund within 14 days if it does not work for you.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Download demo</a> <a class="btn btn-ghost" href="/#check">Check your file before you buy</a> <a class="btn btn-ghost" href="/#pricing">Pricing</a></p>
+</div><section class="hfaq"><h2>Questions</h2><h3>Will FrameBridge open every file that gives this message?</h3><p>Often, yes — when the reason is the container, the codec or a variable frame rate. The tested formats are listed on the Compatibility page. Drop your file into “Check before you buy” on the home page: it reads the file in your browser and tells you whether it is supported. If your file still does not open, you get a full refund within 14 days.</p><h3>Does it change my video files?</h3><p>No. The original file stays as it is; FrameBridge only reads it.</p><h3>Is there a Mac version?</h3><p>No. FrameBridge runs on Windows x64 only.</p></section><h2>More guides</h2><ul><li><a href="/help/subtitles-over-video-cubase-nuendo">Subtitles over the video in Cubase and Nuendo (SRT, ASS, VTT and more)</a></li><li><a href="/help/dubbing-script-over-video-nuendo-cubase">Dubbing scripts and dialogue lists over the video in Nuendo and Cubase</a></li><li><a href="/help/adr-second-screen-cubase-nuendo">ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Terms of Service</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/eula">End-User License</a>
+      <a href="/notice">Third-party notices</a>
+      <a href="/compatibility">Compatibility</a>
+      <a href="/help/">Guides</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <p>Support: stark622@ukr.net</p>
+    <p>FrameBridge is independent software and is not affiliated with, sponsored by, or endorsed by Steinberg. Cubase and Nuendo are trademarks of their respective owner. FFmpeg is a trademark of Fabrice Bellard.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>
