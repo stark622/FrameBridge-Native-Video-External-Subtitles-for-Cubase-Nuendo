@@ -159,7 +159,7 @@ export async function onRequestGet({ request, env }) {
     let s = S.get(r.sid);
     if (!s) {
       s = { sid: r.sid, t0: r.ts, t1: r.ts, os: r.os, br: r.br, dev: r.dev, country: r.country, ref: '', lang: r.lang,
-            bot: r.bot, pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '', evs: new Set() };
+            bot: r.bot, input: '', pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '', evs: new Set() };
       S.set(r.sid, s);
     }
     s.t1 = r.ts;
@@ -170,6 +170,7 @@ export async function onRequestGet({ request, env }) {
     v.t1 = r.ts;
     if (r.ev === 'pv') { if (r.ref && !s.ref) s.ref = r.ref; s.trail.push('open ' + r.path); continue; }
     if (r.ev === 'see') { s.sees.add(r.val); continue; }
+    if (r.ev === 'hi') { if (!s.input) s.input = r.val || 'yes'; continue; } // mouse / touch / keys / wheel: a person (from 03.12)
     if (r.ev === 'leave') {
       const m = /^(\d+)s\/(\d+)%(?:\/([a-z]+))?$/.exec(r.val || '');
       if (m) { v.leave = Math.max(v.leave, +m[1]); s.scroll = Math.min(100, Math.max(s.scroll, +m[2])); if (m[3]) s.at = m[3]; }
@@ -185,6 +186,8 @@ export async function onRequestGet({ request, env }) {
   for (const s of S.values()) s.time = s.views.reduce((a, v) => a + (v.leave || Math.round((v.t1 - v.t0) / 1000)), 0);
   const sessions = [...S.values()];
   for (const s of sessions) {
+    // real input (mouse, touch, keys, wheel; recorded from 03.12) = a person: these rules do not apply
+    if (s.input) { if (!s.bot && ![...s.pages].some((p) => SITE.real.test(p))) s.bot = 1; continue; }
     // behaviour no person shows: several pages in no time, or 3+ sections "seen" within 2 seconds
     // a visit that clicked something is a person even when it scrolled fast (phones fire many sections at once)
     if (!s.bot && !s.acts && ((s.views.length >= 3 && s.time === 0) || (s.time <= 2 && s.sees.size >= 3))) s.bot = 1;
@@ -251,6 +254,7 @@ export async function onRequestGet({ request, env }) {
       inc(community, r.ev + ': ' + r.val);
       if (r.ev === 'community_submit') communitySubmissions++;
     }
+    if (r.ev === 'hi') continue; // real-input marker: shown as its own tile, not as an action
     if (r.ev !== 'see' && r.ev !== 'leave' && r.ev !== 'pv') inc(ev, r.ev);
     if (r.ev === 'pv') inc(pagesOpened, r.path);
     else if (r.ev !== 'see' && r.ev !== 'leave') inc(actions, r.val ? r.ev + ': ' + r.val : r.ev);
@@ -326,6 +330,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${human.length}</b>visits (browsers)<
 <div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (GitHub README, e-mail)</span></div>
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
+<div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys — surely a person (from 3 Dec)</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
@@ -335,6 +340,7 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('audio')).length}</b>played the radio spot</div>`}
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
+<div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys — surely a person (from 3 Dec)</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 `}
 </div>

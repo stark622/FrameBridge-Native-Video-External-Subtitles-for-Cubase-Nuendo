@@ -36,6 +36,18 @@
   try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) ref = r.host; } } catch (e) {}
   ev('pv', ref);
 
+  // a person moves the mouse, touches the screen, presses keys or turns the wheel; page renderers of search engines and
+  // scanners do not. One "hi" per page load: such a visit counts as a person even from a VPN / server network or when short.
+  var hiSent = false;
+  function hi(e) {
+    if (hiSent || !e.isTrusted) return;
+    if (e.type === 'pointermove' && (e.pointerType !== 'mouse' || !(e.movementX || e.movementY))) return;
+    hiSent = true;
+    ev('hi', e.type === 'pointermove' ? 'mouse' : e.type === 'touchstart' ? 'touch' : e.type === 'keydown' ? 'keys' : e.type === 'wheel' ? 'wheel' : 'press');
+    ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { document.removeEventListener(t, hi, true); });
+  }
+  ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, hi, { capture: true, passive: true }); });
+
   // clicks
   // where a link sits: free Beta 3 line / press line under the price, mobile tab bar, footer, Legal Notice page
   function linkPlace(a) {
