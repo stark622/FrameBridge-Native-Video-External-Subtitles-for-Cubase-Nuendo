@@ -19,7 +19,7 @@ const OWNER_COUNTRIES = ['UA'];
 // single visits by the owner's friends (start time of the visit), left out like the owner's own
 const FRIEND_VISITS = ['2026-11-14T08:41:11.360Z', '2026-11-14T08:53:55.705Z', '2026-11-14T18:45:23.236Z', '2026-11-14T20:01:06.090Z'].map(Date.parse);
 const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this country, from 10 min before to 2 h after
-const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$/;
+const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$|^\/(help|de\/hilfe)\/[a-z0-9-]*$/; // + help pages (3 Dec)
 const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
 const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
@@ -203,6 +203,16 @@ export async function onRequestGet({ request, env }) {
   const human = sessions.filter((s) => !s.bot && !owner.includes(s));
   const keep = new Set(human.map((s) => s.sid));
   const engaged = human.filter((s) => s.acts > 0 || s.sees.size >= 2 || s.time >= 15);
+  // help pages (/help/…, /de/hilfe/…): per page — visits, where the visitors came from, what they did next in that visit
+  const guideStat = {};
+  for (const s of human) for (const p of s.pages) {
+    if (!/^\/(help|de\/hilfe)\//.test(p)) continue;
+    const g = (guideStat[p] ||= { n: 0, refs: {}, demo: 0, check: 0, video: 0, buy: 0 });
+    g.n++; inc(g.refs, s.ref || 'direct');
+    if (s.evs.has('demo_dl')) g.demo++; if (s.evs.has('to_check')) g.check++; if (s.evs.has('guide_video') || s.evs.has('play')) g.video++; if (s.buy) g.buy++;
+  }
+  const guideRows = Object.entries(guideStat).sort((a, b) => b[1].n - a[1].n)
+    .map(([p, g]) => [p, g.n, sorted(g.refs).map(([k, n]) => `${k} ${n}`).join(', '), `${g.demo} · ${g.check} · ${g.video} · ${g.buy}`]);
 
   const by = (key) => {
     const all = {}, eng = {};
@@ -373,6 +383,7 @@ ${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
 ${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
 ${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
     kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'])}
+${table('Guides — help pages (from 3 Dec): visits, where from, what next in the same visit', guideRows, ['Page', 'Visits', 'Came from', 'Demo · check · video · buy'])}
 ${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
 ${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card', 'Count'])}
 ${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}

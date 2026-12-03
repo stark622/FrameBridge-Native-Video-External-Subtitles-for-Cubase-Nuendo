@@ -8,6 +8,9 @@
   <title>Guides: video and subtitles in Cubase and Nuendo — FrameBridge</title>
   <meta name="description" content="Guides for common video problems in Cubase and Nuendo: unsupported video files, subtitles over the picture, dubbing scripts and a second screen for ADR.">
   <link rel="canonical" href="https://framebridge.cc/help/">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Guides: video and subtitles in Cubase and Nuendo — FrameBridge">
   <meta property="og:description" content="Guides for common video problems in Cubase and Nuendo: unsupported video files, subtitles over the picture, dubbing scripts and a second screen for ADR.">
@@ -26,15 +29,13 @@
   .doc .crumbs a { color: var(--muted); }
   .hclip { margin: 28px 0; }
   .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
-  .hclip figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
   .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
   .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .hyt { margin: 26px 0; }
-  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); }
-  .hyt .player { aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
   .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
   .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
     background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
   .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
@@ -47,7 +48,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=9" defer></script>
+  <script src="/t.js?v=10" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/help/"}]}</script>
 </head>
 <body>
@@ -71,7 +72,7 @@
     <p class="crumbs"><a href="/">FrameBridge</a> › Guides</p>
     <h1>Video and subtitles in Cubase and Nuendo — guides</h1>
     <p class="lead">Short answers to the problems people run into with video in Cubase and Nuendo on Windows.</p>
-<figure class="hyt"><a class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Play: Video + Subtitles in Cubase &amp; Nuendo Without Converting"><img src="https://i.ytimg.com/vi/qJqN0ybHV8E/maxresdefault.jpg" alt="Video + Subtitles in Cubase &amp; Nuendo Without Converting" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Watch on YouTube</span></span></a><figcaption>Video + Subtitles in Cubase &amp; Nuendo Without Converting</figcaption></figure><ul class="hlist"><li><a href="/help/cubase-nuendo-invalid-or-not-supported-file">Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video</a><br>Why Cubase and Nuendo refuse MKV, WebM, MXF, HEVC phone videos and variable-frame-rate video, how to see MKV in the import window, and how to open them without converting.</li><li><a href="/help/subtitles-over-video-cubase-nuendo">Subtitles over the video in Cubase and Nuendo (SRT, ASS, VTT and more)</a><br>How to show SRT, ASS, SSA, VTT, TTML, EBU STL, SCC, PGS/SUP and VobSub subtitles over the picture in the Cubase and Nuendo Video Player, without burning them into the video.</li><li><a href="/help/dubbing-script-over-video-nuendo-cubase">Dubbing scripts and dialogue lists over the video in Nuendo and Cubase</a><br>Show a dubbing script or dialogue list (Word, Excel, PDF, TXT with timecodes and roles) over the picture in the Nuendo and Cubase Video Player, line by line.</li><li><a href="/help/adr-second-screen-cubase-nuendo">ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer</a><br>A second video window for ADR and dubbing in Cubase and Nuendo: the actor watches the Video Player in full screen, the engineer keeps a live copy next to the project — no splitter, no video card.</li></ul><p>Longer, uncut take: <a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">many video and subtitle formats imported live in Cubase and Nuendo</a>.</p><div class="hcta">
+<figure class="hyt"><a class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Video + Subtitles in Cubase &amp; Nuendo Without Converting"><img src="https://i.ytimg.com/vi/qJqN0ybHV8E/maxresdefault.jpg" alt="Video + Subtitles in Cubase &amp; Nuendo Without Converting" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Watch on YouTube</span></span></a><figcaption>Video + Subtitles in Cubase &amp; Nuendo Without Converting</figcaption></figure><ul class="hlist"><li><a href="/help/cubase-nuendo-invalid-or-not-supported-file">Cubase and Nuendo say “Invalid or not supported file!” — what it means and how to open the video</a><br>Why Cubase and Nuendo refuse MKV, WebM, MXF, HEVC phone videos and variable-frame-rate video, how to see MKV in the import window, and how to open them without converting.</li><li><a href="/help/subtitles-over-video-cubase-nuendo">Subtitles over the video in Cubase and Nuendo (SRT, ASS, VTT and more)</a><br>How to show SRT, ASS, SSA, VTT, TTML, EBU STL, SCC, PGS/SUP and VobSub subtitles over the picture in the Cubase and Nuendo Video Player, without burning them into the video.</li><li><a href="/help/dubbing-script-over-video-nuendo-cubase">Dubbing scripts and dialogue lists over the video in Nuendo and Cubase</a><br>Show a dubbing script or dialogue list (Word, Excel, PDF, TXT with timecodes and roles) over the picture in the Nuendo and Cubase Video Player, line by line.</li><li><a href="/help/adr-second-screen-cubase-nuendo">ADR in Cubase and Nuendo: the actor’s screen and a copy for the engineer</a><br>A second video window for ADR and dubbing in Cubase and Nuendo: the actor watches the Video Player in full screen, the engineer keeps a live copy next to the project — no splitter, no video card.</li></ul><p>Longer, uncut take: <a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">many video and subtitle formats imported live in Cubase and Nuendo</a>.</p><div class="hcta">
   <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 and Nuendo 10–15. One-time US$29, full refund within 14 days if it does not work for you.</p>
   <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Download demo</a> <a class="btn btn-ghost" href="/#check">Check your file before you buy</a> <a class="btn btn-ghost" href="/#pricing">Pricing</a></p>
 </div>
@@ -91,10 +92,18 @@
       <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
       <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
       <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
     </div>
-    <p>Support: stark622@ukr.net</p>
-    <p>FrameBridge is independent software and is not affiliated with, sponsored by, or endorsed by Steinberg. Cubase and Nuendo are trademarks of their respective owner. FFmpeg is a trademark of Fabrice Bellard.</p>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, dubbing and voice-over sound engineer and independent developer of FrameBridge — Kyiv, Ukraine.</p>
+        <p>Payments are processed by Creem, the Merchant of Record.</p>
+        <p><a href="/legal-notice">Legal Notice</a></p>
+      </div>
+    </div>
+    <p>Primary contact: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>Additional contact: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Recording studio portfolio</a></p>
+    <p>FrameBridge is independent software and is not affiliated with, sponsored by, or endorsed by Steinberg. Cubase and Nuendo are trademarks of their respective owner. FFmpeg is a trademark of Fabrice Bellard. Third-party audiovisual footage is shown solely to demonstrate video compatibility and subtitle playback. All rights to the original material belong to their respective copyright holders. No third-party footage is included with FrameBridge. Open films in the clips: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
     <p>© 2026 FrameBridge</p>
   </div>
 </footer>

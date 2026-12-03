@@ -93,7 +93,12 @@
       return;
     }
     var h = a.getAttribute('href') || '';
+    var guide = /^\/(help|de\/hilfe)\//.test(location.pathname); // help pages (from 3 Dec)
     if (a.id === 'demo') ev('play');
+    else if (a.hasAttribute('data-yt')) ev('guide_video', a.getAttribute('data-yt'));
+    else if (guide && h.indexOf('/download/') === 0) ev('demo_dl', 'guide');
+    else if (guide && /#check$/.test(h)) ev('to_check', 'guide');
+    else if (guide && /#pricing$/.test(h)) ev('to_pricing', 'guide');
     else if (h.indexOf('/download/') === 0) {
       // on a phone the button only opens the card ("download it on your Windows PC"), counted when the card opens
       var place = a.getAttribute('aria-describedby') === 'tc-tip' ? 'hero' : 'pricing';
