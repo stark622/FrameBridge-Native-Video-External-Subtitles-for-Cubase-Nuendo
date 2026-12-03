@@ -118,7 +118,7 @@ Ayrıca: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge
 
 Dublaj ve seslendirme stüdyoları ile basın, test için tam Beta 3’ü ücretsiz alabilir — şu adrese yazın: roman@framebridge.cc.
 
-[Kayıt stüdyosu portföyü](https://studio-uamax.pages.dev/) · [Yasal bildirim](https://framebridge.cc/tr/legal-notice.html)
+[Kayıt stüdyosu portföyü](https://studio-uamax.pages.dev/) · [Yasal bildirim](https://framebridge.cc/tr/legal-notice)
 
 ## Fiyat ve destek
 

@@ -118,7 +118,7 @@ Anche su: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridg
 
 Gli studi di doppiaggio e voice-over, oltre alla stampa, possono ricevere gratuitamente la Beta 3 completa per provarla: scrivete a roman@framebridge.cc.
 
-[Portfolio dello studio di registrazione](https://studio-uamax.pages.dev/) · [Note legali](https://framebridge.cc/it/legal-notice.html)
+[Portfolio dello studio di registrazione](https://studio-uamax.pages.dev/) · [Note legali](https://framebridge.cc/it/legal-notice)
 
 ## Prezzo e assistenza
 

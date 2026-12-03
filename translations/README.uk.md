@@ -118,7 +118,7 @@ Cubase і Nuendo показують відео в одному вікні від
 
 Студії дубляжу та озвучення, а також видання можуть безкоштовно отримати повну бету 3 для тесту — напишіть на roman@framebridge.cc.
 
-[Портфоліо студії звукозапису](https://studio-uamax.pages.dev/) · [Юридична інформація](https://framebridge.cc/uk/legal-notice.html)
+[Портфоліо студії звукозапису](https://studio-uamax.pages.dev/) · [Юридична інформація](https://framebridge.cc/uk/legal-notice)
 
 ## Ціна та підтримка
 

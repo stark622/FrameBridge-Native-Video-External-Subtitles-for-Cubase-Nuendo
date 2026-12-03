@@ -118,7 +118,7 @@ FrameBridge に内蔵された同じ FFmpeg 9.0.2 でデコードされます。
 
 吹き替え・ボイスオーバースタジオおよび報道関係者の方は、完全版 Beta 3 を無料でテストできます。ご連絡は roman@framebridge.cc まで。
 
-[レコーディングスタジオのポートフォリオ](https://studio-uamax.pages.dev/) · [法的表示](https://framebridge.cc/ja/legal-notice.html)
+[レコーディングスタジオのポートフォリオ](https://studio-uamax.pages.dev/) · [法的表示](https://framebridge.cc/ja/legal-notice)
 
 ## 価格とサポート
 

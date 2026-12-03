@@ -118,7 +118,7 @@ Auch auf: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridg
 
 Synchron- und Voice-over-Studios sowie die Presse erhalten die vollständige Beta 3 kostenlos zum Testen – schreiben Sie an roman@framebridge.cc.
 
-[Tonstudio-Portfolio](https://studio-uamax.pages.dev/) · [Impressum](https://framebridge.cc/de/impressum.html)
+[Tonstudio-Portfolio](https://studio-uamax.pages.dev/) · [Impressum](https://framebridge.cc/de/impressum)
 
 ## Preis und Support
 

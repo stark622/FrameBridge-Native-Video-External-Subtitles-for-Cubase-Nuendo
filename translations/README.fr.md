@@ -118,7 +118,7 @@ Je suis Roman Aksonov, ingénieur du son en doublage et voice-over, et développ
 
 Les studios de doublage et de voice-over, ainsi que la presse, peuvent obtenir gratuitement la Beta 3 complète pour la tester — écrivez à roman@framebridge.cc.
 
-[Portfolio du studio d’enregistrement](https://studio-uamax.pages.dev/) · [Mentions légales](https://framebridge.cc/fr/legal-notice.html)
+[Portfolio du studio d’enregistrement](https://studio-uamax.pages.dev/) · [Mentions légales](https://framebridge.cc/fr/legal-notice)
 
 ## Prix et support
 

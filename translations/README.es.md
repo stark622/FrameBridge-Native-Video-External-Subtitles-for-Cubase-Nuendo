@@ -118,7 +118,7 @@ También en: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebr
 
 Los estudios de doblaje y voz en off, así como la prensa, pueden obtener gratis la Beta 3 completa para probarla: escriba a roman@framebridge.cc.
 
-[Portafolio del estudio de grabación](https://studio-uamax.pages.dev/) · [Aviso legal](https://framebridge.cc/es/legal-notice.html)
+[Portafolio del estudio de grabación](https://studio-uamax.pages.dev/) · [Aviso legal](https://framebridge.cc/es/legal-notice)
 
 ## Precio y soporte
 

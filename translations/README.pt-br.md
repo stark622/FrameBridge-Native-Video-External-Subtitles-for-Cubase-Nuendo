@@ -118,7 +118,7 @@ Também em: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebri
 
 Estúdios de dublagem e locução, assim como a imprensa, podem receber a Beta 3 completa gratuitamente para testes — escreva para roman@framebridge.cc.
 
-[Portfólio do estúdio de gravação](https://studio-uamax.pages.dev/) · [Aviso legal](https://framebridge.cc/pt-br/legal-notice.html)
+[Portfólio do estúdio de gravação](https://studio-uamax.pages.dev/) · [Aviso legal](https://framebridge.cc/pt-br/legal-notice)
 
 ## Preço e suporte
 

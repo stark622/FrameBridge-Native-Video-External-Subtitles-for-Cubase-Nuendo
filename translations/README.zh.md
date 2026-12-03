@@ -118,7 +118,7 @@ PGS/SUP 和 VobSub 的文字识别使用 Windows 中已安装的 OCR 语言（�
 
 配音和旁白工作室以及媒体可免费获取完整版 Beta 3 进行测试——请发邮件至 roman@framebridge.cc。
 
-[录音棚作品集](https://studio-uamax.pages.dev/) · [法律声明](https://framebridge.cc/zh/legal-notice.html)
+[录音棚作品集](https://studio-uamax.pages.dev/) · [法律声明](https://framebridge.cc/zh/legal-notice)
 
 ## 价格与支持
 

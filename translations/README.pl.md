@@ -118,7 +118,7 @@ Również na: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-frameb
 
 Studia dubbingowe i lektorskie oraz prasa mogą bezpłatnie otrzymać pełną Betę 3 do testów — napisz na roman@framebridge.cc.
 
-[Portfolio studia nagraniowego](https://studio-uamax.pages.dev/) · [Informacje prawne](https://framebridge.cc/pl/legal-notice.html)
+[Portfolio studia nagraniowego](https://studio-uamax.pages.dev/) · [Informacje prawne](https://framebridge.cc/pl/legal-notice)
 
 ## Cena i wsparcie
 

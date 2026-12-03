@@ -118,7 +118,7 @@ FrameBridge에 내장된 동일한 FFmpeg 9.0.2로 디코딩됩니다. 보통 �
 
 더빙·보이스오버 스튜디오와 언론은 전체 Beta 3를 무료로 받아 테스트할 수 있습니다. 문의: roman@framebridge.cc
 
-[레코딩 스튜디오 포트폴리오](https://studio-uamax.pages.dev/) · [법적 고지](https://framebridge.cc/ko/legal-notice.html)
+[레코딩 스튜디오 포트폴리오](https://studio-uamax.pages.dev/) · [법적 고지](https://framebridge.cc/ko/legal-notice)
 
 ## 가격 및 지원
 
