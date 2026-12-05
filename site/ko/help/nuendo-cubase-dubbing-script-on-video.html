@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Nuendo와 Cubase에서 영상 위에 더빙 대본 — DOCX, PDF, XLSX를 자막처럼</title>
+  <meta name="description" content="더빙 대본이나 대사 목록(타임코드와 배역이 있는 Word, Excel, PDF, TXT)을 Nuendo와 Cubase 비디오 플레이어의 화면 위에 한 줄씩 표시합니다.">
+  <link rel="canonical" href="https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/synchronbuch-dialogliste-im-video-nuendo-cubase">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/guion-de-doblaje-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/copione-doppiaggio-sul-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/roteiro-de-dublagem-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/dublaj-metni-video-uzerinde-nuendo-cubase">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/montazhnyj-list-dublyazh-poverh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/montazhnyi-lyst-dubliazh-poverkh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/nuendo-cubase-fukikae-daihon-eizou-hyouji">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Nuendo와 Cubase에서 영상 위에 더빙 대본 — DOCX, PDF, XLSX를 자막처럼">
+  <meta property="og:description" content="더빙 대본이나 대사 목록(타임코드와 배역이 있는 Word, Excel, PDF, TXT)을 Nuendo와 Cubase 비디오 플레이어의 화면 위에 한 줄씩 표시합니다.">
+  <meta property="og:url" content="https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nuendo와 Cubase에서 영상 위에 더빙 대본과 대사 목록 표시", "description": "더빙 대본이나 대사 목록(타임코드와 배역이 있는 Word, Excel, PDF, TXT)을 Nuendo와 Cubase 비디오 플레이어의 화면 위에 한 줄씩 표시합니다.", "url": "https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video", "inLanguage": "ko", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/ko/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ko/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/ko/"}, {"@type": "ListItem", "position": 2, "name": "가이드", "item": "https://framebridge.cc/ko/help/"}, {"@type": "ListItem", "position": 3, "name": "Nuendo와 Cubase에서 영상 위에 더빙 대본과 대사 목록 표시", "item": "https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/ko/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/ko/#features">기능</a>
+      <a href="/ko/#formats">포맷</a>
+      <a href="/ko/#compatibility">호환성</a>
+      <a href="/ko/#pricing">가격</a>
+      <a href="/ko/#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/ko/#pricing">구매</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/ko/">FrameBridge</a> › <a href="/ko/help/">가이드</a></p>
+    <h1>Nuendo와 Cubase에서 영상 위에 더빙 대본과 대사 목록 표시</h1>
+    <p class="lead">더빙과 내레이션에서는 대본이 SRT가 아니라 타임코드와 배역이 적힌 Word, Excel, PDF 문서로 오는 경우가 대부분입니다. 자막으로 바꾸거나 화면에 입히는 작업은 대본이 바뀔 때마다 다시 해야 합니다. FrameBridge는 대본 자체를 읽고 대사마다 제때 배역 이름과 함께 화면 위에 보여 줍니다.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/Ez7kKT0GZFg" target="_blank" rel="noopener" data-yt="Ez7kKT0GZFg" aria-label="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)"><img src="https://i.ytimg.com/vi/Ez7kKT0GZFg/maxresdefault.jpg" alt="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">YouTube에서 보기</span></span></a><figcaption>Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)</figcaption></figure>
+<h2>사용법</h2>
+<ol>
+<li>대본 파일 이름을 영상과 같게 합니다: <code>episode01.mkv</code> + <code>episode01.docx</code>.</li>
+<li>평소처럼 영상을 Nuendo나 Cubase로 가져옵니다.</li>
+<li>기본 비디오 플레이어에서 화면 위에 대사가 나옵니다 — <b>배역: 대사</b>, 깔끔한 자막 모양으로.</li>
+</ol>
+<p>같은 이름의 일반 자막 파일도 있으면 그것이 우선합니다.</p>
+
+<h2>읽을 수 있는 문서</h2>
+<ul>
+<li><b>Word</b>: DOCX와 예전 DOC, <b>Excel</b>: XLSX와 예전 XLS, <b>LibreOffice</b>: ODT, ODS, RTF, TXT, CSV.</li>
+<li><b>PDF</b>(Word나 브라우저에서 내보낸 PDF 포함. 스캔한 PDF는 그림이라 읽을 수 없습니다).</li>
+<li>머리글이 있거나 없는 표, 12개 언어의 열 이름(예: 배역 / 대사, IN / OUT / CHARACTER / DIALOGUE).</li>
+<li>영상 프레임 레이트에 맞춘 프레임 포함 타임코드, 시작 시간만 있는 경우, 테이크와 루프.</li>
+</ul>
+<p>내 대본 형식이 읽히는지 확실하지 않나요? 홈페이지의 <a href="/ko/#check">“구매 전에 확인하세요”</a>에 대본을 놓으면 FrameBridge가 읽는 그대로 브라우저에서 대사를 볼 수 있습니다.</p>
+
+<h2>ADR·더빙 녹음에</h2>
+<p>성우는 대사가 나오는 비디오 플레이어를 전체 화면으로 보고, 엔지니어는 프로젝트 옆에 플레이어의 실시간 사본을 둡니다 — <a href="/ko/help/adr-dubbing-second-screen-cubase-nuendo">ADR용 두 번째 화면</a> 참고.</p>
+<figure class="hclip"><video src="/img/clip/script.mp4?v=4" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline controls preload="none"></video><figcaption>AVI(Xvid)와 같은 이름의 PDF 더빙 대본: 대사가 배역 이름과 함께 자막처럼 지나갑니다. 편집하지 않은 실제 녹화입니다.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16, Nuendo 10–15. 한 번 구매 US$29, 사용 환경에서 작동하지 않으면 14일 이내 전액 환불.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">데모 다운로드</a> <a class="btn btn-ghost" href="/ko/#check">구매 전에 파일 확인하기</a> <a class="btn btn-ghost" href="/ko/#pricing">가격</a></p>
+</div><section class="hfaq"><h2>자주 묻는 질문</h2><h3>먼저 대본을 SRT로 바꿔야 하나요?</h3><p>아니요. 문서를 그대로 읽습니다.</p><h3>Cubase가 못 여는 영상에서도 되나요?</h3><p>네. FrameBridge가 여는 모든 영상 위에 대본이 표시됩니다. MKV, Xvid AVI, HEVC도 포함됩니다.</p><h3>Mac 버전이 있나요?</h3><p>아니요. FrameBridge는 Windows x64 전용입니다.</p></section><h2>다른 가이드</h2><ul><li><a href="/ko/help/cubase-nuendo-video-import-error-invalid-or-not-supported-file">Cubase와 Nuendo에서 영상이 안 열릴 때(“Invalid or not supported file!”) — 뜻과 여는 방법</a></li><li><a href="/ko/help/cubase-nuendo-subtitle-srt-ass-on-video">Cubase와 Nuendo에서 영상 위에 자막 표시(SRT, ASS, VTT 등)</a></li><li><a href="/ko/help/adr-dubbing-second-screen-cubase-nuendo">Cubase와 Nuendo에서 ADR: 성우 화면과 엔지니어용 사본</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">서비스 약관</a>
+      <a href="/privacy">개인정보 처리방침</a>
+      <a href="/eula">최종 사용자 라이선스</a>
+      <a href="/notice">타사 고지</a>
+      <a href="/compatibility">호환성</a>
+      <a href="/ko/help/">가이드</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, 더빙·보이스오버 사운드 엔지니어이자 FrameBridge 독립 개발자 — 우크라이나 키이우.</p>
+        <p>결제는 Merchant of Record인 Creem이 처리합니다.</p>
+        <p><a href="/ko/legal-notice">법적 고지</a></p>
+      </div>
+    </div>
+    <p>기본 연락처: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>추가 연락처: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">레코딩 스튜디오 포트폴리오</a></p>
+    <p>FrameBridge는 독립 소프트웨어이며 Steinberg와 제휴 관계가 없고, Steinberg의 후원이나 승인을 받지 않았습니다. Cubase와 Nuendo는 각 소유자의 상표입니다. FFmpeg는 Fabrice Bellard의 상표입니다. 제3자 영상은 동영상 호환성과 자막 표시를 보여 주기 위한 목적으로만 사용되었습니다. 원본 자료에 대한 모든 권리는 각 저작권자에게 있습니다. FrameBridge에는 제3자 영상이 포함되어 있지 않습니다. 클립에 사용된 공개 라이선스 영화: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

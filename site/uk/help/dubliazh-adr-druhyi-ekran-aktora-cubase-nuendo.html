@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Дубляж і ADR у Cubase / Nuendo: відео на весь екран для актора й копія для звукорежисера</title>
+  <meta name="description" content="Друге вікно відео для дубляжу та ADR у Cubase і Nuendo: актор дивиться Відеоплеєр на весь екран, звукорежисер бачить живу копію поруч із проєктом — без спліттера й карти захоплення.">
+  <link rel="canonical" href="https://framebridge.cc/uk/help/dubliazh-adr-druhyi-ekran-aktora-cubase-nuendo">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/adr-second-screen-cubase-nuendo">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/adr-zweiter-bildschirm-sprecher-cubase-nuendo">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/adr-postsynchronisation-second-ecran-cubase-nuendo">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/adr-doblaje-segunda-pantalla-cubase-nuendo">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/adr-doppiaggio-secondo-schermo-cubase-nuendo">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/adr-dublagem-segunda-tela-cubase-nuendo">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/adr-drugi-ekran-aktor-cubase-nuendo">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/adr-ikinci-ekran-seslendirme-cubase-nuendo">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/dublyazh-adr-vtoroj-ekran-aktera-cubase-nuendo">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/dubliazh-adr-druhyi-ekran-aktora-cubase-nuendo">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/afureko-adr-2-gamen-cubase-nuendo">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/adr-dubbing-second-screen-cubase-nuendo">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/adr-dubbing-second-screen-cubase-nuendo">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/adr-second-screen-cubase-nuendo">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Дубляж і ADR у Cubase / Nuendo: відео на весь екран для актора й копія для звукорежисера">
+  <meta property="og:description" content="Друге вікно відео для дубляжу та ADR у Cubase і Nuendo: актор дивиться Відеоплеєр на весь екран, звукорежисер бачить живу копію поруч із проєктом — без спліттера й карти захоплення.">
+  <meta property="og:url" content="https://framebridge.cc/uk/help/dubliazh-adr-druhyi-ekran-aktora-cubase-nuendo">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Дубляж у Cubase і Nuendo: екран актора й копія для звукорежисера", "description": "Друге вікно відео для дубляжу та ADR у Cubase і Nuendo: актор дивиться Відеоплеєр на весь екран, звукорежисер бачить живу копію поруч із проєктом — без спліттера й карти захоплення.", "url": "https://framebridge.cc/uk/help/dubliazh-adr-druhyi-ekran-aktora-cubase-nuendo", "inLanguage": "uk", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/uk/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/uk/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/uk/"}, {"@type": "ListItem", "position": 2, "name": "Інструкції", "item": "https://framebridge.cc/uk/help/"}, {"@type": "ListItem", "position": 3, "name": "Дубляж у Cubase і Nuendo: екран актора й копія для звукорежисера", "item": "https://framebridge.cc/uk/help/dubliazh-adr-druhyi-ekran-aktora-cubase-nuendo"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/uk/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/uk/#features">Можливості</a>
+      <a href="/uk/#formats">Формати</a>
+      <a href="/uk/#compatibility">Сумісність</a>
+      <a href="/uk/#pricing">Ціна</a>
+      <a href="/uk/#faq">Питання</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/uk/#pricing">Купити</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/uk/">FrameBridge</a> › <a href="/uk/help/">Інструкції</a></p>
+    <h1>Дубляж у Cubase і Nuendo: екран актора й копія для звукорежисера</h1>
+    <p class="lead">Для дубляжу та ADR потрібні два вікна відео: велике для актора на іншому моніторі (часто в іншій кімнаті) і одне для звукорежисера поруч із проєктом. У Cubase і Nuendo один Відеоплеєр, тож звичайні відповіді — HDMI-спліттер, карта Blackmagic/AJA або окрема програма синхронізації, а просте дублювання екрана показує акторові все вікно проєкту.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/afgGp9zb5ao" target="_blank" rel="noopener" data-yt="afgGp9zb5ao" aria-label="ADR: a second video screen for the actor in Cubase / Nuendo — no capture card"><img src="https://i.ytimg.com/vi/afgGp9zb5ao/maxresdefault.jpg" alt="ADR: a second video screen for the actor in Cubase / Nuendo — no capture card" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Дивитися на YouTube</span></span></a><figcaption>ADR: a second video screen for the actor in Cubase / Nuendo — no capture card</figcaption></figure>
+<h2>Як це працює з FrameBridge</h2>
+<ol>
+<li>Розгорніть Відеоплеєр Cubase/Nuendo на весь екран на моніторі чи телевізорі актора.</li>
+<li>Натисніть значок FrameBridge у треї Windows — на вашому екрані відкриється вікно з живою копією Відеоплеєра.</li>
+<li>Поставте копію поруч із проєктом. Вона показує той самий кадр у ту саму мить, із субтитрами чи репліками монтажного листа.</li>
+</ol>
+<p>Копію робить сама Windows: немає другого декодування, немає окремого відтворення, нічого синхронізувати.</p>
+
+<h2>Варто знати</h2>
+<ul>
+<li>Для плеєра на весь екран і для копії використовуйте два різні монітори: вікно, закрите іншим вікном, перестає оновлюватися.</li>
+<li>Копія така сама чітка, як плеєр, який вона копіює, — актор отримує справжній Відеоплеєр, звукорежисер — копію.</li>
+<li>Субтитри й монтажні листи видно на обох екранах (див. <a href="/uk/help/subtytry-srt-ass-poverkh-video-cubase-nuendo">субтитри</a> і <a href="/uk/help/montazhnyi-lyst-dubliazh-poverkh-video-nuendo-cubase">монтажні листи</a>).</li>
+<li>Перевірено на Cubase 8–16 і Nuendo 10–15.</li>
+</ul>
+<figure class="hclip"><video src="/img/clip/adr.mp4?v=4" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline controls preload="none"></video><figcaption>Ліворуч екран звукорежисера з проєктом і живою копією плеєра, праворуч екран актора з Відеоплеєром на весь екран. Справжній запис, без монтажу.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 і Nuendo 10–15. Разова покупка за 29 US$, повне повернення коштів протягом 14 днів, якщо у вас не запрацює.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Завантажити демо</a> <a class="btn btn-ghost" href="/uk/#check">Перевірте свій файл до покупки</a> <a class="btn btn-ghost" href="/uk/#pricing">Ціна</a></p>
+</div><section class="hfaq"><h2>Питання</h2><h3>Чи потрібне додаткове залізо?</h3><p>Ні спліттер, ні карта захоплення не потрібні — досить другого монітора чи телевізора, підключеного до комп’ютера.</p><h3>Чи є затримка порівняно з плеєром Steinberg?</h3><p>Копія показує те, що Відеоплеєр малює на екрані; окремого відтворення, яке могло б розійтися, немає.</p><h3>Чи є версія для Mac?</h3><p>Ні. FrameBridge працює лише під Windows x64.</p></section><h2>Інші інструкції</h2><ul><li><a href="/uk/help/cubase-nuendo-ne-importuye-video-invalid-or-not-supported-file">Cubase і Nuendo не відкривають відео («Invalid or not supported file!») — що це означає і як відкрити файл</a></li><li><a href="/uk/help/subtytry-srt-ass-poverkh-video-cubase-nuendo">Субтитри поверх відео в Cubase і Nuendo (SRT, ASS, VTT та інші)</a></li><li><a href="/uk/help/montazhnyi-lyst-dubliazh-poverkh-video-nuendo-cubase">Монтажні листи й списки діалогів поверх відео в Nuendo і Cubase</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Умови обслуговування</a>
+      <a href="/privacy">Конфіденційність</a>
+      <a href="/eula">Ліцензія користувача</a>
+      <a href="/notice">Сторонні компоненти</a>
+      <a href="/compatibility">Сумісність</a>
+      <a href="/uk/help/">Інструкції</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, звукорежисер дубляжу та озвучення і незалежний розробник FrameBridge — Київ, Україна.</p>
+        <p>Платежі обробляє Creem як Merchant of Record.</p>
+        <p><a href="/uk/legal-notice">Юридична інформація</a></p>
+      </div>
+    </div>
+    <p>Основний контакт: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>Додатковий контакт: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Портфоліо студії звукозапису</a></p>
+    <p>FrameBridge — незалежна програма: вона не пов’язана з компанією Steinberg, не спонсорується й не схвалюється нею. Cubase і Nuendo — торговельні марки їхнього правовласника. FFmpeg — торговельна марка Фабріса Беллара. Сторонні відеофрагменти показано лише для демонстрації сумісності відео й показу субтитрів. Усі права на вихідні матеріали належать їхнім правовласникам. Сторонні відеоматеріали не входять до комплекту FrameBridge. Вільні фільми в кліпах: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

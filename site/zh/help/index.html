@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>指南：Cubase 和 Nuendo 中的视频与字幕 — FrameBridge</title>
+  <meta name="description" content="Cubase 和 Nuendo 常见视频问题指南：视频无法导入、在画面上显示字幕、配音台本以及 ADR 用的第二块屏幕。">
+  <link rel="canonical" href="https://framebridge.cc/zh/help/">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="指南：Cubase 和 Nuendo 中的视频与字幕 — FrameBridge">
+  <meta property="og:description" content="Cubase 和 Nuendo 常见视频问题指南：视频无法导入、在画面上显示字幕、配音台本以及 ADR 用的第二块屏幕。">
+  <meta property="og:url" content="https://framebridge.cc/zh/help/">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/zh/"}, {"@type": "ListItem", "position": 2, "name": "指南", "item": "https://framebridge.cc/zh/help/"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/zh/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/zh/#features">功能</a>
+      <a href="/zh/#formats">格式</a>
+      <a href="/zh/#compatibility">兼容性</a>
+      <a href="/zh/#pricing">价格</a>
+      <a href="/zh/#faq">常见问题</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/zh/#pricing">购买</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/zh/">FrameBridge</a> › 指南</p>
+    <h1>Cubase 和 Nuendo 中的视频与字幕 — 指南</h1>
+    <p class="lead">针对 Windows 版 Cubase 和 Nuendo 中最常见视频问题的简短解答。视频为英文。</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Video + Subtitles in Cubase &amp; Nuendo Without Converting"><img src="https://i.ytimg.com/vi/qJqN0ybHV8E/maxresdefault.jpg" alt="Video + Subtitles in Cubase &amp; Nuendo Without Converting" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">在 YouTube 上观看</span></span></a><figcaption>Video + Subtitles in Cubase &amp; Nuendo Without Converting</figcaption></figure><ul class="hlist"><li><a href="/zh/help/cubase-nuendo-video-import-failed-invalid-or-not-supported-file">Cubase 和 Nuendo 打不开视频（“Invalid or not supported file!”）— 含义和打开方法</a><br>为什么 Cubase 和 Nuendo 不接受 MKV、WebM、MXF、手机拍的 HEVC 视频和可变帧率视频，如何让 MKV 出现在导入窗口中，以及如何不转码直接打开。</li><li><a href="/zh/help/cubase-nuendo-srt-ass-subtitles-on-video">在 Cubase 和 Nuendo 中把字幕显示在视频上（SRT、ASS、VTT 等）</a><br>如何在 Cubase 和 Nuendo 的视频播放器中把 SRT、ASS、SSA、VTT、TTML、EBU STL、SCC、PGS/SUP 和 VobSub 字幕显示在画面上，而不把它们烧进视频。</li><li><a href="/zh/help/nuendo-cubase-dubbing-script-on-video">在 Nuendo 和 Cubase 中把配音台本和对白表显示在视频上</a><br>把配音台本或对白表（带时间码和角色的 Word、Excel、PDF、TXT）逐句显示在 Nuendo 和 Cubase 视频播放器的画面上。</li><li><a href="/zh/help/adr-dubbing-second-screen-cubase-nuendo">Cubase 和 Nuendo 中的 ADR：配音演员的屏幕和录音师的副本</a><br>在 Cubase 和 Nuendo 中为 ADR 和配音提供第二个视频窗口：配音演员全屏看视频播放器，录音师在工程旁边看实时副本——无需分配器，无需视频卡。</li></ul><p>更长的未剪辑录制：<a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">在 Cubase 和 Nuendo 中现场导入多种视频和字幕格式</a>（英文）。</p><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64，Cubase 8–16 和 Nuendo 10–15。一次性购买 29 美元；如果在您的电脑上无法运行，14 天内全额退款。</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">下载演示版</a> <a class="btn btn-ghost" href="/zh/#check">购买前先检查您的文件</a> <a class="btn btn-ghost" href="/zh/#pricing">价格</a></p>
+</div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">服务条款</a>
+      <a href="/privacy">隐私政策</a>
+      <a href="/eula">最终用户许可</a>
+      <a href="/notice">第三方声明</a>
+      <a href="/compatibility">兼容性</a>
+      <a href="/zh/help/">指南</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov，配音与旁白录音师、FrameBridge 独立开发者 — 乌克兰基辅。</p>
+        <p>付款由 Creem 作为 Merchant of Record 处理。</p>
+        <p><a href="/zh/legal-notice">法律声明</a></p>
+      </div>
+    </div>
+    <p>主要联系方式：<a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>其他联系方式：<a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">录音棚作品集</a></p>
+    <p>FrameBridge 是独立软件，与 Steinberg 无关联，也未获得 Steinberg 的赞助或认可。Cubase 和 Nuendo 是其各自所有者的商标。FFmpeg 是 Fabrice Bellard 的商标。 第三方影音片段仅用于演示视频兼容性和字幕显示。原始素材的全部权利归各自的版权所有者所有。FrameBridge 不包含任何第三方影音素材。 片段中使用的开放授权影片：Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

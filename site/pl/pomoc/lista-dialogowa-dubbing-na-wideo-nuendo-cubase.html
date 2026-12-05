@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Lista dialogowa do dubbingu na wideo w Nuendo i Cubase — DOCX, PDF, XLSX jako napisy</title>
+  <meta name="description" content="Wyświetlanie scenariusza do dubbingu lub listy dialogowej (Word, Excel, PDF, TXT z timecodami i postaciami) na obrazie w Video Playerze Nuendo i Cubase, kwestia po kwestii.">
+  <link rel="canonical" href="https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/synchronbuch-dialogliste-im-video-nuendo-cubase">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/guion-de-doblaje-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/copione-doppiaggio-sul-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/roteiro-de-dublagem-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/dublaj-metni-video-uzerinde-nuendo-cubase">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/montazhnyj-list-dublyazh-poverh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/montazhnyi-lyst-dubliazh-poverkh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/nuendo-cubase-fukikae-daihon-eizou-hyouji">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Lista dialogowa do dubbingu na wideo w Nuendo i Cubase — DOCX, PDF, XLSX jako napisy">
+  <meta property="og:description" content="Wyświetlanie scenariusza do dubbingu lub listy dialogowej (Word, Excel, PDF, TXT z timecodami i postaciami) na obrazie w Video Playerze Nuendo i Cubase, kwestia po kwestii.">
+  <meta property="og:url" content="https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Listy dialogowe i scenariusze do dubbingu na wideo w Nuendo i Cubase", "description": "Wyświetlanie scenariusza do dubbingu lub listy dialogowej (Word, Excel, PDF, TXT z timecodami i postaciami) na obrazie w Video Playerze Nuendo i Cubase, kwestia po kwestii.", "url": "https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase", "inLanguage": "pl", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/pl/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/pl/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/pl/"}, {"@type": "ListItem", "position": 2, "name": "Poradniki", "item": "https://framebridge.cc/pl/pomoc/"}, {"@type": "ListItem", "position": 3, "name": "Listy dialogowe i scenariusze do dubbingu na wideo w Nuendo i Cubase", "item": "https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/pl/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/pl/#features">Funkcje</a>
+      <a href="/pl/#formats">Formaty</a>
+      <a href="/pl/#compatibility">Zgodność</a>
+      <a href="/pl/#pricing">Cena</a>
+      <a href="/pl/#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/pl/#pricing">Kup</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/pl/">FrameBridge</a> › <a href="/pl/pomoc/">Poradniki</a></p>
+    <h1>Listy dialogowe i scenariusze do dubbingu na wideo w Nuendo i Cubase</h1>
+    <p class="lead">W dubbingu i lektorce tekst przychodzi zwykle jako dokument Word, Excel lub PDF z timecodami i postaciami, a nie jako SRT — a konwersję na napisy lub wypalanie w obrazie trzeba powtarzać po każdej zmianie tekstu. FrameBridge sam czyta listę dialogową i wyświetla każdą kwestię na obrazie w jej czasie, z postacią na początku.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/Ez7kKT0GZFg" target="_blank" rel="noopener" data-yt="Ez7kKT0GZFg" aria-label="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)"><img src="https://i.ytimg.com/vi/Ez7kKT0GZFg/maxresdefault.jpg" alt="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Obejrzyj na YouTube</span></span></a><figcaption>Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)</figcaption></figure>
+<h2>Jak to działa</h2>
+<ol>
+<li>Nazwij listę dialogową tak jak wideo: <code>odcinek01.mkv</code> + <code>odcinek01.docx</code>.</li>
+<li>Zaimportuj wideo do Nuendo lub Cubase jak zwykle.</li>
+<li>Kwestie pojawiają się na obrazie w natywnym Video Playerze — <b>POSTAĆ: kwestia</b>, w czystym wyglądzie napisów.</li>
+</ol>
+<p>Jeśli obok leży też zwykły plik napisów o tej samej nazwie, ma on pierwszeństwo.</p>
+
+<h2>Jakie dokumenty są odczytywane</h2>
+<ul>
+<li><b>Word</b>: DOCX i stary DOC; <b>Excel</b>: XLSX i stary XLS; <b>LibreOffice</b>: ODT, ODS; RTF, TXT, CSV;</li>
+<li><b>PDF</b>, także wyeksportowane z Worda lub przeglądarki (zeskanowane PDF-y to obrazy i nie da się ich odczytać);</li>
+<li>tabele z nagłówkami lub bez, nazwy kolumn w 12 językach (np. Postać / Tekst, IN / OUT / CHARACTER / DIALOGUE);</li>
+<li>timecody z klatkami w liczbie klatek wideo, same czasy początku, take’i i pętle.</li>
+</ul>
+<p>Nie wiesz, czy Twój układ zostanie odczytany? Przeciągnij listę do <a href="/pl/#check">„Sprawdź przed zakupem”</a> na stronie głównej — zobaczysz kwestie dokładnie tak, jak czyta je FrameBridge, prosto w przeglądarce.</p>
+
+<h2>Do sesji ADR i dubbingu</h2>
+<p>Aktor może oglądać Video Player na pełnym ekranie z kwestiami, a Ty masz kopię odtwarzacza na żywo obok projektu — zob. <a href="/pl/pomoc/adr-drugi-ekran-aktor-cubase-nuendo">drugi ekran do ADR</a>.</p>
+<figure class="hclip"><video src="/img/clip/script.mp4?v=4" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline controls preload="none"></video><figcaption>AVI (Xvid) z listą dialogową w PDF o tej samej nazwie: kwestie wyświetlają się jak napisy, z postacią na początku. Prawdziwe nagranie, bez montażu.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 i Nuendo 10–15. Jednorazowo 29 USD, pełny zwrot pieniędzy w ciągu 14 dni, jeśli u Ciebie nie zadziała.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Pobierz demo</a> <a class="btn btn-ghost" href="/pl/#check">Sprawdź swój plik przed zakupem</a> <a class="btn btn-ghost" href="/pl/#pricing">Cena</a></p>
+</div><section class="hfaq"><h2>Pytania</h2><h3>Czy muszę najpierw przerobić listę na SRT?</h3><p>Nie. Dokument jest czytany tak, jak jest.</p><h3>Czy działa to z filmami, których Cubase nie otwiera?</h3><p>Tak — lista jest wyświetlana na każdym wideo, które otwiera FrameBridge, także MKV, AVI z Xvid czy HEVC.</p><h3>Czy jest wersja na Maca?</h3><p>Nie. FrameBridge działa tylko na Windows x64.</p></section><h2>Więcej poradników</h2><ul><li><a href="/pl/pomoc/cubase-nuendo-nie-importuje-wideo-invalid-or-not-supported-file">Cubase i Nuendo nie otwierają wideo („Invalid or not supported file!”) — co to znaczy i jak otworzyć plik</a></li><li><a href="/pl/pomoc/napisy-srt-ass-na-wideo-cubase-nuendo">Napisy na wideo w Cubase i Nuendo (SRT, ASS, VTT i inne)</a></li><li><a href="/pl/pomoc/adr-drugi-ekran-aktor-cubase-nuendo">ADR w Cubase i Nuendo: ekran aktora i kopia dla realizatora</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Warunki korzystania</a>
+      <a href="/privacy">Polityka prywatności</a>
+      <a href="/eula">Licencja użytkownika końcowego</a>
+      <a href="/notice">Informacje o komponentach zewnętrznych</a>
+      <a href="/compatibility">Zgodność</a>
+      <a href="/pl/pomoc/">Poradniki</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, realizator dźwięku w dubbingu i voice-over oraz niezależny twórca FrameBridge — Kyiv, Ukraina.</p>
+        <p>Płatności przetwarza Creem jako Merchant of Record.</p>
+        <p><a href="/pl/legal-notice">Informacje prawne</a></p>
+      </div>
+    </div>
+    <p>Główny kontakt: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>Dodatkowy kontakt: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Portfolio studia nagraniowego</a></p>
+    <p>FrameBridge to niezależne oprogramowanie, niepowiązane ze Steinbergiem ani przez niego niesponsorowane czy niepopierane. Cubase i Nuendo są znakami towarowymi ich właściciela. FFmpeg jest znakiem towarowym Fabrice’a Bellarda. Materiały audiowizualne osób trzecich pokazano wyłącznie w celu demonstracji zgodności wideo i wyświetlania napisów. Wszelkie prawa do oryginalnych materiałów należą do ich właścicieli. FrameBridge nie zawiera materiałów osób trzecich. Wolne filmy w klipach: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

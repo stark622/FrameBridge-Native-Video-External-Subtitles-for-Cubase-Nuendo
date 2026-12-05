@@ -19,7 +19,7 @@ const OWNER_COUNTRIES = ['UA'];
 // single visits by the owner's friends (start time of the visit), left out like the owner's own
 const FRIEND_VISITS = ['2026-11-14T08:41:11.360Z', '2026-11-14T08:53:55.705Z', '2026-11-14T18:45:23.236Z', '2026-11-14T20:01:06.090Z'].map(Date.parse);
 const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this country, from 10 min before to 2 h after
-const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$|^\/(help|de\/hilfe)\/[a-z0-9-]*$/; // + help pages (3 Dec)
+const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$|^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\/[a-z0-9-]*$/; // + help pages (3 Dec; 13 languages from 5 Dec)
 const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
 const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
@@ -27,10 +27,10 @@ const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was clo
 // Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
 const SITES = {
   fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
-  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders)(\.html)?)?$/,
-    sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
+  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
+    sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'list', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
   studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
-    sections: ['hero', 'works', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: [], key: 'contact', keyName: 'contact click' },
+    sections: ['hero', 'works', 'minus', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: [], key: 'contact', keyName: 'contact click' }, // + minus (M&E player, 5 Dec)
 };
 
 // Every visitor Cloudflare saw (it keeps request details for 31 days), including those before this counter existed.
@@ -206,7 +206,7 @@ export async function onRequestGet({ request, env }) {
   // help pages (/help/…, /de/hilfe/…): per page — visits, where the visitors came from, what they did next in that visit
   const guideStat = {};
   for (const s of human) for (const p of s.pages) {
-    if (!/^\/(help|de\/hilfe)\//.test(p)) continue;
+    if (!/^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\//.test(p)) continue;
     const g = (guideStat[p] ||= { n: 0, refs: {}, demo: 0, check: 0, video: 0, buy: 0 });
     g.n++; inc(g.refs, s.ref || 'direct');
     if (s.evs.has('demo_dl')) g.demo++; if (s.evs.has('to_check')) g.check++; if (s.evs.has('guide_video') || s.evs.has('play')) g.video++; if (s.buy) g.buy++;

@@ -93,7 +93,7 @@
       return;
     }
     var h = a.getAttribute('href') || '';
-    var guide = /^\/(help|de\/hilfe)\//.test(location.pathname); // help pages (from 3 Dec)
+    var guide = /^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\//.test(location.pathname); // help pages (from 3 Dec; 13 languages from 5 Dec)
     if (a.id === 'demo') ev('play');
     else if (a.hasAttribute('data-yt')) ev('guide_video', a.getAttribute('data-yt'));
     else if (guide && h.indexOf('/download/') === 0) ev('demo_dl', 'guide');

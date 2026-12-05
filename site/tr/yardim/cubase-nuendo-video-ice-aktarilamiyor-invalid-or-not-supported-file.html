@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Cubase / Nuendo videoyu içe aktarmıyor: “Invalid or not supported file!” — neden ve ne yapmalı</title>
+  <meta name="description" content="Cubase ve Nuendo neden MKV, WebM, MXF, telefondan HEVC videoları ve değişken kare hızlı videoları reddeder, MKV içe aktarma penceresinde nasıl görünür ve dönüştürmeden nasıl açılır.">
+  <link rel="canonical" href="https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/cubase-nuendo-video-import-datei-fehlerhaft-medientyp-nicht-unterstuetzt">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/cubase-nuendo-importer-video-fichier-non-supporte">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/cubase-nuendo-no-importa-video-archivo-no-compatible">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/cubase-nuendo-non-importa-video-file-non-supportato">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/cubase-nuendo-nao-importa-video-arquivo-nao-suportado">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/cubase-nuendo-nie-importuje-wideo-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/cubase-nuendo-ne-importiruet-video-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/cubase-nuendo-ne-importuye-video-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/cubase-nuendo-video-yomikomenai-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/cubase-nuendo-video-import-failed-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/cubase-nuendo-video-import-error-invalid-or-not-supported-file">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/cubase-nuendo-invalid-or-not-supported-file">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cubase / Nuendo videoyu içe aktarmıyor: “Invalid or not supported file!” — neden ve ne yapmalı">
+  <meta property="og:description" content="Cubase ve Nuendo neden MKV, WebM, MXF, telefondan HEVC videoları ve değişken kare hızlı videoları reddeder, MKV içe aktarma penceresinde nasıl görünür ve dönüştürmeden nasıl açılır.">
+  <meta property="og:url" content="https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cubase ve Nuendo videoyu açmıyor (“Invalid or not supported file!”) — anlamı ne ve video nasıl açılır", "description": "Cubase ve Nuendo neden MKV, WebM, MXF, telefondan HEVC videoları ve değişken kare hızlı videoları reddeder, MKV içe aktarma penceresinde nasıl görünür ve dönüştürmeden nasıl açılır.", "url": "https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file", "inLanguage": "tr", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/tr/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/tr/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/tr/"}, {"@type": "ListItem", "position": 2, "name": "Rehberler", "item": "https://framebridge.cc/tr/yardim/"}, {"@type": "ListItem", "position": 3, "name": "Cubase ve Nuendo videoyu açmıyor (“Invalid or not supported file!”) — anlamı ne ve video nasıl açılır", "item": "https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/tr/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/tr/#features">Özellikler</a>
+      <a href="/tr/#formats">Formatlar</a>
+      <a href="/tr/#compatibility">Uyumluluk</a>
+      <a href="/tr/#pricing">Fiyat</a>
+      <a href="/tr/#faq">SSS</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/tr/#pricing">Satın al</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/tr/">FrameBridge</a> › <a href="/tr/yardim/">Rehberler</a></p>
+    <h1>Cubase ve Nuendo videoyu açmıyor (“Invalid or not supported file!”) — anlamı ne ve video nasıl açılır</h1>
+    <p class="lead">Video Cubase’e veya Nuendo’ya aktarılamıyor ya da dosya tanınmıyor mu? Yerleşik video motoru yalnızca kısa bir kapsayıcı ve kodek listesini kabul eder. Geri kalan her şey içe aktarırken “Invalid or not supported file!” (geçersiz veya desteklenmeyen dosya) uyarısıyla biter — aynı dosya her oynatıcıda açılsa bile.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/z0ABvgb6z7k" target="_blank" rel="noopener" data-yt="z0ABvgb6z7k" aria-label="Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting"><img src="https://i.ytimg.com/vi/z0ABvgb6z7k/maxresdefault.jpg" alt="Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">YouTube’da izle</span></span></a><figcaption>Cubase / Nuendo “Invalid or not supported file”? Play MKV, HEVC, AV1 — no converting</figcaption></figure>
+<h2>Hangi dosyalar bu mesaja yol açar</h2>
+<p>Windows’ta Cubase ve Nuendo kendiliğinden çoğunlukla H.264, ProRes, DNxHD/DNxHR ve DV içeren MP4 ve MOV’u, AVI’yi ise yalnızca DV veya Motion-JPEG ile açar. Genellikle reddedilen dosyalar:</p>
+<ul>
+<li><b>MKV ve WebM</b> — film, dizi ve indirmelerin olağan kapsayıcıları (içinde H.264, HEVC, VP9, AV1).</li>
+<li><b>HEVC (H.265)</b>, 10-bit ve HDR dahil — iPhone gibi telefonlarla çekilmiş HEVC MOV dosyaları da.</li>
+<li><b>Değişken kare hızlı video (VFR)</b> — telefon ve ekran kayıtlarında sık görülür; böyle bir dosya sıradan bir MP4 veya MOV olsa bile reddedilebilir (örneğin 60 fps iPhone videosu).</li>
+<li><b>MXF</b> — Cubase/Nuendo yalnızca sesini alır, görüntü gelmez.</li>
+<li><b>Xvid veya DivX’li AVI</b>, <b>WMV / VC-1</b>, <b>M2TS / MTS</b> (AVCHD kameralar, Blu-ray), <b>MPEG-2</b>, <b>FLV</b>, <b>3GP</b>, <b>RM / RMVB</b>, <b>OGV</b> ve <b>CineForm</b>, <b>HAP</b>, <b>FFV1</b>, <b>Lagarith</b>, <b>Canopus</b> gibi prodüksiyon kodekleri.</li>
+</ul>
+
+<h2>“MKV dosyam listede bile görünmüyor”</h2>
+<p><b>File → Import → Video File</b> penceresi yalnızca Cubase’in tanıdığı türleri gösterir. Tüm dosyaları görmek için pencerenin altından <b>“Any Type (*.*)”</b> seçin — ya da dosyayı klasöründen doğrudan projeye sürükleyin.</p>
+
+<h2>Yol 1: videoyu dönüştürmek</h2>
+<p>Forumlardaki olağan tavsiye: dosyayı sabit kare hızıyla H.264 MP4 veya ProRes’e yeniden kodlamak (örneğin HandBrake veya FFmpeg ile). İşe yarar, ama:</p>
+<ul>
+<li>uzun bir 4K veya 10-bit HEVC dosyası sıradan bir bilgisayarda onlarca dakikadan bir saati aşan sürelere kadar tutabilir;</li>
+<li>müşteriden gelen her yeni kurgu sürümü yeniden dönüştürmek demektir — birçok kişi sonunda her dosyayı dönüştürür ya da bu yüzden DAW değiştirir;</li>
+<li>altyazıların görüntüye gömülmesi gerekir ve her düzeltme yeni bir tam dönüştürme demektir.</li>
+</ul>
+
+<h2>Yol 2: orijinal dosyayı FrameBridge ile açmak</h2>
+<p>FrameBridge, Cubase ve Nuendo’nun yerel video motorunu genişletir. Tek seferlik kurulumdan sonra yukarıdaki dosyalar <b>yerel video kanalında</b> açılır ve <b>yerleşik Video Player’da</b> oynar, zaman çizelgesinde küçük resimlerle — eklenti yok, her projede yüklenecek bir şey yok, dönüştürme yok. Videonun sesi alışılmış <b>Extract audio from video</b> ile bir ses kanalına gelir. HDR video normal renklerde görünür.</p>
+<p>Test edilen kapsayıcı ve kodeklerin tam listesi ile doğrulanmış Cubase/Nuendo sürümleri <a href="/compatibility">Compatibility</a> sayfasındadır (İngilizce). 1080p’ye kadar sıradan video çoğu bilgisayarda akıcı oynar; 4K 10-bit için 2016 veya daha yeni bir ekran kartı yardımcı olur.</p>
+<figure class="hclip"><video src="/img/clip/video.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline controls preload="none"></video><figcaption>Cubase’e sürüklenen MTS, WebM ve MKV: görüntü yerel video kanalında, HDR normal renklerde, ses bir ses kanalında. Gerçek kayıt, kurgusuz.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 ve Nuendo 10–15. Tek seferlik 29 ABD doları; sizde çalışmazsa 14 gün içinde tam iade.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Demoyu indir</a> <a class="btn btn-ghost" href="/tr/#check">Dosyanızı satın almadan önce kontrol edin</a> <a class="btn btn-ghost" href="/tr/#pricing">Fiyat</a></p>
+</div><section class="hfaq"><h2>Sorular</h2><h3>FrameBridge bu mesajı veren her dosyayı açar mı?</h3><p>Çoğu zaman evet — sebep kapsayıcı, kodek veya değişken kare hızı olduğunda. Test edilen formatlar Compatibility sayfasında. Dosyanızı ana sayfadaki “Satın almadan önce kontrol edin” alanına bırakın: dosya tarayıcınızda okunur ve desteklenip desteklenmediğini görürsünüz. Dosyanız yine de açılmazsa 14 gün içinde tam iade alırsınız.</p><h3>Video dosyalarımı değiştirir mi?</h3><p>Hayır. Orijinal dosya olduğu gibi kalır; FrameBridge onu yalnızca okur.</p><h3>Mac sürümü var mı?</h3><p>Hayır. FrameBridge yalnızca Windows x64’te çalışır.</p></section><h2>Diğer rehberler</h2><ul><li><a href="/tr/yardim/cubase-nuendo-video-uzerinde-altyazi-srt-ass">Cubase ve Nuendo’da video üzerinde altyazı (SRT, ASS, VTT ve diğerleri)</a></li><li><a href="/tr/yardim/dublaj-metni-video-uzerinde-nuendo-cubase">Nuendo ve Cubase’de video üzerinde dublaj metinleri ve diyalog listeleri</a></li><li><a href="/tr/yardim/adr-ikinci-ekran-seslendirme-cubase-nuendo">Cubase ve Nuendo’da ADR: sanatçının ekranı ve mühendis için bir kopya</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Hizmet Şartları</a>
+      <a href="/privacy">Gizlilik Politikası</a>
+      <a href="/eula">Son Kullanıcı Lisansı</a>
+      <a href="/notice">Üçüncü taraf bildirimleri</a>
+      <a href="/compatibility">Uyumluluk</a>
+      <a href="/tr/yardim/">Rehberler</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, dublaj ve seslendirme ses mühendisi ve bağımsız FrameBridge geliştiricisi — Kyiv, Ukrayna.</p>
+        <p>Ödemeler Merchant of Record olarak Creem tarafından işlenir.</p>
+        <p><a href="/tr/legal-notice">Yasal bildirim</a></p>
+      </div>
+    </div>
+    <p>Ana iletişim: <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>Ek iletişim: <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Kayıt stüdyosu portföyü</a></p>
+    <p>FrameBridge bağımsız bir yazılımdır; Steinberg ile bağlantılı değildir, Steinberg tarafından desteklenmez veya onaylanmaz. Cubase ve Nuendo, ilgili sahibinin ticari markalarıdır. FFmpeg, Fabrice Bellard’ın ticari markasıdır. Üçüncü taraflara ait görsel-işitsel içerik yalnızca video uyumluluğunu ve altyazı gösterimini tanıtmak için gösterilmektedir. Orijinal materyalin tüm hakları ilgili hak sahiplerine aittir. FrameBridge üçüncü taraf içerik içermez. Kliplerdeki serbest lisanslı filmler: Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>

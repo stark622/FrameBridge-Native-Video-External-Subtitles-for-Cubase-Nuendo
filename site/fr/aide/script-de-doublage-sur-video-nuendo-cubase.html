@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Script de doublage sur la vidéo dans Nuendo et Cubase — DOCX, PDF, XLSX affichés comme sous-titres</title>
+  <meta name="description" content="Afficher un script de doublage ou une liste de dialogues (Word, Excel, PDF, TXT avec timecodes et rôles) sur l’image du Video Player de Nuendo et Cubase, réplique par réplique.">
+  <link rel="canonical" href="https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase">
+  <link rel="alternate" hreflang="en" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <link rel="alternate" hreflang="de" href="https://framebridge.cc/de/hilfe/synchronbuch-dialogliste-im-video-nuendo-cubase">
+  <link rel="alternate" hreflang="fr" href="https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase">
+  <link rel="alternate" hreflang="es" href="https://framebridge.cc/es/ayuda/guion-de-doblaje-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="it" href="https://framebridge.cc/it/guida/copione-doppiaggio-sul-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pt-BR" href="https://framebridge.cc/pt-br/ajuda/roteiro-de-dublagem-sobre-video-nuendo-cubase">
+  <link rel="alternate" hreflang="pl" href="https://framebridge.cc/pl/pomoc/lista-dialogowa-dubbing-na-wideo-nuendo-cubase">
+  <link rel="alternate" hreflang="tr" href="https://framebridge.cc/tr/yardim/dublaj-metni-video-uzerinde-nuendo-cubase">
+  <link rel="alternate" hreflang="ru" href="https://framebridge.cc/ru/help/montazhnyj-list-dublyazh-poverh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="uk" href="https://framebridge.cc/uk/help/montazhnyi-lyst-dubliazh-poverkh-video-nuendo-cubase">
+  <link rel="alternate" hreflang="ja" href="https://framebridge.cc/ja/help/nuendo-cubase-fukikae-daihon-eizou-hyouji">
+  <link rel="alternate" hreflang="zh-Hans" href="https://framebridge.cc/zh/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="ko" href="https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video">
+  <link rel="alternate" hreflang="x-default" href="https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Script de doublage sur la vidéo dans Nuendo et Cubase — DOCX, PDF, XLSX affichés comme sous-titres">
+  <meta property="og:description" content="Afficher un script de doublage ou une liste de dialogues (Word, Excel, PDF, TXT avec timecodes et rôles) sur l’image du Video Player de Nuendo et Cubase, réplique par réplique.">
+  <meta property="og:url" content="https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <style>
+  .doc h3 { font-size: 17px; margin: 22px 0 4px; }
+  .doc .lead { font-size: 18px; color: #dbe5f3; }
+  .doc code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+  .doc .crumbs { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .doc .crumbs a { color: var(--muted); }
+  .hclip { margin: 28px 0; }
+  .hclip video { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hair); background: #000; }
+  .hclip figcaption, .hyt figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .hcta { margin: 34px 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); }
+  .hcta p { margin: 0 0 12px; } .hcta p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hyt { margin: 26px 0; }
+  .hyt .player { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--hair); aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+  .hyt .player img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hyt .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hyt .play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(closest-side, rgba(5,7,13,.25), rgba(5,7,13,.05)); transition: background .3s; }
+  .hyt .play-btn { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(29,127,224,.85);
+    border: 1px solid rgba(255,255,255,.35); box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: transform .3s; }
+  .hyt .play-btn::after { content: ""; position: absolute; left: 28px; top: 21px; border-style: solid; border-width: 15px 0 15px 24px;
+    border-color: transparent transparent transparent #fff; }
+  .hyt .play-label { background: rgba(10,14,24,.75); border: 1px solid rgba(255,255,255,.18); color: #fff; padding: 6px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .hyt .player:hover .play-btn { transform: scale(1.08); }
+  .hfaq h3 { margin-top: 18px; }
+  .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
+  </style>
+  <script src="/t.js?v=11" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Scripts de doublage et listes de dialogues sur la vidéo dans Nuendo et Cubase", "description": "Afficher un script de doublage ou une liste de dialogues (Word, Excel, PDF, TXT avec timecodes et rôles) sur l’image du Video Player de Nuendo et Cubase, réplique par réplique.", "url": "https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase", "inLanguage": "fr", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/fr/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/fr/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/fr/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/fr/aide/"}, {"@type": "ListItem", "position": 3, "name": "Scripts de doublage et listes de dialogues sur la vidéo dans Nuendo et Cubase", "item": "https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/fr/"><img src="/logo.png" alt="" width="34" height="34">FrameBridge</a>
+    <nav class="nav">
+      <a href="/fr/#features">Fonctions</a>
+      <a href="/fr/#formats">Formats</a>
+      <a href="/fr/#compatibility">Compatibilité</a>
+      <a href="/fr/#pricing">Prix</a>
+      <a href="/fr/#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="/fr/#pricing">Acheter</a>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <p class="crumbs"><a href="/fr/">FrameBridge</a> › <a href="/fr/aide/">Guides</a></p>
+    <h1>Scripts de doublage et listes de dialogues sur la vidéo dans Nuendo et Cubase</h1>
+    <p class="lead">En doublage et en voice-over, le texte arrive le plus souvent en document Word, Excel ou PDF avec timecodes et rôles, pas en SRT — et la conversion en sous-titres ou l’incrustation dans l’image est à refaire après chaque modification du script. FrameBridge lit le script lui-même et affiche chaque réplique sur l’image à son moment, avec le rôle devant.</p>
+<figure class="hyt"><a class="player" href="https://youtu.be/Ez7kKT0GZFg" target="_blank" rel="noopener" data-yt="Ez7kKT0GZFg" aria-label="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)"><img src="https://i.ytimg.com/vi/Ez7kKT0GZFg/maxresdefault.jpg" alt="Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)" width="1280" height="720" loading="lazy"><span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Regarder sur YouTube</span></span></a><figcaption>Play any subtitles and dubbing scripts in Cubase / Nuendo (SRT, ASS, PGS, PDF, DOCX)</figcaption></figure>
+<h2>Comment ça marche</h2>
+<ol>
+<li>Nommez le script comme la vidéo : <code>episode01.mkv</code> + <code>episode01.docx</code>.</li>
+<li>Importez la vidéo dans Nuendo ou Cubase comme d’habitude.</li>
+<li>Les répliques apparaissent sur l’image dans le Video Player natif — <b>RÔLE : réplique</b>, avec l’aspect net des sous-titres.</li>
+</ol>
+<p>Si un fichier de sous-titres ordinaire du même nom est aussi présent, il est prioritaire.</p>
+
+<h2>Quels documents sont lus</h2>
+<ul>
+<li><b>Word</b> : DOCX et ancien DOC ; <b>Excel</b> : XLSX et ancien XLS ; <b>LibreOffice</b> : ODT, ODS ; RTF, TXT, CSV ;</li>
+<li><b>PDF</b>, y compris les PDF exportés depuis Word ou un navigateur (les PDF scannés sont des images et ne peuvent pas être lus) ;</li>
+<li>tableaux avec ou sans en-têtes, noms de colonnes en 12 langues (par exemple Personnage / Réplique, IN / OUT / CHARACTER / DIALOGUE) ;</li>
+<li>timecodes avec images à la fréquence de la vidéo, heures de début seules, boucles et prises.</li>
+</ul>
+<p>Pas sûr que votre mise en page soit lue ? Déposez le script dans <a href="/fr/#check">« Vérifiez avant d’acheter »</a> sur la page d’accueil — vous voyez les répliques exactement comme FrameBridge les lit, directement dans votre navigateur.</p>
+
+<h2>Pour les séances de postsynchronisation</h2>
+<p>Le comédien peut regarder le Video Player en plein écran avec les répliques, pendant que vous gardez une copie en direct du lecteur à côté du projet — voir <a href="/fr/aide/adr-postsynchronisation-second-ecran-cubase-nuendo">second écran pour l’ADR</a>.</p>
+<figure class="hclip"><video src="/img/clip/script.mp4?v=4" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline controls preload="none"></video><figcaption>Un AVI (Xvid) avec un script de doublage PDF du même nom : les répliques défilent comme des sous-titres, le rôle devant. Enregistrement réel, sans montage.</figcaption></figure><div class="hcta">
+  <p><b>FrameBridge</b> — Windows x64, Cubase 8–16 et Nuendo 10–15. Achat unique de 29 US$, remboursement intégral sous 14 jours si cela ne fonctionne pas chez vous.</p>
+  <p><a class="btn btn-primary" href="/download/FrameBridge-trial.zip">Télécharger la démo</a> <a class="btn btn-ghost" href="/fr/#check">Vérifiez votre fichier avant d’acheter</a> <a class="btn btn-ghost" href="/fr/#pricing">Prix</a></p>
+</div><section class="hfaq"><h2>Questions</h2><h3>Faut-il d’abord convertir le script en SRT ?</h3><p>Non. Le document est lu tel quel.</p><h3>Cela marche-t-il avec les vidéos que Cubase ne peut pas ouvrir ?</h3><p>Oui — le script s’affiche sur toute vidéo que FrameBridge ouvre, y compris MKV, AVI en Xvid ou HEVC.</p><h3>Existe-t-il une version Mac ?</h3><p>Non. FrameBridge fonctionne uniquement sous Windows x64.</p></section><h2>Autres guides</h2><ul><li><a href="/fr/aide/cubase-nuendo-importer-video-fichier-non-supporte">Cubase et Nuendo refusent la vidéo (« Invalid or not supported file! ») — ce que cela veut dire et comment l’ouvrir</a></li><li><a href="/fr/aide/sous-titres-srt-ass-sur-video-cubase-nuendo">Sous-titres sur la vidéo dans Cubase et Nuendo (SRT, ASS, VTT et plus)</a></li><li><a href="/fr/aide/adr-postsynchronisation-second-ecran-cubase-nuendo">ADR dans Cubase et Nuendo : l’écran du comédien et une copie pour l’ingénieur</a></li></ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms">Conditions d’utilisation</a>
+      <a href="/privacy">Confidentialité</a>
+      <a href="/eula">Licence utilisateur final</a>
+      <a href="/notice">Mentions des tiers</a>
+      <a href="/compatibility">Compatibilité</a>
+      <a href="/fr/aide/">Guides</a>
+    </div>
+    <div class="social">
+      <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a href="https://www.kvraudio.com/product/framebridge-by-stark622" target="_blank" rel="noopener" title="KVR Audio" aria-label="KVR Audio"><img src="/img/kvr.png" alt="" width="22" height="22"></a>
+      <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener" title="Gearspace" aria-label="Gearspace"><img src="/img/gearspace.png" alt="" width="24" height="24"></a>
+      <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener" title="MultiLingual" aria-label="MultiLingual"><img src="/img/multilingual.png" alt="" width="24" height="24" style="filter:invert(1)"></a>
+      <a href="https://www.youtube.com/@stark62222" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 28 20" width="26" height="19" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg></a>
+    </div>
+    <div id="contact">
+      <div>
+        <p>Roman Aksonov, ingénieur du son en doublage et voix off et développeur indépendant de FrameBridge — Kyiv, Ukraine.</p>
+        <p>Les paiements sont traités par Creem en tant que Merchant of Record.</p>
+        <p><a href="/fr/legal-notice">Mentions légales</a></p>
+      </div>
+    </div>
+    <p>Contact principal : <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a></p><p>Contact supplémentaire : <a href="mailto:stark622@ukr.net">stark622@ukr.net</a></p><p><a href="https://studio-uamax.pages.dev/" target="_blank" rel="noopener">Portfolio du studio d&rsquo;enregistrement</a></p>
+    <p>FrameBridge est un logiciel indépendant, sans lien avec Steinberg, ni sponsorisé ni approuvé par Steinberg. Cubase et Nuendo sont des marques de leur propriétaire respectif. FFmpeg est une marque de Fabrice Bellard. Les extraits audiovisuels de tiers sont montrés uniquement pour démontrer la compatibilité vidéo et l’affichage des sous-titres. Tous les droits sur le matériel original appartiennent à leurs ayants droit respectifs. Aucun contenu de tiers n’est fourni avec FrameBridge. Films libres dans les extraits : Tears of Steel, Spring, Sprite Fright — (CC) Blender Foundation, CC BY; Meridian — © Netflix, CC BY 4.0.</p>
+    <p>© 2026 FrameBridge</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function (p) {
+  p.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.title = p.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  });
+});
+</script>
+</body>
+</html>
