@@ -21,7 +21,8 @@ const FRIEND_VISITS = ['2026-11-14T08:41:11.360Z', '2026-11-14T08:53:55.705Z', '
 const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this country, from 10 min before to 2 h after
 const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$|^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\/[a-z0-9-]*$/; // + help pages (3 Dec; 13 languages from 5 Dec)
 const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
-const LEFT_AT = ['top', ...SECTIONS]; // section on screen when the page was closed or hidden (counter from 19.11)
+const LEFT_AT = ['top', ...SECTIONS];
+const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
 // Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
@@ -165,8 +166,9 @@ export async function onRequestGet({ request, env }) {
     s.t1 = r.ts;
     s.pages.add(r.path);
     // one entry per page load; 'leave' values are cumulative within a page load, so keep the largest
-    if (r.ev === 'pv' || !s.views.length) s.views.push({ t0: r.ts, t1: r.ts, leave: 0 });
+    if (r.ev === 'pv' || !s.views.length) s.views.push({ t0: r.ts, t1: r.ts, leave: 0, span: 0 });
     const v = s.views[s.views.length - 1];
+    if (r.ts - v.t1 <= GAP_MS) v.span += r.ts - v.t1; // a tab left open for hours: the long silence is not reading time (5 Dec)
     v.t1 = r.ts;
     if (r.ev === 'pv') { if (r.ref && !s.ref) s.ref = r.ref; s.trail.push('open ' + r.path); continue; }
     if (r.ev === 'see') { s.sees.add(r.val); continue; }
@@ -182,8 +184,9 @@ export async function onRequestGet({ request, env }) {
     if (r.ev === 'play') s.play++;
     s.trail.push(r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev));
   }
-  // active time: measured value per page load; when the browser sent none (tab killed), the span of its events
-  for (const s of S.values()) s.time = s.views.reduce((a, v) => a + (v.leave || Math.round((v.t1 - v.t0) / 1000)), 0);
+  // active time: measured value per page load; when the browser sent none (tab killed), the span of its events without
+  // gaps over 30 min; one page load counts at most 1 hour (a forgotten tab on screen keeps its 'leave' growing) (5 Dec)
+  for (const s of S.values()) s.time = s.views.reduce((a, v) => a + Math.min(VIEW_CAP_S, v.leave || Math.round(v.span / 1000)), 0);
   const sessions = [...S.values()];
   for (const s of sessions) {
     // real input (mouse, touch, keys, wheel; recorded from 03.12) = a person: these rules do not apply
