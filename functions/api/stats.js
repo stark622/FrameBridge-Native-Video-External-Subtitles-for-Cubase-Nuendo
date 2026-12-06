@@ -394,7 +394,7 @@ ${table('Recent visits (newest first, Kyiv time)', [...human.slice(-100).map((s)
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : ''),
   ]]), ...readers.map((v) => [v.t, [
-    kyiv(v.t).slice(5), v.country || '—', v.sys, ((v.pages[0] || '').match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [0, 'en'])[1], '—',
+    kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
     `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
   ]])].sort((a, b) => b[0] - a[0]).slice(0, 100).map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
 ${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
