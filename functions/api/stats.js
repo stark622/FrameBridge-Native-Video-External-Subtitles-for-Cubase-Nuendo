@@ -320,7 +320,22 @@ export async function onRequestGet({ request, env }) {
     }
   }
 
-  const readers = cf ? cf.visits.filter((v) => v.reader) : [];
+  // 06.12 (owner): readers without the counter are kept for good in D1 (cf_readers) — Cloudflare forgets visits after 31 days,
+  // this report runs at least weekly (owner's views + the Monday export), so every reader is stored while Cloudflare still has it.
+  // No IP: the key is start time + country + network. The owner's view with &owner=1 is never stored.
+  let readers = cf ? cf.visits.filter((v) => v.reader) : [];
+  if (siteKey === 'fb') {
+    try {
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS cf_readers (id TEXT PRIMARY KEY, t INTEGER, country TEXT, net TEXT, sys TEXT, time TEXT, pages TEXT, steps TEXT)').run();
+      if (readers.length && !showOwner) await env.DB.batch(readers.map((v) => env.DB.prepare('INSERT OR REPLACE INTO cf_readers (id, t, country, net, sys, time, pages, steps) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(`${v.t}|${v.country}|${v.net}`, v.t, v.country || '', v.net || '', v.sys || '', v.time || '', JSON.stringify(v.pages || []), JSON.stringify(v.steps || []))));
+      const { results: kept } = await env.DB.prepare('SELECT * FROM cf_readers WHERE t >= ? ORDER BY t').bind(since).all();
+      const now = new Set(readers.map((v) => `${v.t}|${v.country}|${v.net}`));
+      const older = kept.filter((r) => !now.has(r.id) && r.country !== 'UA').map((r) => ({ t: r.t, country: r.country, net: r.net, sys: r.sys, time: r.time,
+        pages: JSON.parse(r.pages || '[]'), steps: JSON.parse(r.steps || '[]'), k: 'human', reader: true, stored: true }));
+      readers = [...older, ...readers].sort((a, b) => a.t - b.t);
+    } catch (e) { cfError = (cfError ? cfError + '; ' : '') + 'stored readers: ' + String((e && e.message) || e); }
+  }
   summary.readers_without_counter = readers.length;
   // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
   // Surely: counter visits that clicked, read 2+ sections, stayed 15 s+ or moved the mouse / touched / typed, and the
@@ -361,6 +376,7 @@ export async function onRequestGet({ request, env }) {
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
+      readers: readers.map((v) => ({ start: new Date(v.t).toISOString(), country: v.country, net: v.net, sys: v.sys, time: v.time, pages: v.pages, steps: v.steps })),
       guides: guideRows.map(([page, n, from, next]) => ({ page, visits: n, from, demo_check_video_buy: next })),
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
       recent: human.slice(-200).reverse().map((s) => ({
@@ -396,7 +412,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.people_surely}</b>people �
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys — surely a person (from 3 Dec)</span></div>
-<div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); last 31 days, in the list</span></div>
+<div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${sure.length}</b>people — surely<br><span class="muted">the list on top: clicked, read 15 s+, 2+ sections or real input</span></div>
