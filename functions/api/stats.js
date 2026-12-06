@@ -99,7 +99,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     const d = Math.floor(t / 86400000) * 86400000;
     if (d < now) (byDay[d] ||= new Set()).add(v.ip);
   }
-  const parts = Object.entries(byDay).map(([d, ips], i) => `p${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(+d).toISOString()}",datetime_lt:"${new Date(Math.min(+d + 86400000, now)).toISOString()}",clientIP_in:${JSON.stringify([...ips])},OR:[{edgeResponseContentTypeName:"html"},{clientRequestPath:"/api/e"}]}){datetime clientIP clientRequestPath edgeResponseStatus edgeResponseContentTypeName}`);
+  const parts = Object.entries(byDay).map(([d, ips], i) => `p${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(+d).toISOString()}",datetime_lt:"${new Date(Math.min(+d + 86400000, now)).toISOString()}",clientIP_in:${JSON.stringify([...ips])},OR:[{edgeResponseContentTypeName:"html"},{clientRequestPath:"/api/e"},{clientRequestPath:"/t.js"},{clientRequestPath_like:"/img/clip/%.mp4"},{clientRequestPath_like:"/vendor/%"}]}){datetime clientIP clientRequestPath edgeResponseStatus edgeResponseContentTypeName}`);
   const req = await cfQuery(token, parts);
   for (const v of visits) {
     const mine = req.filter((q) => q.clientIP === v.ip && Date.parse(q.datetime) >= v.t - 600000 && Date.parse(q.datetime) < v.t + 7200000);
@@ -109,13 +109,32 @@ async function cfVisitors(token, sinceMs, showOwner) {
       if (pages[pages.length - 1] !== q.clientRequestPath) pages.push(q.clientRequestPath);
     }
     const counter = mine.some((q) => q.clientRequestPath === '/api/e');
-    const sec = mine.length ? Math.round((Date.parse(mine[mine.length - 1].datetime) - Date.parse(mine[0].datetime)) / 1000) : 0;
+    const timed = mine.filter((q) => q.edgeResponseContentTypeName === 'html' || q.clientRequestPath === '/api/e' || /\.mp4$|^\/vendor\//.test(q.clientRequestPath));
+    const sec = timed.length ? Math.round((Date.parse(timed[timed.length - 1].datetime) - Date.parse(timed[0].datetime)) / 1000) : 0;
     // reading time is visible only when the visitor moved between pages or this counter was running (from 4 Nov)
     v.time = pages.length <= 1 && !counter && sec < 60 ? 'unknown' : sec < 60 ? `${sec} s` : `${Math.round(sec / 60)} min`;
     v.pages = pages;
     const langs = new Set(pages.filter((x) => /^\/[a-z]{2}(-[a-z]{2})?\/$/.test(x) || x === '/'));
     v.crawler = langs.size >= 5 || pages.length > 12;
     v.counter = counter;
+    // 06.12: the counter stays silent in browsers that send Global Privacy Control / Do Not Track (privacy policy) or block it;
+    // such a visit is still a reader when the page script loaded (real browser, home network) and 15 s+ later the visitor
+    // played a demo clip (it loads only when scrolled to), used the file check or opened a page again
+    const steps = [], t0 = mine.length ? Date.parse(mine[0].datetime) : v.t;
+    const fmt = (ms) => (ms < 60000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min');
+    let read = false, clip = false, check = false;
+    for (const q of mine) {
+      const at = Date.parse(q.datetime) - t0, late = at >= 15000, path = q.clientRequestPath;
+      if (q.edgeResponseContentTypeName === 'html' && (q.edgeResponseStatus === 200 || q.edgeResponseStatus === 304)) {
+        if (late) read = true;
+        const step = 'open ' + path + (late ? ' +' + fmt(at) : '');
+        if (steps[steps.length - 1] !== step && !(!late && steps.includes(step))) steps.push(step);
+      } else if (/^\/img\/clip\/.*\.mp4$/.test(path) && !clip) { clip = true; if (late) read = true; steps.push('demo clip played +' + fmt(at)); }
+      else if (/^\/vendor\//.test(path) && !check) { check = true; if (late) read = true; steps.push('file check +' + fmt(at)); }
+    }
+    v.reader = !counter && v.k === 'human' && mine.some((q) => q.clientRequestPath === '/t.js') && read;
+    v.steps = steps;
+    if (v.reader && v.time === 'unknown') v.time = `${sec} s`;
     delete v.ip;
   }
   result.bots += visits.filter((v) => v.crawler).length;
@@ -300,6 +319,9 @@ export async function onRequestGet({ request, env }) {
     }
   }
 
+  const readers = cf ? cf.visits.filter((v) => v.reader) : [];
+  summary.readers_without_counter = readers.length;
+
   if (url.searchParams.get('format') === 'json') {
     const full = url.searchParams.get('full') === '1';
     const num = new Map(human.map((s, i) => [s.sid, i + 1]));
@@ -352,6 +374,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${human.length}</b>visits (browsers)<
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys — surely a person (from 3 Dec)</span></div>
+<div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); last 31 days, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
@@ -367,16 +390,19 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table('Recent visits (newest first, Kyiv time)', human.slice(-100).reverse().map((s) => [
+${table('Recent visits (newest first, Kyiv time)', [...human.slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : ''),
-  ]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
+  ]]), ...readers.map((v) => [v.t, [
+    kyiv(v.t).slice(5), v.country || '—', v.sys, ((v.pages[0] || '').match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [0, 'en'])[1], '—',
+    `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
+  ]])].sort((a, b) => b[0] - a[0]).slice(0, 100).map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
 ${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
     ? '<h2>All visitors seen by Cloudflare</h2><p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to list here every visitor of the last 31 days, including those before this counter.</p>'
     : cfError
       ? `<h2>All visitors seen by Cloudflare</h2><p class="muted">Cloudflare error: ${esc(cfError)}</p>`
       : table('All visitors seen by Cloudflare, also before this counter (newest first, Kyiv time; Cloudflare keeps 31 days)',
-          cf.visits.slice().reverse().map((v) => [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'person',
+          cf.visits.slice().reverse().map((v) => [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : v.reader ? 'person · reader (above)' : 'person',
             v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—', v.counter ? (v.from ? 'yes · from ' + v.from : 'yes') : '']),
           ['Start', 'Type', 'Country', 'Network', 'System', 'On site', 'Pages', 'In this counter · came from']) +
         `<div class="muted" style="margin-top:6px">${cf.visits.filter((v) => v.k === 'human').length} people · ${cf.visits.filter((v) => v.k === 'vpn').length} via VPN/servers (person or bot, unclear) · left out: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded before 4 Nov · Buy clicks and video plays are only in this counter</div>`}
