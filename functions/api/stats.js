@@ -349,15 +349,19 @@ export async function onRequestGet({ request, env }) {
           visit: num.get(s.sid), start: new Date(s.t0).toISOString(), end: new Date(s.t1).toISOString(), country: s.country,
           os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref, pages: [...s.pages], active_s: s.time, scroll: s.scroll,
           actions: s.acts, buy: s.buy, play: s.play, sections: [...s.sees], left_at: s.at, trail: s.trail,
+          list: sure.includes(s) ? 'top' : 'bottom', real_input: s.input || '', // 06.12: top = surely a person
         })),
         event_log: results.filter((r) => num.has(r.sid)).map((r) => ({
           visit: num.get(r.sid), time: new Date(r.ts).toISOString(), path: r.path, ev: r.ev, val: r.ev === 'pv' ? r.ref : r.val,
         })),
       } : {}),
-      cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString() })) : null, cf_error: cfError || undefined,
+      cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString(),
+        list: v.reader ? 'top (reader without the counter)' : v.match && sure.includes(v.match) ? 'top (counter)' : 'bottom',
+        counter_says: v.match ? (v.match.bot ? 'bot' : sure.includes(v.match) ? 'surely a person' : 'short, no click') : '' })) : null, cf_error: cfError || undefined,
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
+      guides: guideRows.map(([page, n, from, next]) => ({ page, visits: n, from, demo_check_video_buy: next })),
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
