@@ -157,21 +157,13 @@ const UAMAX_MATE = {
   mate_mode: 'Cast selected', mate_actor: 'Character selected', mate_look: 'Outfit selected',
 };
 
-const EDITORIAL = { tone: 'editorial', label: 'Likely MultiLingual editorial' };
-const MULTILINGUAL = { tone: 'editorial', label: 'MultiLingual referral' };
-const IRELAND = { tone: 'ireland', label: 'Marked IE visit' };
-const IRELAND_PROFILE = { tone: 'ireland', label: 'Possible return · IE profile match' };
-
-function visitMark(s, siteKey) {
-  if (siteKey === 'fb' && /(^|\.)multilingual\.com$/i.test(s.ref)) {
-    return [1796151466714, 1796153024843].includes(s.t0) ? EDITORIAL : MULTILINGUAL;
-  }
-  if (siteKey === 'uamax' && s.country === 'IE' && s.os === 'Windows' && s.br === 'Chrome' &&
-      s.dev === 'desktop' && s.lang === 'uk' && s.t0 >= 1796592031883) {
-    return s.t0 === 1796592031883 ? IRELAND : IRELAND_PROFILE;
-  }
-  return null;
-}
+// The original page opens identify anonymous tabs in D1. A new tab or browser gets a new ID.
+const MARKED_VISITS = {
+  fb: { starts: [1796151466714, 1796153024843], path: '/', country: 'US', ref: 'multilingual.com',
+    tone: 'editorial', label: 'Likely MultiLingual editorial' },
+  uamax: { starts: [1796592031883], path: 'uamax:/', country: 'IE', ref: '',
+    tone: 'ireland', label: 'Marked IE visit' },
+};
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -385,7 +377,15 @@ export async function onRequestGet({ request, env }) {
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
   summary.people_surely = sure.length + readers.length;
   summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
-  const marks = new Map(human.map((s) => [s, visitMark(s, siteKey)]).filter(([, mark]) => mark));
+  const mark = MARKED_VISITS[siteKey];
+  const marks = new Map();
+  if (mark && human.length) {
+    const { results: pinned } = await env.DB.prepare(`SELECT DISTINCT sid FROM events
+      WHERE ts IN (${mark.starts.map(() => '?').join(', ')}) AND path = ? AND country = ? AND ref = ? AND ev = 'pv' AND sid != ''`)
+      .bind(...mark.starts, mark.path, mark.country, mark.ref).all();
+    const ids = new Set(pinned.map((r) => r.sid));
+    for (const s of human) if (ids.has(s.sid)) marks.set(s, mark);
+  }
   const markText = (s) => marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
