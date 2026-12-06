@@ -151,6 +151,28 @@ function kyiv(ms) { const p = Object.fromEntries(KYIV.formatToParts(new Date(ms)
 function inc(m, k, n = 1) { m[k] = (m[k] || 0) + n; }
 function sorted(m) { return Object.entries(m).sort((a, b) => b[1] - a[1]); }
 
+const UAMAX_MATE = {
+  mate_view: 'Saw character', mate_click: 'Clicked character', mate_hide: 'Dismissed character',
+  mate_secret: 'Secret room', mate_action: 'Animation button', mate_sound: 'Sound',
+  mate_mode: 'Cast selected', mate_actor: 'Character selected', mate_look: 'Outfit selected',
+};
+
+const EDITORIAL = { tone: 'editorial', label: 'Likely MultiLingual editorial' };
+const MULTILINGUAL = { tone: 'editorial', label: 'MultiLingual referral' };
+const IRELAND = { tone: 'ireland', label: 'Marked IE visit' };
+const IRELAND_PROFILE = { tone: 'ireland', label: 'Possible return · IE profile match' };
+
+function visitMark(s, siteKey) {
+  if (siteKey === 'fb' && /(^|\.)multilingual\.com$/i.test(s.ref)) {
+    return [1796151466714, 1796153024843].includes(s.t0) ? EDITORIAL : MULTILINGUAL;
+  }
+  if (siteKey === 'uamax' && s.country === 'IE' && s.os === 'Windows' && s.br === 'Chrome' &&
+      s.dev === 'desktop' && s.lang === 'uk' && s.t0 >= 1796592031883) {
+    return s.t0 === 1796592031883 ? IRELAND : IRELAND_PROFILE;
+  }
+  return null;
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const statsKey = String(env.STATS_KEY || '').trim(); // tolerate a space or newline pasted into the secret
@@ -166,6 +188,7 @@ export async function onRequestGet({ request, env }) {
   const since = allTime ? 0 : Date.now() - days * 86400000;
   const siteKey = SITES[url.searchParams.get('site')] ? url.searchParams.get('site') : 'fb';
   const SITE = SITES[siteKey];
+  const mateLabels = siteKey === 'uamax' ? UAMAX_MATE : {};
   const { results } = await (siteKey === 'fb'
     ? env.DB.prepare("SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND instr(path, ':') = 0 ORDER BY ts, rowid LIMIT 200000").bind(since)
     : env.DB.prepare('SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND path LIKE ? ORDER BY ts, rowid LIMIT 200000').bind(since, siteKey + ':%')
@@ -197,11 +220,16 @@ export async function onRequestGet({ request, env }) {
       if (m) { v.leave = Math.max(v.leave, +m[1]); s.scroll = Math.min(100, Math.max(s.scroll, +m[2])); if (m[3]) s.at = m[3]; }
       continue;
     }
+    if (Object.hasOwn(mateLabels, r.ev)) {
+      s.trail.push(mateLabels[r.ev] + ': ' + r.val);
+      if (r.ev === 'mate_view') continue; // a passive view is not a click
+    } else {
+      s.trail.push(r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev));
+    }
     s.acts++;
     s.evs.add(r.ev);
     if (r.ev === 'buy') s.buy++;
     if (r.ev === 'play') s.play++;
-    s.trail.push(r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev));
   }
   // active time: measured value per page load; when the browser sent none (tab killed), the span of its events without
   // gaps over 30 min; one page load counts at most 1 hour (a forgotten tab on screen keeps its 'leave' growing) (5 Dec)
@@ -267,6 +295,7 @@ export async function onRequestGet({ request, env }) {
   const dlBots = dlAll.filter(dlScanner).length;
   const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
+  const mateStats = new Map();
   for (const r of results) {
     if (!keep.has(r.sid)) continue;
     if (r.ev === 'demo_dl') inc(demoFrom, r.val);
@@ -286,12 +315,22 @@ export async function onRequestGet({ request, env }) {
       inc(community, r.ev + ': ' + r.val);
       if (r.ev === 'community_submit') communitySubmissions++;
     }
+    if (Object.hasOwn(mateLabels, r.ev)) {
+      const action = mateLabels[r.ev] + ': ' + r.val;
+      if (!mateStats.has(action)) mateStats.set(action, { count: 0, visits: new Set() });
+      const entry = mateStats.get(action);
+      entry.count++;
+      entry.visits.add(r.sid);
+      if (r.ev === 'mate_view') continue;
+    }
     if (r.ev === 'hi') continue; // real-input marker: shown as its own tile, not as an action
     if (r.ev !== 'see' && r.ev !== 'leave' && r.ev !== 'pv') inc(ev, r.ev);
     if (r.ev === 'pv') inc(pagesOpened, r.path);
     else if (r.ev !== 'see' && r.ev !== 'leave') inc(actions, r.val ? r.ev + ': ' + r.val : r.ev);
     if (siteKey !== 'fb' && r.ev === SITE.key) inc(keyVals, r.val || '—');
   }
+  const mateRows = [...mateStats].sort(([a], [b]) => a.localeCompare(b))
+    .map(([action, { count, visits }]) => [action, count, visits.size]);
   for (const s of human) for (const id of s.sees) inc(seen, id);
   const leftAt = {};
   for (const s of human) if (s.at) inc(leftAt, s.at);
@@ -346,14 +385,18 @@ export async function onRequestGet({ request, env }) {
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
   summary.people_surely = sure.length + readers.length;
   summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
+  const marks = new Map(human.map((s) => [s, visitMark(s, siteKey)]).filter(([, mark]) => mark));
+  const markText = (s) => marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
-      v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · short, no click · from ' + (v.match.ref || 'direct')) : 'yes') : 'no']]),
+      (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · short, no click · from ' + (v.match.ref || 'direct')) : 'yes') : 'no') + markText(v.match),
+    ], marks.get(v.match)]),
     ...unsure.filter((s) => !shownByCf.has(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: short, no click',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
-      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : ''), 'yes · from ' + (s.ref || 'direct')]]),
-  ].sort((a, b) => b[0] - a[0]).slice(0, 200).map((x) => x[1]);
+      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + (s.ref || 'direct'),
+    ], marks.get(s)]),
+  ].sort((a, b) => b[0] - a[0]).slice(0, 200);
 
   if (url.searchParams.get('format') === 'json') {
     const full = url.searchParams.get('full') === '1';
@@ -364,6 +407,7 @@ export async function onRequestGet({ request, env }) {
           visit: num.get(s.sid), start: new Date(s.t0).toISOString(), end: new Date(s.t1).toISOString(), country: s.country,
           os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref, pages: [...s.pages], active_s: s.time, scroll: s.scroll,
           actions: s.acts, buy: s.buy, play: s.play, sections: [...s.sees], left_at: s.at, trail: s.trail,
+          ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
           list: sure.includes(s) ? 'top' : 'bottom', real_input: s.input || '', // 06.12: top = surely a person
         })),
         event_log: results.filter((r) => num.has(r.sid)).map((r) => ({
@@ -375,6 +419,7 @@ export async function onRequestGet({ request, env }) {
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.includes(v.match) ? 'surely a person' : 'short, no click') : '' })) : null, cf_error: cfError || undefined,
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
+      ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
       left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
       readers: readers.map((v) => ({ start: new Date(v.t).toISOString(), country: v.country, net: v.net, sys: v.sys, time: v.time, pages: v.pages, steps: v.steps })),
       guides: guideRows.map(([page, n, from, next]) => ({ page, visits: n, from, demo_check_video_buy: next })),
@@ -382,12 +427,20 @@ export async function onRequestGet({ request, env }) {
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
         active_s: s.time, scroll: s.scroll, sections: [...s.sees], left_at: s.at, trail: s.trail,
+        ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
       })),
     }, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
 
-  const table = (title, rows, head) => `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
-    rows.length ? rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
+  const table = (title, rows, head, rowMarks = []) => `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
+    rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + rowMarks[i].tone + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
+  const topRows = [...sure.slice(-100).map((s) => [s.t0, [
+    kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
+    `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + markText(s),
+  ], marks.get(s)]), ...readers.map((v) => [v.t, [
+    kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
+    `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
+  ]])].sort((a, b) => b[0] - a[0]).slice(0, 100);
   const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -397,6 +450,7 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.tile{background:#101a2e;border:1px solid #1d2a44;border-radius:12px;padding:12px 16px;min-width:150px}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
+.mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'fb' ? '' : " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1"}</div>` : ''}
@@ -428,17 +482,11 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table('People — surely (newest first, Kyiv time): clicked, read 15 s+ or 2+ sections, real input; readers without the counter', [...sure.slice(-100).map((s) => [s.t0, [
-    kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
-    `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : ''),
-  ]]), ...readers.map((v) => [v.t, [
-    kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
-    `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
-  ]])].sort((a, b) => b[0] - a[0]).slice(0, 100).map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
+${table('People — surely (newest first, Kyiv time): clicked, read 15 s+ or 2+ sections, real input; readers without the counter', topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
-${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows,
-    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'])}
+${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
+    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], bottomRows.map((x) => x[2]))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
 <div class="col-summary">
@@ -472,6 +520,7 @@ ${table(siteKey === 'uamax' ? 'Releases opened in Telegram' : 'Contact clicks', 
 ${table('Pages opened', sorted(pagesOpened), ['Page', 'Count'])}
 ${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id, seen[id], pct(seen[id])]), ['Section', 'Visits', 'Share'])}
 ${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
+${siteKey === 'uamax' ? table('Character and secret room', mateRows, ['Action', 'Events', 'Visits']) : ''}
 ${table('All actions (event: value)', sorted(actions), ['Action', 'Count'])}
 ${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
 ${table('Came from', by('ref'), ['Referrer', 'Visits', 'Engaged'])}
