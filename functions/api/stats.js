@@ -316,11 +316,29 @@ export async function onRequestGet({ request, env }) {
       let best = null;
       for (const s of sessions) if (s.country === v.country && Math.abs(s.t0 - v.t) < 300000 && (!best || Math.abs(s.t0 - v.t) < Math.abs(best.t0 - v.t))) best = s;
       v.from = best ? best.ref || 'direct' : '';
+      Object.defineProperty(v, 'match', { value: best, enumerable: false }); // the same visit in this counter (not in JSON)
     }
   }
 
   const readers = cf ? cf.visits.filter((v) => v.reader) : [];
   summary.readers_without_counter = readers.length;
+  // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
+  // Surely: counter visits that clicked, read 2+ sections, stayed 15 s+ or moved the mouse / touched / typed, and the
+  // readers without the counter. Unsure: the other counter visits and the Cloudflare visits not already on top.
+  const sure = human.filter((s) => engaged.includes(s) || s.input);
+  const unsure = human.filter((s) => !sure.includes(s));
+  const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
+  const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
+  summary.people_surely = sure.length + readers.length;
+  summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
+  const bottomRows = [
+    ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
+      v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
+      v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · short, no click · from ' + (v.match.ref || 'direct')) : 'yes') : 'no']]),
+    ...unsure.filter((s) => !shownByCf.has(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: short, no click',
+      s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
+      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : ''), 'yes · from ' + (s.ref || 'direct')]]),
+  ].sort((a, b) => b[0] - a[0]).slice(0, 200).map((x) => x[1]);
 
   if (url.searchParams.get('format') === 'json') {
     const full = url.searchParams.get('full') === '1';
@@ -366,8 +384,8 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
 <div class="tiles">
-${siteKey === 'fb' ? `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
-<div class="tile"><b>${engaged.length}</b>engaged visits<br><span class="muted">clicked, read 2+ sections or stayed 15 s+</span></div>
+${siteKey === 'fb' ? `<div class="tile"><b>${summary.people_surely}</b>people — surely<br><span class="muted">the list on top: counter ${sure.length} + readers without it ${readers.length}</span></div>
+<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
 <div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (GitHub README, e-mail)</span></div>
@@ -377,8 +395,8 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${human.length}</b>visits (browsers)<
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); last 31 days, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
-` : `<div class="tile"><b>${human.length}</b>visits (browsers)</div>
-<div class="tile"><b>${engaged.length}</b>engaged visits<br><span class="muted">clicked, read 2+ sections or stayed 15 s+</span></div>
+` : `<div class="tile"><b>${sure.length}</b>people — surely<br><span class="muted">the list on top: clicked, read 15 s+, 2+ sections or real input</span></div>
+<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">short, no click: the list at the bottom</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
 ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
@@ -390,22 +408,18 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table('Recent visits (newest first, Kyiv time)', [...human.slice(-100).map((s) => [s.t0, [
+${table('People — surely (newest first, Kyiv time): clicked, read 15 s+ or 2+ sections, real input; readers without the counter', [...sure.slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : ''),
   ]]), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
     `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
   ]])].sort((a, b) => b[0] - a[0]).slice(0, 100).map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'])}
-${siteKey !== 'fb' ? '' : !env.CF_API_TOKEN
-    ? '<h2>All visitors seen by Cloudflare</h2><p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to list here every visitor of the last 31 days, including those before this counter.</p>'
-    : cfError
-      ? `<h2>All visitors seen by Cloudflare</h2><p class="muted">Cloudflare error: ${esc(cfError)}</p>`
-      : table('All visitors seen by Cloudflare, also before this counter (newest first, Kyiv time; Cloudflare keeps 31 days)',
-          cf.visits.slice().reverse().map((v) => [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : v.reader ? 'person · reader (above)' : 'person',
-            v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—', v.counter ? (v.from ? 'yes · from ' + v.from : 'yes') : '']),
-          ['Start', 'Type', 'Country', 'Network', 'System', 'On site', 'Pages', 'In this counter · came from']) +
-        `<div class="muted" style="margin-top:6px">${cf.visits.filter((v) => v.k === 'human').length} people · ${cf.visits.filter((v) => v.k === 'vpn').length} via VPN/servers (person or bot, unclear) · left out: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded before 4 Nov · Buy clicks and video plays are only in this counter</div>`}
+${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
+${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
+${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows,
+    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'])}
+${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
 <div class="col-summary">
 <div class="cards">
