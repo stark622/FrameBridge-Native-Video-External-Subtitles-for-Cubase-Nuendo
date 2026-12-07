@@ -160,7 +160,7 @@ const UAMAX_MATE = {
 // The original page opens identify anonymous tabs in D1. A new tab or browser gets a new ID.
 const MARKED_VISITS = {
   fb: { starts: [1796151466714, 1796153024843], path: '/', country: 'US', ref: 'multilingual.com',
-    tone: 'editorial', label: 'Likely MultiLingual editorial' },
+    tone: 'editorial', label: 'Likely MultiLingual editorial', confirmedHuman: true },
   uamax: { starts: [1796592031883], path: 'uamax:/', country: 'IE', ref: '',
     tone: 'ireland', label: 'Marked IE visit' },
 };
@@ -368,15 +368,7 @@ export async function onRequestGet({ request, env }) {
     } catch (e) { cfError = (cfError ? cfError + '; ' : '') + 'stored readers: ' + String((e && e.message) || e); }
   }
   summary.readers_without_counter = readers.length;
-  // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
-  // Surely: counter visits that clicked, read 2+ sections, stayed 15 s+ or moved the mouse / touched / typed, and the
-  // readers without the counter. Unsure: the other counter visits and the Cloudflare visits not already on top.
-  const sure = human.filter((s) => engaged.includes(s) || s.input);
-  const unsure = human.filter((s) => !sure.includes(s));
-  const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
-  const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
-  summary.people_surely = sure.length + readers.length;
-  summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
+
   const mark = MARKED_VISITS[siteKey];
   const marks = new Map();
   if (mark && human.length) {
@@ -386,6 +378,16 @@ export async function onRequestGet({ request, env }) {
     const ids = new Set(pinned.map((r) => r.sid));
     for (const s of human) if (ids.has(s.sid)) marks.set(s, mark);
   }
+
+  // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
+  // Surely: counter visits that clicked, read 2+ sections, stayed 15 s+ or moved the mouse / touched / typed, and the
+  // manually confirmed visits and readers without the counter. The other visits go in the unsure list.
+  const sure = human.filter((s) => engaged.includes(s) || s.input || marks.get(s)?.confirmedHuman);
+  const unsure = human.filter((s) => !sure.includes(s));
+  const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
+  const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
+  summary.people_surely = sure.length + readers.length;
+  summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
   const markText = (s) => marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
@@ -482,7 +484,7 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table('People — surely (newest first, Kyiv time): clicked, read 15 s+ or 2+ sections, real input; readers without the counter', topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
+${table(`People — surely (newest first, Kyiv time): clicked, read 15 s+ or 2+ sections, real input${siteKey === 'fb' ? '; manually confirmed visits and readers without the counter' : '; readers without the counter'}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
