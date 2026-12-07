@@ -88,7 +88,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     const t = Date.parse(r.datetime);
     if (last[r.clientIP] && t - last[r.clientIP] < 7200000) continue; // same visit
     last[r.clientIP] = t;
-    visits.push({ t, ip: r.clientIP, k: r.k, country: r.clientCountryName, net: r.clientASNDescription, sys: `${r.userAgentOS} / ${r.userAgentBrowser}` });
+    visits.push({ t, ip: r.clientIP, ua: r.userAgent, k: r.k, country: r.clientCountryName, net: r.clientASNDescription, sys: `${r.userAgentOS} / ${r.userAgentBrowser}` });
   }
   const result = { visits, bots: rows.filter((r) => r.k === 'bot').length, farm, owner: rows.filter((r) => r.k === 'owner').length };
   if (!visits.length) return result;
@@ -99,7 +99,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     const d = Math.floor(t / 86400000) * 86400000;
     if (d < now) (byDay[d] ||= new Set()).add(v.ip);
   }
-  const parts = Object.entries(byDay).map(([d, ips], i) => `p${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(+d).toISOString()}",datetime_lt:"${new Date(Math.min(+d + 86400000, now)).toISOString()}",clientIP_in:${JSON.stringify([...ips])},OR:[{edgeResponseContentTypeName:"html"},{clientRequestPath:"/api/e"},{clientRequestPath:"/t.js"},{clientRequestPath_like:"/img/clip/%.mp4"},{clientRequestPath_like:"/vendor/%"}]}){datetime clientIP clientRequestPath edgeResponseStatus edgeResponseContentTypeName}`);
+  const parts = Object.entries(byDay).map(([d, ips], i) => `p${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(+d).toISOString()}",datetime_lt:"${new Date(Math.min(+d + 86400000, now)).toISOString()}",clientIP_in:${JSON.stringify([...ips])},OR:[{edgeResponseContentTypeName:"html"},{clientRequestPath:"/api/e"},{clientRequestPath:"/t.js"},{clientRequestPath_like:"/img/clip/%.mp4"},{clientRequestPath_like:"/vendor/%"}]}){datetime clientIP clientRequestPath edgeResponseStatus edgeResponseContentTypeName userAgent}`);
   const req = await cfQuery(token, parts);
   for (const v of visits) {
     const mine = req.filter((q) => q.clientIP === v.ip && Date.parse(q.datetime) >= v.t - 600000 && Date.parse(q.datetime) < v.t + 7200000);
@@ -122,24 +122,44 @@ async function cfVisitors(token, sinceMs, showOwner) {
     // played a demo clip (it loads only when scrolled to), used the file check or opened a page again
     const steps = [], t0 = mine.length ? Date.parse(mine[0].datetime) : v.t;
     const fmt = (ms) => (ms < 60000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min');
+    // A shared IP can include another browser's traffic. Use only this browser for corroboration.
+    const browserActivity = { pageLoads: [], counterPosts: [], demoLoads: [] };
     let read = false, clip = false, check = false;
     for (const q of mine) {
-      const at = Date.parse(q.datetime) - t0, late = at >= 15000, path = q.clientRequestPath;
-      if (q.edgeResponseContentTypeName === 'html' && (q.edgeResponseStatus === 200 || q.edgeResponseStatus === 304)) {
+      const ts = Date.parse(q.datetime), at = ts - t0, late = at >= 15000, path = q.clientRequestPath;
+      const pageLoad = q.edgeResponseContentTypeName === 'html' && (q.edgeResponseStatus === 200 || q.edgeResponseStatus === 304);
+      const demo = /^\/img\/clip\/.*\.mp4$/.test(path);
+      if (v.ua && q.userAgent === v.ua) {
+        if (pageLoad) browserActivity.pageLoads.push([path, ts]);
+        if (path === '/api/e' && q.edgeResponseStatus === 204) browserActivity.counterPosts.push(ts);
+        if (demo && (q.edgeResponseStatus === 200 || q.edgeResponseStatus === 206)) browserActivity.demoLoads.push(ts);
+      }
+      if (pageLoad) {
         if (late) read = true;
         const step = 'open ' + path + (late ? ' +' + fmt(at) : '');
         if (steps[steps.length - 1] !== step && !(!late && steps.includes(step))) steps.push(step);
-      } else if (/^\/img\/clip\/.*\.mp4$/.test(path) && !clip) { clip = true; if (late) read = true; steps.push('demo clip played +' + fmt(at)); }
+      } else if (demo && !clip) { clip = true; if (late) read = true; steps.push('demo clip played +' + fmt(at)); }
       else if (/^\/vendor\//.test(path) && !check) { check = true; if (late) read = true; steps.push('file check +' + fmt(at)); }
     }
     v.reader = !counter && v.k === 'human' && mine.some((q) => q.clientRequestPath === '/t.js') && read;
     v.steps = steps;
     if (v.reader && v.time === 'unknown') v.time = `${sec} s`;
+    if (browserActivity.demoLoads.length) Object.defineProperty(v, 'browserActivity', { value: browserActivity });
     delete v.ip;
+    delete v.ua;
   }
   result.bots += visits.filter((v) => v.crawler).length;
   result.visits = visits.filter((v) => !v.crawler);
   return result;
+}
+
+function hasConfirmedDemo(s, activity) {
+  // Edge request times have one-second precision; counter events use the server's receipt time.
+  const sawPost = (ts) => activity.counterPosts.some((at) => Math.abs(at - ts) < 1000);
+  return s.views.some((view) => view.path && view.sections.size >= 2 && view.scrollAt > view.firstSeen &&
+    sawPost(view.t0) && sawPost(view.firstSeen) && sawPost(view.scrollAt) &&
+    activity.pageLoads.some(([path, at]) => path === view.path && at <= view.t0 && at >= view.t0 - 15000) &&
+    activity.demoLoads.some((at) => at > view.t0 && at >= view.firstSeen - 1000 && at <= view.scrollAt + 1000));
 }
 
 function esc(s) {
@@ -237,16 +257,26 @@ export async function onRequestGet({ request, env }) {
     s.t1 = r.ts;
     s.pages.add(r.path);
     // one entry per page load; 'leave' values are cumulative within a page load, so keep the largest
-    if (r.ev === 'pv' || !s.views.length) s.views.push({ t0: r.ts, t1: r.ts, leave: 0, span: 0 });
+    if (r.ev === 'pv' || !s.views.length) s.views.push({ t0: r.ts, t1: r.ts, leave: 0, span: 0,
+      path: r.ev === 'pv' ? r.path : '', sections: new Set(), firstSeen: 0, scrollAt: 0 });
     const v = s.views[s.views.length - 1];
     if (r.ts - v.t1 <= GAP_MS) v.span += r.ts - v.t1; // a tab left open for hours: the long silence is not reading time (5 Dec)
     v.t1 = r.ts;
     if (r.ev === 'pv') { if (r.ref && !s.ref) s.ref = r.ref; s.trail.push('open ' + r.path); continue; }
-    if (r.ev === 'see') { s.sees.add(r.val); continue; }
+    if (r.ev === 'see') {
+      s.sees.add(r.val);
+      if (r.path === v.path) { v.sections.add(r.val); v.firstSeen ||= r.ts; }
+      continue;
+    }
     if (r.ev === 'hi') { if (!s.input) s.input = r.val || 'yes'; continue; } // mouse / touch / keys / wheel: a person (from 03.12)
     if (r.ev === 'leave') {
       const m = /^(\d+)s\/(\d+)%(?:\/([a-z]+))?$/.exec(r.val || '');
-      if (m) { v.leave = Math.max(v.leave, +m[1]); s.scroll = Math.min(100, Math.max(s.scroll, +m[2])); if (m[3]) s.at = m[3]; }
+      if (m) {
+        v.leave = Math.max(v.leave, +m[1]);
+        s.scroll = Math.min(100, Math.max(s.scroll, +m[2]));
+        if (+m[2] > 0 && r.path === v.path) v.scrollAt = r.ts;
+        if (m[3]) s.at = m[3];
+      }
       continue;
     }
     if (Object.hasOwn(mateLabels, r.ev)) {
@@ -376,6 +406,7 @@ export async function onRequestGet({ request, env }) {
     demo_click_sessions: human.filter((s) => s.trail.some((x) => /^demo_dl|^nav:\/download\//.test(x))).length,
   };
 
+  const confirmedDemos = new Set();
   let cf = null, cfError = '';
   if (env.CF_API_TOKEN && siteKey === 'fb') {
     try { cf = await cfVisitors(String(env.CF_API_TOKEN).trim(), since, showOwner); } catch (e) { cfError = String((e && e.message) || e); }
@@ -386,6 +417,13 @@ export async function onRequestGet({ request, env }) {
       if (!v.counter) continue;
       let best = null;
       for (const s of sessions) if (s.country === v.country && Math.abs(s.t0 - v.t) < 300000 && (!best || Math.abs(s.t0 - v.t) < Math.abs(best.t0 - v.t))) best = s;
+      if (v.browserActivity) {
+        const candidates = human.filter((s) => s.country === v.country && s.time < 15 && hasConfirmedDemo(s, v.browserActivity));
+        if (candidates.length === 1) {
+          best = candidates[0];
+          confirmedDemos.add(best);
+        }
+      }
       v.from = best ? best.ref || 'direct' : '';
       Object.defineProperty(v, 'match', { value: best, enumerable: false }); // the same visit in this counter (not in JSON)
     }
@@ -420,9 +458,9 @@ export async function onRequestGet({ request, env }) {
   }
 
   // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
-  // Require 15 seconds of active time for unmarked visits. Marked visits keep their existing eligibility.
-  const sure = human.filter((s) => (s.time >= 15 || marks.has(s)) &&
-    (engaged.includes(s) || s.input || marks.get(s)?.confirmedHuman));
+  // Short visits can qualify when the counter and Cloudflare agree about the demo load.
+  const sure = human.filter((s) => confirmedDemos.has(s) || ((s.time >= 15 || marks.has(s)) &&
+    (engaged.includes(s) || s.input || marks.get(s)?.confirmedHuman)));
   const unsure = human.filter((s) => !sure.includes(s));
   const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
@@ -479,7 +517,7 @@ export async function onRequestGet({ request, env }) {
     rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + rowMarks[i].tone + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
   const topRows = [...sure.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
-    `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + markText(s),
+    `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
   ], marks.get(s)]), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
     `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
@@ -532,7 +570,7 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${mark ? ' · marked visits exempt' : ''}${siteKey === 'fb' ? ' · includes readers without the counter' : ''}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${mark ? ' · marked visits exempt' : ''}${siteKey === 'fb' ? ' · confirmed demo loads and readers without the counter included' : ''}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
