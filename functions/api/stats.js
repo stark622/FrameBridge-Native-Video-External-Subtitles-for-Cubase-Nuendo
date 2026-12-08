@@ -1,5 +1,5 @@
 // Private statistics report: /api/stats?key=<STATS_KEY>&days=7|all   (&format=json for aggregates, &full=1 adds every visit and event)
-import { ensureTable, staleUA } from './e.js';
+import { ensureTable, parseUA, staleUA } from './e.js';
 
 // A FAQ click is stored as the question's position on the page; the order changed over time (UTC, from site history).
 // Reordering the FAQ again = add a row here.
@@ -211,13 +211,80 @@ function mateDescription(ev, value) {
   return UAMAX_MATE[ev] + ': ' + value;
 }
 
-// The original page opens identify anonymous tabs in D1. A new tab or browser gets a new ID.
-const MARKED_VISITS = {
-  fb: { starts: [1796151466714, 1796153024843], path: '/', country: 'US', ref: 'multilingual.com',
-    tone: 'editorial', label: 'Likely MultiLingual editorial', confirmedHuman: true },
-  uamax: { starts: [1796592031883], path: 'uamax:/', country: 'IE', ref: '',
-    tone: 'ireland', label: 'Marked IE visit' },
-};
+function browserKey({ country, os, br, dev }) {
+  return JSON.stringify([country, os, br, dev]);
+}
+
+async function getVisitPins(db, siteKey) {
+  const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, a.sid, a.country, a.os, a.br, a.dev,
+      group_concat(DISTINCT CAST(e.ts / 1000 AS INTEGER)) AS seconds
+    FROM visit_marks m
+    JOIN events a ON a.ts = m.start_ts AND a.path = m.path AND a.country = m.country AND a.ev = 'pv' AND a.sid != ''
+    JOIN events e ON e.sid = a.sid AND e.ts >= a.ts AND e.ts < a.ts + 60000
+      AND (CASE WHEN instr(e.path, ':') = 0 THEN 'fb' ELSE substr(e.path, 1, instr(e.path, ':') - 1) END) = m.site
+    WHERE m.site = ? GROUP BY m.start_ts, a.sid`).bind(siteKey).all();
+  return results.map((r) => ({ ...r, postSeconds: r.seconds.split(',').map(Number) }));
+}
+
+function corroboratedClients(visit, posts) {
+  const bySecond = posts.get(browserKey(visit));
+  const counts = new Map();
+  for (const second of visit.postSeconds) {
+    const clients = bySecond?.get(second);
+    if (clients?.size !== 1) continue;
+    const [client] = clients;
+    counts.set(client, (counts.get(client) || 0) + 1);
+  }
+  return [...counts].filter(([, count]) => count >= 2).map(([client]) => client);
+}
+
+async function markReturns(token, pins, human, marks) {
+  // Use the requests Cloudflare already sees. Connection details stay in memory for this report.
+  // Two separately timed posts must agree on the address and full browser string for both visits.
+  const now = Date.now();
+  const oldest = Math.ceil((now - 31 * 86400000 + 600000) / 1000);
+  const active = pins.filter((p) => p.postSeconds.filter((second) => second >= oldest).length >= 2);
+  const candidates = human.filter((s) => !marks.has(s) && s.postSeconds.size >= 2 &&
+    active.some((p) => p.start_ts < s.t0 && browserKey(p) === browserKey(s)));
+  if (!candidates.length) return;
+
+  const windows = new Map();
+  for (const visit of [...active, ...candidates]) for (const second of visit.postSeconds) {
+    if (second < oldest) continue;
+    const at = second * 1000;
+    const day = Math.floor(at / 86400000);
+    const [start, end] = windows.get(day) || [at, at + 1000];
+    windows.set(day, [Math.min(start, at), Math.min(now, Math.max(end, at + 1000))]);
+  }
+  const countries = [...new Set(active.map((p) => p.country))];
+  const rows = await cfQuery(token, dayParts([...windows.values()],
+    `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(countries)}`,
+    'datetime clientIP clientCountryName userAgent'));
+  const posts = new Map();
+  for (const row of rows) {
+    if (!row.clientIP || !row.userAgent) continue;
+    const key = browserKey({ country: row.clientCountryName, ...parseUA(row.userAgent) });
+    if (!posts.has(key)) posts.set(key, new Map());
+    const bySecond = posts.get(key);
+    const second = Date.parse(row.datetime) / 1000;
+    if (!bySecond.has(second)) bySecond.set(second, new Set());
+    bySecond.get(second).add(JSON.stringify([row.clientIP, row.userAgent]));
+  }
+
+  const known = [];
+  for (const pin of active) {
+    const clients = corroboratedClients(pin, posts);
+    if (clients.length === 1) known.push({ pin, client: clients[0] });
+  }
+  for (const s of candidates) {
+    const clients = corroboratedClients(s, posts);
+    if (clients.length !== 1) continue;
+    const matches = known.filter(({ pin, client }) => pin.start_ts < s.t0 && client === clients[0]);
+    if (!matches.length || new Set(matches.map(({ pin }) => pin.label)).size !== 1) continue;
+    const { pin } = matches[0];
+    marks.set(s, { tone: pin.tone, label: pin.label + ' · likely return', returning: true });
+  }
+}
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -251,10 +318,11 @@ export async function onRequestGet({ request, env }) {
     let s = S.get(r.sid);
     if (!s) {
       s = { sid: r.sid, t0: r.ts, t1: r.ts, os: r.os, br: r.br, dev: r.dev, country: r.country, ref: '', lang: r.lang,
-            bot: r.bot, input: '', pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '', evs: new Set() };
+            bot: r.bot, input: '', pages: new Set(), trail: [], acts: 0, sees: new Set(), time: 0, scroll: 0, buy: 0, play: 0, views: [], at: '', evs: new Set(), postSeconds: new Set() };
       S.set(r.sid, s);
     }
     s.t1 = r.ts;
+    if (r.ts < s.t0 + 60000) s.postSeconds.add(Math.floor(r.ts / 1000));
     s.pages.add(r.path);
     // one entry per page load; 'leave' values are cumulative within a page load, so keep the largest
     if (r.ev === 'pv' || !s.views.length) s.views.push({ t0: r.ts, t1: r.ts, leave: 0, span: 0,
@@ -447,20 +515,24 @@ export async function onRequestGet({ request, env }) {
   }
   summary.readers_without_counter = readers.length;
 
-  const mark = MARKED_VISITS[siteKey];
   const marks = new Map();
-  if (mark && human.length) {
-    const { results: pinned } = await env.DB.prepare(`SELECT DISTINCT sid FROM events
-      WHERE ts IN (${mark.starts.map(() => '?').join(', ')}) AND path = ? AND country = ? AND ref = ? AND ev = 'pv' AND sid != ''`)
-      .bind(...mark.starts, mark.path, mark.country, mark.ref).all();
-    const ids = new Set(pinned.map((r) => r.sid));
-    for (const s of human) if (ids.has(s.sid)) marks.set(s, mark);
+  let pins = [], markError = '';
+  if (siteKey !== 'studio' && human.length) {
+    try {
+      pins = await getVisitPins(env.DB, siteKey);
+      const byId = new Map(pins.map((p) => [p.sid, p]));
+      for (const s of human) if (byId.has(s.sid)) marks.set(s, byId.get(s.sid));
+      if (env.CF_API_TOKEN && pins.length) await markReturns(String(env.CF_API_TOKEN).trim(), pins, human, marks);
+    } catch (e) { markError = String((e && e.message) || e); }
   }
 
   // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
   // Short visits can qualify when the counter and Cloudflare agree about the demo load.
-  const sure = human.filter((s) => confirmedDemos.has(s) || ((s.time >= 15 || marks.has(s)) &&
-    (engaged.includes(s) || s.input || marks.get(s)?.confirmedHuman)));
+  const sure = human.filter((s) => {
+    const mark = marks.get(s);
+    return confirmedDemos.has(s) || ((s.time >= 15 || (mark && !mark.returning)) &&
+      (engaged.includes(s) || s.input || mark?.confirmed_human));
+  });
   const unsure = human.filter((s) => !sure.includes(s));
   const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
@@ -498,6 +570,7 @@ export async function onRequestGet({ request, env }) {
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString(),
         list: v.reader ? 'top (reader without the counter)' : v.match && sure.includes(v.match) ? 'top (counter)' : 'bottom',
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.includes(v.match) ? 'surely a person' : 'short, no click') : '' })) : null, cf_error: cfError || undefined,
+      ...(markError ? { visit_marks_error: markError } : {}),
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
@@ -514,7 +587,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const table = (title, rows, head, rowMarks = []) => `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
-    rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + rowMarks[i].tone + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
+    rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + esc(rowMarks[i].tone) + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
   const topRows = [...sure.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
@@ -538,7 +611,7 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
 .mate-audit{grid-column:1/-1}.mate-audit .sites{flex-wrap:wrap;margin:4px 0 14px}.mate-audit .sites a{padding:5px 10px;font-size:13px}
-.mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}
+.mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'fb' ? '' : " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1"}</div>` : ''}
@@ -557,7 +630,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.people_surely}</b>people �
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
-` : `<div class="tile"><b>${sure.length}</b>people — surely<br><span class="muted">15 s+ active${mark ? ' · marked visits exempt' : ''}</span></div>
+` : `<div class="tile"><b>${sure.length}</b>people — surely<br><span class="muted">15 s+ active${pins.length ? ' · marked visits exempt' : ''}</span></div>
 <div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">under 15 s · bottom list</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
 ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
@@ -570,9 +643,10 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${mark ? ' · marked visits exempt' : ''}${siteKey === 'fb' ? ' · confirmed demo loads and readers without the counter included' : ''}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${pins.length ? ' · marked visits exempt' : ''}${siteKey === 'fb' ? ' · confirmed demo loads and readers without the counter included' : ''}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
+${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
     ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], bottomRows.map((x) => x[2]))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
