@@ -617,7 +617,7 @@ export async function onRequestGet({ request, env }) {
   }).join('') : '';
   const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
 
-  const shortPeopleTile = `<div class="tile"><b>${shortPeople.length}</b>people — surely · short visits<br><span class="muted">under 15 s · the middle list</span></div>`;
+  const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''} · ${shortPeople.length} under 15 s`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
 body{margin:0;padding:24px;background:#070c16;color:#e8eef8;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
@@ -634,9 +634,8 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
 <div class="tiles">
-${siteKey === 'fb' ? `<div class="tile"><b>${topPeople.length + readers.length}</b>people — surely<br><span class="muted">the list on top: counter ${topPeople.length} + readers without it ${readers.length}</span></div>
-${shortPeopleTile}
-<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
+<div class="tile"><b>${summary.people_surely}</b>people — surely<br><span class="muted">${peopleBreakdown}</span></div>
+${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
 <div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (GitHub README, e-mail)</span></div>
@@ -646,9 +645,7 @@ ${shortPeopleTile}
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
-` : `<div class="tile"><b>${topPeople.length}</b>people — surely<br><span class="muted">15 s+ active</span></div>
-${shortPeopleTile}
-<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
+` : `<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
 ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
