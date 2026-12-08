@@ -37,6 +37,7 @@
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase や Nuendo で「形式が不適切であるか、対応していないファイルです。」と表示されます。FrameBridge なら開けますか？", "acceptedAnswer": {"@type": "Answer", "text": "多くの場合、開けます。このメッセージは、標準のビデオエンジンがファイルのコンテナ、コーデック、フレームレートに対応できないときに表示されます。たとえば MKV、WebM、MXF、iPhone などのスマートフォンで撮影した HEVC、可変フレームレートのビデオです。FrameBridge は独自のデコーダーでこれらのファイルを読み込みます。検証済みのフォーマットは上記のとおりです。それでもファイルが開けない場合は、14日以内なら全額返金します。"}}, {"@type": "Question", "name": "「ファイル → 読み込み → ビデオファイル」から読み込むと、MKV が一覧に出てこない", "acceptedAnswer": {"@type": "Answer", "text": "読み込みウィンドウ下部のファイルの種類で、(*.*) で終わる項目（英語版 Cubase では “Any Type (*.*)”）を選ぶと、すべてのファイルが表示されます。私たちはすべて、ファイルをフォルダーからプロジェクトへ直接ドラッグして確認しました。これがいちばん簡単ですが、読み込みウィンドウでも動作します。"}}, {"@type": "Question", "name": "FrameBridge はビデオファイルを変更しますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。字幕は再生時に映像の上に表示されるだけで、ビデオファイルも字幕ファイルもそのまま変わりません。 Cubase の Export Video で動画を保存する場合、字幕は書き出した動画に焼き込まれる点に注意してください（Cubase 15 で確認）。字幕なしの映像が必要なら、書き出し前に字幕ファイルの名前を変更してください。"}}, {"@type": "Question", "name": "インストーラーがプログラムのファイルを置き換えても安全ですか？ウイルス対策ソフトが警告したら？", "acceptedAnswer": {"@type": "Answer", "text": "インストーラーは元どおりに戻せるように作られています。置き換える前に元のファイルを検証して保存し、UNINSTALL.cmd でバイト単位まで同じ状態に戻します。ネットワーク接続、サービス、自動起動はなく、パッケージに Steinberg のファイルは一切含まれません。VirusTotal：0/61（レポート、2026 年 11 月 26 日時点）。ファイルにはまだデジタル署名がないため、ヒューリスティック型のスキャナーが DLL の置き換えに反応することはありますが、これは手順のパターンへの反応であり、脅威が見つかったわけではありません。PC で何が変わるか、ご自身での確認方法は SECURITY.md（英語）をご覧ください。"}}, {"@type": "Question", "name": "VST プラグインですか？Mac 版はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "どちらもいいえです。FrameBridge はプラグインではなく、Cubase と Nuendo 標準のビデオエンジンを拡張します。そのため、ビデオは内蔵のビデオプレーヤーで再生されます。プラグインスロットは不要で、プロジェクトごとに何かを読み込む必要も、MTC 同期も要りません。Windows x64 専用です。"}}, {"@type": "Question", "name": "Cubase や Nuendo をアップデートしても動作しますか？", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge は上記のビルド（Cubase 16.0.5 / Nuendo 15.0.40 まで）で検証済みです。新しいメジャーバージョンでビデオエンジンが変わった場合、インストーラーはそのインストールを候補に出さず、何も変更しません。Cubase / Nuendo をアップデートしたら、もう一度 INSTALL.cmd を実行するだけです。Cubase / Nuendo のアップデート後に FrameBridge が動作しなくなった場合は、サポートまでご連絡ください。"}}, {"@type": "Question", "name": "どの形式の吹き替え台本が読み込めますか？", "acceptedAnswer": {"@type": "Answer", "text": "吹き替え台本は動画と同じ名前にします（film.mkv + film.docx）。同じ名前の通常の字幕ファイルがあればそちらが優先されます。DOCX、DOC、XLSX、XLS、PDF、RTF、ODT、ODS、TXT、CSV — 見出しの有無を問わない表、開始時間のみ、テイク形式にも対応。上の「購入前にチェック」に台本をドラッグすると、FrameBridge がどう読むかがすぐに分かります。"}}]}</script>
   <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/adr-screenshot.css">
   <script src="/t.js?v=11" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -155,10 +156,29 @@
         <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">動画</button><button type="button" class="dt" aria-pressed="false">字幕</button><button type="button" class="dt" aria-pressed="false">2つ目のウィンドウ（ADR）</button><button type="button" class="dt" aria-pressed="false">吹き替え台本</button></div>
         <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="拡大"></button><figcaption><b>MTS · WebM · MKV</b> — Cubase 単体では開けません。ファイルをプロジェクトにドラッグするだけで、H.264、VP9、10 ビット HEVC の映像が標準のビデオトラックに並び、HDR はすぐに通常の色（SDR）で表示され、AC-3、Opus、TrueHD の音声はオーディオトラックに入ります。</figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="拡大"></button><figcaption><b>3GP · H.264</b> — Cubase 単体では開けません。同じ名前の .vtt を動画の隣に置くだけで、同じ場面が字幕付きで再生されます。SRT、ASS、TTML なども同様で、Blu-ray の PGS/SUP や DVD の VobSub といった画像字幕も、すべて同じ見やすい表示になります。</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="拡大"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase 単体では開けません。左はプロジェクトとプレーヤーのライブコピーがあるあなたの画面、右はビデオプレーヤーを全画面表示した声優の画面です。HDMI スプリッターも Blackmagic カードも不要です。</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="拡大"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase 単体では開けません。左はプロジェクトとプレーヤーのライブコピーがあるあなたの画面、右はビデオプレーヤーを全画面表示した声優の画面です。HDMI スプリッターも Blackmagic カードも不要です。
+        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
+          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
+          <span class="adr-still-copy"><strong>Nuendoで次のセリフを表示</strong><span>役者用とエンジニア用の画面を比較できます。</span></span>
+          <span class="adr-still-icon" aria-hidden="true">⤢</span>
+        </a>
+        </figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="拡大"></button><figcaption><b>AVI · Xvid</b> — Cubase 単体では開けません。同じ名前の PDF 吹き替え台本を隣に置くと、セリフが字幕として表示されます。DOCX、DOC、XLSX、XLS、RTF、ODT、TXT、CSV にも対応しています。</figcaption></figure>
       </div>
       <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="閉じる"></button><video muted loop playsinline></video></div>
+      <dialog class="adr-still-dialog" aria-label="Nuendoで次のセリフを表示">
+        <form method="dialog"><button type="submit" class="demo-close" aria-label="スクリーンショットを閉じる" autofocus></button></form>
+        <figure>
+          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="元のサイズでスクリーンショットを開く">
+            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="両方のビデオウィンドウに同じフレームとタイムコードが表示されたNuendoプロジェクト。右の画面には次のセリフも表示されています。" loading="lazy" decoding="async">
+          </a>
+          <figcaption class="adr-still-caption">
+            左はエンジニア用のコピーです。右は役者用のVideo Playerで、現在の字幕の下に次のセリフが表示されています。
+            <br>2つ目のウィンドウを開き、Windowsの通知領域にあるFrameBridgeアイコンを右クリックして、<strong>メインプレーヤーの字幕の下に次のセリフ…</strong>をオンにします。
+            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+          </figcaption>
+        </figure>
+      </dialog>
     </div>
   </section>
 
@@ -223,7 +243,7 @@
           <div><dt>Nuendo</dt>
           <dd>10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40</dd></div>
         </dl>
-        <p class="note" style="margin-top:0">Pro、Artist、Elements、AI、LE の各エディションも同じ方法で検出されます。 ビデオトラックのサムネイルは、すべての検証済みバージョンで表示されます。</p>
+        <p class="note" style="margin-top:0">Pro、Artist、Elements、AI、LE の各エディションも同じ方法で検出されます。</p>
         <p class="perf-line"><strong>パフォーマンス.</strong> 1080p までの一般的な映像は、ほとんどのコンピューターでスムーズに再生されます。4K 10 ビット（HEVC、AV1）には 2016 年以降のグラフィックカードが向いています。こうした映像をカード自身がデコードするためです。お使いのファイルとコンピューターでのおおよその滑らかさは、上の<a href="#check">「購入前にチェック」</a>で分かります。</p>
       </div>
       <div class="comp-actions">
@@ -574,5 +594,32 @@
 </script>
 <script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
+  <script>
+  (function () {
+    var trigger = document.querySelector('.adr-still-link');
+    var dialog = document.querySelector('.adr-still-dialog');
+    if (!trigger || !dialog) return;
+
+    if (typeof dialog.showModal !== 'function') return;
+    var video = trigger.closest('.demo').querySelector('video');
+    var resume = false;
+    trigger.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      resume = !video.paused;
+      video.pause();
+      dialog.showModal();
+      document.documentElement.classList.add('lb-open');
+    });
+    dialog.addEventListener('close', function () {
+      document.documentElement.classList.remove('lb-open');
+      trigger.focus({ preventScroll: true });
+      if (resume) video.play().catch(function () {});
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+  </script>
 </body>
 </html>

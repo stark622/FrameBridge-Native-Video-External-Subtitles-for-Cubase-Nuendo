@@ -37,6 +37,7 @@
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase ou Nuendo affiche « Fichier non valide ou non supporté ! » — FrameBridge ouvrira-t-il la vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Souvent, oui. Cubase et Nuendo affichent ce message lorsque leur moteur vidéo intégré ne gère pas le conteneur, le codec ou la fréquence d’images du fichier — par exemple MKV, WebM, MXF, HEVC de smartphones comme l’iPhone, ou une vidéo à fréquence d’images variable. FrameBridge lit ces fichiers avec son propre décodeur ; les formats vérifiés sont listés plus haut. Si votre fichier ne s’ouvre toujours pas, vous êtes intégralement remboursé sous 14 jours."}}, {"@type": "Question", "name": "J’importe via Fichier → Importer → Fichier vidéo, et mon MKV n’apparaît pas dans la liste", "acceptedAnswer": {"@type": "Answer", "text": "En bas de la fenêtre d’importation, choisissez le type qui se termine par (*.*) (« Any Type (*.*) » dans Cubase en anglais) : tous les fichiers s’affichent alors. Nous avons tout testé en glissant le fichier depuis son dossier directement dans le projet — le plus simple ; la fenêtre d’importation fonctionne aussi."}}, {"@type": "Question", "name": "FrameBridge modifie-t-il mes fichiers vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les sous-titres sont affichés sur l’image pendant la lecture ; le fichier vidéo et le fichier de sous-titres restent exactement tels quels. Si vous enregistrez une vidéo avec Export Video de Cubase, sachez que les sous-titres sont incrustés dans la vidéo exportée (vérifié dans Cubase 15) ; renommez le fichier de sous-titres avant l’export si vous voulez une image propre."}}, {"@type": "Question", "name": "Est-ce sûr que l’installateur remplace un fichier du programme ? Et si mon antivirus m’alerte ?", "acceptedAnswer": {"@type": "Answer", "text": "L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/61 (rapport, 26 novembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : SECURITY.md (en anglais)"}}, {"@type": "Question", "name": "Est-ce un plug-in VST ? Existe-t-il une version Mac ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, dans les deux cas. FrameBridge n’est pas un plug-in : il étend le moteur vidéo natif de Cubase et Nuendo, la vidéo est donc lue dans le Lecteur vidéo intégré — aucun slot de plug-in, rien à charger dans chaque projet, aucune synchro MTC. Il fonctionne uniquement sous Windows x64."}}, {"@type": "Question", "name": "Fonctionnera-t-il après une mise à jour de Cubase ou Nuendo ?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.5 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support."}}, {"@type": "Question", "name": "Quelles mises en page de script de doublage sont lues ?", "acceptedAnswer": {"@type": "Answer", "text": "Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — tableaux avec ou sans en-tête, temps de début seuls, boucles. Déposez votre script dans « Vérifiez avant d’acheter » ci-dessus : vous voyez aussitôt comment FrameBridge le lit."}}]}</script>
   <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/adr-screenshot.css">
   <script src="/t.js?v=11" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -155,10 +156,29 @@
         <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">Vidéo</button><button type="button" class="dt" aria-pressed="false">Sous-titres</button><button type="button" class="dt" aria-pressed="false">Seconde fenêtre (ADR)</button><button type="button" class="dt" aria-pressed="false">Script de doublage</button></div>
         <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>MTS · WebM · MKV</b> — Cubase ne les ouvre pas seul. Glissez un fichier dans le projet : image H.264, VP9 ou HEVC 10 bits sur la piste vidéo native, HDR tout de suite en couleurs normales (SDR), son AC-3, Opus et TrueHD sur une piste audio.</figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>3GP · H.264</b> — Cubase ne l’ouvre pas seul. Placez un .vtt du même nom à côté de la vidéo : les mêmes secondes défilent avec les sous-titres. Idem pour SRT, ASS, TTML et d’autres, même les sous-titres image Blu-ray PGS/SUP et DVD VobSub — tous avec le même rendu net.</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase ne l’ouvre pas seul. À gauche, votre écran avec le projet et une copie en direct du lecteur ; à droite, l’écran du comédien avec le lecteur vidéo en plein écran. Sans répartiteur HDMI ni carte Blackmagic.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase ne l’ouvre pas seul. À gauche, votre écran avec le projet et une copie en direct du lecteur ; à droite, l’écran du comédien avec le lecteur vidéo en plein écran. Sans répartiteur HDMI ni carte Blackmagic.
+        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
+          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
+          <span class="adr-still-copy"><strong>Réplique suivante dans Nuendo</strong><span>Les fenêtres du comédien et de l’ingénieur du son.</span></span>
+          <span class="adr-still-icon" aria-hidden="true">⤢</span>
+        </a>
+        </figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>AVI · Xvid</b> — Cubase ne l’ouvre pas seul. Un script de doublage PDF du même nom est posé à côté : les répliques s’affichent en sous-titres. DOCX, DOC, XLSX, XLS, RTF, ODT, TXT et CSV fonctionnent aussi.</figcaption></figure>
       </div>
       <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="Fermer"></button><video muted loop playsinline></video></div>
+      <dialog class="adr-still-dialog" aria-label="Réplique suivante dans Nuendo">
+        <form method="dialog"><button type="submit" class="demo-close" aria-label="Fermer la capture d’écran" autofocus></button></form>
+        <figure>
+          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="Ouvrir la capture en taille réelle">
+            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="Projet Nuendo avec la même image et le même timecode dans les deux fenêtres vidéo. La réplique suivante s’affiche à droite." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="adr-still-caption">
+            À gauche, la copie de l’ingénieur du son. À droite, le Video Player du comédien, avec la réplique suivante sous le sous-titre en cours.
+            <br>Ouvrez la seconde fenêtre, puis faites un clic droit sur l’icône FrameBridge dans la zone de notification de Windows et activez <strong>Réplique suivante sous le sous-titre dans le lecteur principal…</strong>.
+            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+          </figcaption>
+        </figure>
+      </dialog>
     </div>
   </section>
 
@@ -223,7 +243,7 @@
           <div><dt>Nuendo</dt>
           <dd>10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40</dd></div>
         </dl>
-        <p class="note" style="margin-top:0">Les éditions Pro, Artist, Elements, AI et LE sont détectées de la même manière. Les miniatures sur la piste vidéo s’affichent dans toutes les versions vérifiées.</p>
+        <p class="note" style="margin-top:0">Les éditions Pro, Artist, Elements, AI et LE sont détectées de la même manière.</p>
         <p class="perf-line"><strong>Performances.</strong> Une vidéo ordinaire jusqu’en 1080p est fluide sur la plupart des ordinateurs. Pour la 4K 10 bits (HEVC, AV1), mieux vaut une carte graphique de 2016 ou plus récente : elle décode elle-même ce type de vidéo. <a href="#check">« Vérifiez avant d’acheter »</a> ci-dessus donne une idée de la fluidité de votre fichier sur votre ordinateur.</p>
       </div>
       <div class="comp-actions">
@@ -574,5 +594,32 @@
 </script>
 <script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
+  <script>
+  (function () {
+    var trigger = document.querySelector('.adr-still-link');
+    var dialog = document.querySelector('.adr-still-dialog');
+    if (!trigger || !dialog) return;
+
+    if (typeof dialog.showModal !== 'function') return;
+    var video = trigger.closest('.demo').querySelector('video');
+    var resume = false;
+    trigger.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      resume = !video.paused;
+      video.pause();
+      dialog.showModal();
+      document.documentElement.classList.add('lb-open');
+    });
+    dialog.addEventListener('close', function () {
+      document.documentElement.classList.remove('lb-open');
+      trigger.focus({ preventScroll: true });
+      if (resume) video.play().catch(function () {});
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+  </script>
 </body>
 </html>

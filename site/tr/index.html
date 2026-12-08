@@ -37,6 +37,7 @@
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase veya Nuendo “Invalid or not supported file!” diyor — FrameBridge bu videoyu açar mı?", "acceptedAnswer": {"@type": "Answer", "text": "Çoğu zaman evet. Cubase ve Nuendo bu mesajı, yerleşik video motoru dosyanın kapsayıcısını, kodeğini veya kare hızını işleyemediğinde gösterir; örneğin MKV, WebM, MXF, iPhone gibi telefonlardan gelen HEVC ya da değişken kare hızlı video. FrameBridge bu dosyaları kendi kod çözücüsüyle okur; doğrulanmış formatlar yukarıda listelenmiştir. Dosyanız yine de açılmazsa 14 gün içinde ödediğiniz tutarın tamamı iade edilir."}}, {"@type": "Question", "name": "File → Import → Video File ile içe aktarıyorum ama MKV dosyam listede yok", "acceptedAnswer": {"@type": "Answer", "text": "İçe aktarma penceresinin altında dosya türü olarak “Any Type (*.*)” seçin; böylece tüm dosyalar görünür. Her şeyi dosyayı klasöründen doğrudan projeye sürükleyerek test ettik — en kolay yol bu; içe aktarma penceresi de çalışır."}}, {"@type": "Question", "name": "FrameBridge video dosyalarımı değiştirir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Altyazılar oynatma sırasında görüntünün üzerinde gösterilir; video dosyası ve altyazı dosyası olduğu gibi kalır. Videoyu Cubase’in Export Video özelliğiyle kaydederseniz, altyazıların dışa aktarılan videoya gömüleceğini unutmayın (Cubase 15’te denendi); temiz görüntü gerekiyorsa dışa aktarmadan önce altyazı dosyasının adını değiştirin."}}, {"@type": "Question", "name": "Yükleyicinin bir program dosyasını değiştirmesi güvenli mi? Antivirüs uyarırsa ne olacak?", "acceptedAnswer": {"@type": "Answer", "text": "Yükleyici birebir geri alma için tasarlandı: orijinal dosya değiştirilmeden önce doğrulanıp saklanır, UNINSTALL.cmd onu bayt bayt geri koyar. Ağ erişimi, hizmet, otomatik başlatma yok; pakette tek bir Steinberg dosyası da yok. VirusTotal: 0/61 (rapor, 26 Kasım 2026). Dosyalar henüz dijital olarak imzalı değil, bu yüzden sezgisel bir tarayıcı yine de DLL değişimine tepki verebilir — bu bulunan bir tehdit değil, kalıba verilen bir tepkidir. Bilgisayarınızda tam olarak neyin değiştiği ve bunu kendiniz nasıl kontrol edeceğiniz: SECURITY.md (İngilizce)"}}, {"@type": "Question", "name": "VST eklentisi mi? Mac sürümü var mı?", "acceptedAnswer": {"@type": "Answer", "text": "İkisine de hayır. FrameBridge bir eklenti değildir: Cubase ve Nuendo’nun yerel video motorunu genişletir; video yerleşik Video Player’da oynatılır — eklenti yuvası, her projede bir şey yüklemek ya da MTC senkronu gerekmez. Yalnızca Windows x64 içindir."}}, {"@type": "Question", "name": "Cubase veya Nuendo güncellemesinden sonra çalışır mı?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge, yukarıda listelenen sürümlerle, Cubase 16.0.5 ve Nuendo 15.0.40’a kadar doğrulanmıştır. Yeni bir ana sürüm video motorunu değiştirebilir; bu durumda yükleyici o kurulumu sunmaz ve hiçbir şeyi değiştirmez. Cubase veya Nuendo’yu güncelledikten sonra INSTALL.cmd’yi yeniden çalıştırmanız yeterli. Cubase veya Nuendo’nuzu güncelledikten sonra FrameBridge çalışmayı bırakırsa desteğe yazın."}}, {"@type": "Question", "name": "Hangi dublaj metni düzenleri okunur?", "acceptedAnswer": {"@type": "Answer", "text": "Dublaj metnini videoyla aynı adla kaydedin (film.mkv + film.docx); aynı adlı normal bir altyazı dosyası önceliklidir. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — başlıklı veya başlıksız tablolar, yalnızca başlangıç zamanları, take’ler. Metninizi yukarıdaki “Satın almadan önce kontrol edin” bölümüne sürükleyin: FrameBridge’in onu nasıl okuduğunu hemen görürsünüz."}}]}</script>
   <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/adr-screenshot.css">
   <script src="/t.js?v=11" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -155,10 +156,29 @@
         <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">Video</button><button type="button" class="dt" aria-pressed="false">Altyazılar</button><button type="button" class="dt" aria-pressed="false">İkinci pencere (ADR)</button><button type="button" class="dt" aria-pressed="false">Dublaj metni</button></div>
         <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Büyüt"></button><figcaption><b>MTS · WebM · MKV</b> — Cubase bunları kendisi açmaz. Dosyayı projeye sürükleyin: H.264, VP9 veya 10 bit HEVC görüntü yerel video kanalında, HDR hemen normal renklerde (SDR), AC-3, Opus ve TrueHD ses bir ses kanalında.</figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Büyüt"></button><figcaption><b>3GP · H.264</b> — Cubase bunu kendisi açmaz. Videonun yanına aynı adlı bir .vtt koyun; aynı saniyeler artık altyazılı oynar. SRT, ASS, TTML ve diğerleri, hatta Blu-ray PGS/SUP ve DVD VobSub görüntü altyazıları da aynı temiz görünümle gösterilir.</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Büyüt"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase bunu kendisi açmaz. Solda proje ve oynatıcının canlı kopyasıyla sizin ekranınız, sağda Video Player’ın tam ekran olduğu oyuncunun ekranı. HDMI bölücü ve Blackmagic kartı gerekmez.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Büyüt"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase bunu kendisi açmaz. Solda proje ve oynatıcının canlı kopyasıyla sizin ekranınız, sağda Video Player’ın tam ekran olduğu oyuncunun ekranı. HDMI bölücü ve Blackmagic kartı gerekmez.
+        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
+          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
+          <span class="adr-still-copy"><strong>Nuendo’da sonraki replik</strong><span>Oyuncu ve ses mühendisinin pencereleri.</span></span>
+          <span class="adr-still-icon" aria-hidden="true">⤢</span>
+        </a>
+        </figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Büyüt"></button><figcaption><b>AVI · Xvid</b> — Cubase bunu kendisi açmaz. Yanında aynı adlı bir PDF dublaj metni var; satırlar altyazı olarak görünür. DOCX, DOC, XLSX, XLS, RTF, ODT, TXT ve CSV de çalışır.</figcaption></figure>
       </div>
       <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="Kapat"></button><video muted loop playsinline></video></div>
+      <dialog class="adr-still-dialog" aria-label="Nuendo’da sonraki replik">
+        <form method="dialog"><button type="submit" class="demo-close" aria-label="Ekran görüntüsünü kapat" autofocus></button></form>
+        <figure>
+          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="Ekran görüntüsünü özgün boyutta aç">
+            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="Her iki video penceresinde aynı kareyi ve zaman kodunu gösteren Nuendo projesi. Sonraki replik sağdaki pencerede görünür." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="adr-still-caption">
+            Solda ses mühendisinin kopyası, sağda oyuncunun Video Player penceresi var. Sonraki replik, oyuncunun penceresinde geçerli altyazının altında görünür.
+            <br>İkinci pencereyi açın, Windows bildirim alanındaki FrameBridge simgesine sağ tıklayın ve <strong>Altyazının altında sonraki replik, ana oynatıcıda…</strong> seçeneğini etkinleştirin.
+            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+          </figcaption>
+        </figure>
+      </dialog>
     </div>
   </section>
 
@@ -223,7 +243,7 @@
           <div><dt>Nuendo</dt>
           <dd>10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40</dd></div>
         </dl>
-        <p class="note" style="margin-top:0">Pro, Artist, Elements, AI ve LE sürümleri de aynı şekilde bulunur. Video kanalındaki küçük resimler tüm doğrulanmış sürümlerde görünür.</p>
+        <p class="note" style="margin-top:0">Pro, Artist, Elements, AI ve LE sürümleri de aynı şekilde bulunur.</p>
         <p class="perf-line"><strong>Performans.</strong> Normal video 1080p’ye kadar çoğu bilgisayarda akıcı oynar. 4K 10-bit (HEVC, AV1) için 2016 veya daha yeni bir ekran kartı daha iyidir: bu tür videoyu kendisi çözer. Dosyanızın bilgisayarınızda yaklaşık ne kadar akıcı oynayacağını yukarıdaki <a href="#check">“Satın almadan önce kontrol edin”</a> gösterir.</p>
       </div>
       <div class="comp-actions">
@@ -574,5 +594,32 @@
 </script>
 <script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
+  <script>
+  (function () {
+    var trigger = document.querySelector('.adr-still-link');
+    var dialog = document.querySelector('.adr-still-dialog');
+    if (!trigger || !dialog) return;
+
+    if (typeof dialog.showModal !== 'function') return;
+    var video = trigger.closest('.demo').querySelector('video');
+    var resume = false;
+    trigger.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      resume = !video.paused;
+      video.pause();
+      dialog.showModal();
+      document.documentElement.classList.add('lb-open');
+    });
+    dialog.addEventListener('close', function () {
+      document.documentElement.classList.remove('lb-open');
+      trigger.focus({ preventScroll: true });
+      if (resume) video.play().catch(function () {});
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+  </script>
 </body>
 </html>

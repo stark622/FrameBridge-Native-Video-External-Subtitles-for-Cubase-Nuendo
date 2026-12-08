@@ -1,0 +1,72 @@
+/* Screenshot link inside the existing ADR tab */
+.adr-still-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto 0;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--glass);
+  text-align: left;
+  text-decoration: none;
+  cursor: zoom-in;
+  transition: border-color .2s, background .2s;
+}
+.adr-still-link:hover,
+.adr-still-link:focus-visible {
+  border-color: var(--accent);
+  background: rgba(58, 168, 255, .08);
+  text-decoration: none;
+}
+.adr-still-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.adr-still-link img {
+  display: block;
+  width: clamp(68px, 15vw, 104px);
+  height: auto;
+  border-radius: 6px;
+}
+.adr-still-copy { display: grid; gap: 2px; line-height: 1.3; }
+.adr-still-copy strong { font-size: 14px; }
+.adr-still-copy span { color: var(--muted); font-size: 12px; }
+.adr-still-icon { color: var(--accent); font-size: 19px; line-height: 1; }
+.adr-still-dialog {
+  width: min(96vw, 1600px);
+  max-width: none;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--hair-2);
+  border-radius: 14px;
+  color: var(--text);
+  background: #0b111d;
+  box-shadow: var(--shadow-3);
+}
+.adr-still-dialog::backdrop { background: rgba(3, 5, 10, .9); }
+.adr-still-dialog figure { margin: 0; }
+.adr-still-dialog .demo-close { z-index: 1; }
+.adr-still-picture { display: block; background: #05070d; cursor: zoom-in; }
+.adr-still-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100dvh - 8rem);
+  object-fit: contain;
+}
+.adr-still-caption { padding: 12px 18px 14px; text-align: center; font-size: 14px; line-height: 1.4; }
+.adr-still-credit { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.adr-still-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 480px) {
+  .adr-still-link { gap: 9px; padding-right: 9px; }
+  .adr-still-copy strong { font-size: 13px; }
+  .adr-still-caption { padding-inline: 12px; }
+}

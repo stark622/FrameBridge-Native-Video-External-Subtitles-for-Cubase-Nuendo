@@ -37,6 +37,7 @@
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase або Nuendo пише «Invalid or not supported file!» («Повреждённый или неподдерживаемый файл!») — чи відкриє FrameBridge це відео?", "acceptedAnswer": {"@type": "Answer", "text": "Часто так. Cubase і Nuendo показують це повідомлення, коли штатний відеорушій не справляється з контейнером, кодеком або частотою кадрів файлу — наприклад MKV, WebM, MXF, HEVC із телефонів на кшталт iPhone чи відео зі змінною частотою кадрів. FrameBridge читає такі файли власним декодером; перевірені формати перелічено вище. Якщо ваш файл однаково не відкриється — повне повернення коштів протягом 14 днів."}}, {"@type": "Question", "name": "Імпортую через File → Import → Video File, а мого MKV у вікні немає", "acceptedAnswer": {"@type": "Answer", "text": "Унизу вікна імпорту виберіть тип «Any Type (*.*)» — тоді з’являться всі файли. Ми все перевіряли, перетягуючи файл із теки просто в проєкт, — так найпростіше; через вікно імпорту теж працює."}}, {"@type": "Question", "name": "FrameBridge змінює мої відеофайли?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Субтитри показуються поверх зображення під час відтворення; відеофайл і файл субтитрів залишаються точно такими, як були. Якщо зберігаєте відео через Export Video у Cubase, врахуйте: субтитри пропалюються в експортоване відео (перевірено в Cubase 15); потрібна чиста картинка — перед експортом перейменуйте файл субтитрів."}}, {"@type": "Question", "name": "Чи безпечно, що інсталятор замінює файл програми? А якщо свариться антивірус?", "acceptedAnswer": {"@type": "Answer", "text": "Інсталятор зроблено під точний відкат: перед заміною оригінальний файл перевіряється й зберігається, а UNINSTALL.cmd повертає його байт у байт. Жодної мережі, служб і автозапуску, і жодного файлу Steinberg у пакеті. VirusTotal: 0/61 (звіт, 26 листопада 2026). Файли поки без цифрового підпису, тож евристичний сканер усе ж може зреагувати на заміну DLL — це реакція на сценарій, а не знайдена загроза. Що саме змінюється на комп’ютері і як перевірити це самому: SECURITY.md (англійською)"}}, {"@type": "Question", "name": "Це VST-плагін? Чи є версія для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Ні і ні. FrameBridge — не плагін: він розширює штатний відеорушій Cubase і Nuendo, тому відео відтворюється у вбудованому відеоплеєрі — не займає слот плагіна, нічого не треба підключати в кожному проєкті, не потрібна синхронізація по MTC. Працює лише у Windows x64."}}, {"@type": "Question", "name": "Чи працюватиме після оновлення Cubase або Nuendo?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge перевірено на збірках зі списку вище, до Cubase 16.0.5 і Nuendo 15.0.40 включно. Нова основна версія може змінити відеорушій — тоді інсталятор просто не запропонує таке встановлення і нічого не змінить. Після оновлення Cubase або Nuendo просто знову запустіть INSTALL.cmd. Якщо після оновлення вашого Cubase або Nuendo FrameBridge перестав працювати, напишіть у підтримку."}}, {"@type": "Question", "name": "Які монтажні листи читаються?", "acceptedAnswer": {"@type": "Answer", "text": "Лист називається як відео (film.mkv + film.docx); звичайний файл субтитрів із тією ж назвою має перевагу. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — таблиці із заголовками й без, час лише початку, тейки. Перетягніть свій лист у «Перевірте до покупки» вище — сайт одразу покаже, як FrameBridge його прочитає."}}]}</script>
   <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/adr-screenshot.css">
   <script src="/t.js?v=11" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=5" defer></script>
@@ -155,10 +156,29 @@
         <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">Відео</button><button type="button" class="dt" aria-pressed="false">Субтитри</button><button type="button" class="dt" aria-pressed="false">Друге вікно (ADR)</button><button type="button" class="dt" aria-pressed="false">Монтажний лист</button></div>
         <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Збільшити"></button><figcaption><b>MTS · WebM · MKV</b> — Cubase сам не відкриває. Перетягнули файл у проєкт — картинка H.264, VP9 або HEVC 10 біт на штатному відеотреку, HDR одразу у звичайних кольорах (SDR), звук AC-3, Opus і TrueHD — на аудіодоріжці.</figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Збільшити"></button><figcaption><b>3GP · H.264</b> — Cubase сам не відкриває. Поклали .vtt з тим самим ім’ям поруч із відео — і ті самі секунди вже із субтитрами. Так само SRT, ASS, TTML та інші, навіть картинки Blu-ray PGS/SUP і DVD VobSub — усе в одному чистому вигляді.</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Збільшити"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase сам не відкриває. Ліворуч ваш екран: проєкт і жива копія плеєра. Праворуч екран актора: Відеоплеєр на весь екран. Без HDMI-сплітера й карти Blackmagic.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Збільшити"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase сам не відкриває. Ліворуч ваш екран: проєкт і жива копія плеєра. Праворуч екран актора: Відеоплеєр на весь екран. Без HDMI-сплітера й карти Blackmagic.
+        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
+          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
+          <span class="adr-still-copy"><strong>Підказка репліки в Nuendo</strong><span>Як виглядають вікна актора й звукорежисера.</span></span>
+          <span class="adr-still-icon" aria-hidden="true">⤢</span>
+        </a>
+        </figcaption></figure>
         <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Збільшити"></button><figcaption><b>AVI · Xvid</b> — Cubase сам не відкриває. Поруч монтажний лист PDF з тим самим ім’ям — репліки йдуть субтитрами. Також DOCX, DOC, XLSX, XLS, RTF, ODT, TXT, CSV.</figcaption></figure>
       </div>
       <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="Закрити"></button><video muted loop playsinline></video></div>
+      <dialog class="adr-still-dialog" aria-label="Підказка репліки в Nuendo">
+        <form method="dialog"><button type="submit" class="demo-close" aria-label="Закрити знімок екрана" autofocus></button></form>
+        <figure>
+          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="Відкрити знімок у вихідному розмірі">
+            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="Проєкт Nuendo з однаковим кадром і таймкодом в обох вікнах. Праворуч показано наступну репліку." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="adr-still-caption">
+            Ліворуч копія для звукорежисера. Праворуч відеоплеєр актора з підказкою наступної репліки під субтитром.
+            <br>Відкрийте друге вікно, клацніть правою кнопкою значок FrameBridge в області сповіщень Windows і ввімкніть <strong lang="en">Next line under the subtitle…</strong>.
+            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+          </figcaption>
+        </figure>
+      </dialog>
     </div>
   </section>
 
@@ -223,7 +243,7 @@
           <div><dt>Nuendo</dt>
           <dd>10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40</dd></div>
         </dl>
-        <p class="note" style="margin-top:0">Редакції Pro, Artist, Elements, AI та LE визначаються так само. Мініатюри на відеотреку є в усіх перевірених версіях.</p>
+        <p class="note" style="margin-top:0">Редакції Pro, Artist, Elements, AI та LE визначаються так само.</p>
         <p class="perf-line"><strong>Продуктивність.</strong> Звичайне відео до 1080p іде плавно на більшості комп’ютерів. Для 4K 10 біт (HEVC, AV1) краще відеокарта не старша за 2016 рік — вона декодує таке відео сама. Приблизну плавність для вашого файлу й комп’ютера покаже <a href="#check">«Перевірте до покупки»</a> вище.</p>
       </div>
       <div class="comp-actions">
@@ -574,5 +594,32 @@
 </script>
 <script src="/community.js?v=4" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
+  <script>
+  (function () {
+    var trigger = document.querySelector('.adr-still-link');
+    var dialog = document.querySelector('.adr-still-dialog');
+    if (!trigger || !dialog) return;
+
+    if (typeof dialog.showModal !== 'function') return;
+    var video = trigger.closest('.demo').querySelector('video');
+    var resume = false;
+    trigger.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      resume = !video.paused;
+      video.pause();
+      dialog.showModal();
+      document.documentElement.classList.add('lb-open');
+    });
+    dialog.addEventListener('close', function () {
+      document.documentElement.classList.remove('lb-open');
+      trigger.focus({ preventScroll: true });
+      if (resume) video.play().catch(function () {});
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+  </script>
 </body>
 </html>
