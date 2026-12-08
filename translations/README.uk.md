@@ -8,7 +8,7 @@
 
 Вище — короткий відеогайд у Cubase 11 Pro: MKV із парним SRT-файлом субтитрів і HDR-MKV, показаний у SDR. [Розширена версія на YouTube](https://youtu.be/NjNHtkc8-OE) — один дубль без монтажу, наживо імпортуються MKV (HEVC 4K 10 біт, зокрема HDR), OGV (Theora), MXF (DNxHR 4K), MOV (ProRes 4444 4K) і субтитри різних форматів.
 
-**[Сайт](https://framebridge.cc/uk/)** · **[Купити](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[Перевірте до покупки](https://framebridge.cc/uk/#check)** · **[Завантажити демо](https://framebridge.cc/download/FrameBridge-trial.zip)**
+**[Сайт](https://framebridge.cc/uk/)** · **[Купити](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[Перевірте до покупки](https://framebridge.cc/uk/#check)**
 
 FrameBridge розширює штатний відеорушій Cubase і Nuendo у Windows x64. Сучасні відеоформати відкриваються на штатному відеотреку (Video Track) і відтворюються у вбудованому відеоплеєрі (Video Player), а зовнішні файли субтитрів автоматично показуються поверх зображення — без конвертації матеріалу й без вшивання субтитрів у відео.
 

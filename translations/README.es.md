@@ -8,7 +8,7 @@
 
 Arriba, una breve guía en video en Cubase 11 Pro: un MKV con su archivo de subtítulos SRT y un MKV HDR mostrado en SDR. [Versión extendida en YouTube](https://youtu.be/NjNHtkc8-OE): una sola toma sin cortes, importada en vivo: MKV (HEVC 4K de 10 bits, incluido HDR), OGV (Theora), MXF (DNxHR 4K), MOV (ProRes 4444 4K) y varios formatos de subtítulos.
 
-**[Sitio web](https://framebridge.cc/es/)** · **[Comprar](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[Compruébalo antes de comprar](https://framebridge.cc/es/#check)** · **[Descargar demo](https://framebridge.cc/download/FrameBridge-trial.zip)**
+**[Sitio web](https://framebridge.cc/es/)** · **[Comprar](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[Compruébalo antes de comprar](https://framebridge.cc/es/#check)**
 
 FrameBridge amplía el motor de video nativo de Cubase y Nuendo en Windows x64. Los formatos de video modernos se abren en la pista de video nativa y se reproducen en el Reproductor de video integrado, y los archivos de subtítulos externos se muestran sobre la imagen automáticamente, sin convertir el material y sin incrustar los subtítulos en el video.
 
