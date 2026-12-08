@@ -22,6 +22,11 @@ const FRIEND_COUNTRY = 'CA'; // the same visits in the Cloudflare list: this cou
 const REAL_PAGE = /^\/([a-z]{2}(-[a-z]{2})?\/)?$|^\/(compatibility|terms|privacy|eula|notice|legal-notice)(\.html)?$|^\/de\/impressum(\.html)?$|^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\/[a-z0-9-]*$/; // + help pages (3 Dec; 13 languages from 5 Dec)
 const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'];
 const LEFT_AT = ['top', ...SECTIONS];
+const SHORT_VISIT_ACTIONS = new Set([
+  'buy', 'demo_dl', 'demo_phone', 'play', 'guide_video', 'faq', 'formats_all', 'slider', 'lang', 'nav',
+  'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video',
+  'mate_click', 'mate_hide', 'mate_secret', 'mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look',
+]);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
@@ -526,17 +531,22 @@ export async function onRequestGet({ request, env }) {
     } catch (e) { markError = String((e && e.message) || e); }
   }
 
-  // 06.12 (owner): the top list = surely people, the bottom list = unsure (person or bot); every visit only once.
-  // Short visits can qualify when the counter and Cloudflare agree about the demo load.
-  const sure = human.filter((s) => {
+  // Time separates the two people lists. A short visit also needs evidence of interaction or a confirmed mark.
+  const topPeople = human.filter((s) => s.time >= 15);
+  const shortPeople = human.filter((s) => {
+    if (s.time >= 15) return false;
     const mark = marks.get(s);
-    return confirmedDemos.has(s) || ((s.time >= 15 || (mark && !mark.returning)) &&
-      (engaged.includes(s) || s.input || mark?.confirmed_human));
+    return s.input || confirmedDemos.has(s) || (mark && !mark.returning && (mark.confirmed_human || engaged.includes(s))) ||
+      [...s.evs].some((ev) => SHORT_VISIT_ACTIONS.has(ev));
   });
-  const unsure = human.filter((s) => !sure.includes(s));
-  const cfRest = cf ? cf.visits.filter((v) => !v.reader && !(v.match && sure.includes(v.match))) : [];
+  const shortSet = new Set(shortPeople);
+  const sure = new Set([...topPeople, ...shortPeople]);
+  const visitGroup = (s) => shortSet.has(s) ? 'short' : sure.has(s) ? 'top' : 'bottom';
+  const unsure = human.filter((s) => !sure.has(s));
+  const cfRest = cf ? cf.visits.filter((v) => !v.reader && !sure.has(v.match)) : [];
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
-  summary.people_surely = sure.length + readers.length;
+  summary.people_surely = sure.size + readers.length;
+  summary.people_surely_short = shortPeople.length;
   summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
   const matchesAudit = (s) => mateAudit === 'all' || auditVisitors.has(s.sid);
   const markText = (s) => marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
@@ -561,15 +571,16 @@ export async function onRequestGet({ request, env }) {
           os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref, pages: [...s.pages], active_s: s.time, scroll: s.scroll,
           actions: s.acts, buy: s.buy, play: s.play, sections: [...s.sees], left_at: s.at, trail: s.trail,
           ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
-          list: sure.includes(s) ? 'top' : 'bottom', real_input: s.input || '', // 06.12: top = surely a person
+          list: sure.has(s) ? 'top' : 'bottom', visit_group: visitGroup(s), real_input: s.input || '', // list is used by the export
         })),
         event_log: results.filter((r) => num.has(r.sid)).map((r) => ({
           visit: num.get(r.sid), time: new Date(r.ts).toISOString(), path: r.path, ev: r.ev, val: r.ev === 'pv' ? r.ref : r.val,
         })),
       } : {}),
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString(),
-        list: v.reader ? 'top (reader without the counter)' : v.match && sure.includes(v.match) ? 'top (counter)' : 'bottom',
-        counter_says: v.match ? (v.match.bot ? 'bot' : sure.includes(v.match) ? 'surely a person' : 'short, no click') : '' })) : null, cf_error: cfError || undefined,
+        list: v.reader ? 'top (reader without the counter)' : sure.has(v.match) ? 'top (counter)' : 'bottom',
+        visit_group: v.reader ? 'top' : visitGroup(v.match),
+        counter_says: v.match ? (v.match.bot ? 'bot' : sure.has(v.match) ? 'surely a person' : 'short, unconfirmed') : '' })) : null, cf_error: cfError || undefined,
       ...(markError ? { visit_marks_error: markError } : {}),
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
@@ -580,7 +591,7 @@ export async function onRequestGet({ request, env }) {
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
-        active_s: s.time, scroll: s.scroll, sections: [...s.sees], left_at: s.at, trail: s.trail,
+        active_s: s.time, scroll: s.scroll, sections: [...s.sees], left_at: s.at, trail: s.trail, visit_group: visitGroup(s),
         ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
       })),
     }, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
@@ -588,10 +599,13 @@ export async function onRequestGet({ request, env }) {
 
   const table = (title, rows, head, rowMarks = []) => `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
     rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + esc(rowMarks[i].tone) + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
-  const topRows = [...sure.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
+  const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
+  const peopleRows = (visits) => visits.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
-  ], marks.get(s)]), ...readers.map((v) => [v.t, [
+  ], marks.get(s)]);
+  const shortRows = peopleRows(shortPeople).reverse();
+  const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
     `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
   ]])].sort((a, b) => b[0] - a[0]).slice(0, 100);
@@ -603,6 +617,7 @@ export async function onRequestGet({ request, env }) {
   }).join('') : '';
   const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
 
+  const shortPeopleTile = `<div class="tile"><b>${shortPeople.length}</b>people — surely · short visits<br><span class="muted">under 15 s · the middle list</span></div>`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
 body{margin:0;padding:24px;background:#070c16;color:#e8eef8;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
@@ -619,7 +634,8 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
 <div class="tiles">
-${siteKey === 'fb' ? `<div class="tile"><b>${summary.people_surely}</b>people — surely<br><span class="muted">the list on top: counter ${sure.length} + readers without it ${readers.length}</span></div>
+${siteKey === 'fb' ? `<div class="tile"><b>${topPeople.length + readers.length}</b>people — surely<br><span class="muted">the list on top: counter ${topPeople.length} + readers without it ${readers.length}</span></div>
+${shortPeopleTile}
 <div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
@@ -630,8 +646,9 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.people_surely}</b>people �
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
-` : `<div class="tile"><b>${sure.length}</b>people — surely<br><span class="muted">15 s+ active${pins.length ? ' · marked visits exempt' : ''}</span></div>
-<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">under 15 s · bottom list</span></div>
+` : `<div class="tile"><b>${topPeople.length}</b>people — surely<br><span class="muted">15 s+ active</span></div>
+${shortPeopleTile}
+<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
 ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
@@ -643,11 +660,12 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${pins.length ? ' · marked visits exempt' : ''}${siteKey === 'fb' ? ' · confirmed demo loads and readers without the counter included' : ''}`, topRows.map((x) => x[1]), ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'], topRows.map((x) => x[2]))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}`, topRows.map((x) => x[1]), peopleHead, topRows.map((x) => x[2]))}
+${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, shortRows.map((x) => x[2]))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
-${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from the list above${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
+${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
     ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], bottomRows.map((x) => x[2]))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
