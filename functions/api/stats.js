@@ -597,8 +597,14 @@ export async function onRequestGet({ request, env }) {
     }, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
 
-  const table = (title, rows, head, rowMarks = []) => `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
-    rows.length ? rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + esc(rowMarks[i].tone) + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}</table></div>`;
+  const table = (title, rows, head, rowMarks = [], previewRows = rows.length) => {
+    const rowHtml = rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + esc(rowMarks[i].tone) + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`);
+    const extra = rowHtml.slice(previewRows);
+    return `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
+      rows.length ? rowHtml.slice(0, previewRows).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}${
+      extra.length ? `<tbody id="mate-audit-extra" hidden>${extra.join('')}</tbody>` : ''}</table>${
+      extra.length ? `<button class="mate-audit-toggle" type="button" aria-expanded="false" aria-controls="mate-audit-extra">Show ${extra.length} more</button>` : ''}</div>`;
+  };
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
   const peopleRows = (visits) => visits.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
@@ -626,6 +632,7 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
 .mate-audit{grid-column:1/-1}.mate-audit .sites{flex-wrap:wrap;margin:4px 0 14px}.mate-audit .sites a{padding:5px 10px;font-size:13px}
+.mate-audit-toggle{margin-top:8px;padding:5px 10px;border:1px solid #1d2a44;border-radius:8px;background:#101a2e;color:#e8eef8;font:inherit;cursor:pointer}
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
@@ -699,7 +706,7 @@ ${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id,
 ${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
 ${siteKey === 'uamax' ? `<div id="mate-audit" class="mate-audit">
   <nav class="sites" aria-label="Character audit">${auditLinks}</nav>
-  ${table('Character and secret room', mateRows, ['Action', 'Events', 'Visits'])}
+  ${table('Character and secret room', mateRows, ['Action', 'Events', 'Visits'], [], 5)}
  </div>` : ''}
 ${table('All actions (event: value)', sorted(actions), ['Action', 'Count'])}
 ${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
@@ -712,6 +719,16 @@ ${table('Site language at open', by('lang'), ['Language', 'Visits', 'Engaged'])}
 </div>
 </div>
 </div>
+${siteKey === 'uamax' && mateRows.length > 5 ? `<script>
+const extra = document.getElementById('mate-audit-extra');
+const toggle = document.querySelector('.mate-audit-toggle');
+const more = toggle.textContent;
+toggle.addEventListener('click', () => {
+  extra.hidden = !extra.hidden;
+  toggle.setAttribute('aria-expanded', String(!extra.hidden));
+  toggle.textContent = extra.hidden ? more : 'Show less';
+});
+</script>` : ''}
 </body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 }
