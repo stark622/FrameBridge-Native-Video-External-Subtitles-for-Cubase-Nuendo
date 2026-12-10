@@ -221,9 +221,10 @@ function browserKey({ country, os, br, dev }) {
 }
 
 async function getVisitPins(db, siteKey) {
-  const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, a.sid, a.country, a.os, a.br, a.dev,
+  const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, c.client, a.sid, a.country, a.os, a.br, a.dev,
       group_concat(DISTINCT CAST(e.ts / 1000 AS INTEGER)) AS seconds
     FROM visit_marks m
+    LEFT JOIN visit_mark_clients c ON c.start_ts = m.start_ts
     JOIN events a ON a.ts = m.start_ts AND a.path = m.path AND a.country = m.country AND a.ev = 'pv' AND a.sid != ''
     JOIN events e ON e.sid = a.sid AND e.ts >= a.ts AND e.ts < a.ts + 60000
       AND (CASE WHEN instr(e.path, ':') = 0 THEN 'fb' ELSE substr(e.path, 1, instr(e.path, ':') - 1) END) = m.site
@@ -244,17 +245,17 @@ function corroboratedClients(visit, posts) {
 }
 
 async function markReturns(token, pins, human, marks) {
-  // Use the requests Cloudflare already sees. Connection details stay in memory for this report.
-  // Two separately timed posts must agree on the address and full browser string for both visits.
+  // Confirm new visits with two separately timed posts. Saved marks also work after their original logs expire.
   const now = Date.now();
   const oldest = Math.ceil((now - 31 * 86400000 + 600000) / 1000);
-  const active = pins.filter((p) => p.postSeconds.filter((second) => second >= oldest).length >= 2);
-  const candidates = human.filter((s) => !marks.has(s) && s.postSeconds.size >= 2 &&
+  const hasRecentPosts = (visit) => [...visit.postSeconds].filter((second) => second >= oldest).length >= 2;
+  const active = pins.filter((p) => p.client || hasRecentPosts(p));
+  const candidates = human.filter((s) => !marks.has(s) && hasRecentPosts(s) &&
     active.some((p) => p.start_ts < s.t0 && browserKey(p) === browserKey(s)));
   if (!candidates.length) return;
 
   const windows = new Map();
-  for (const visit of [...active, ...candidates]) for (const second of visit.postSeconds) {
+  for (const visit of [...active.filter((p) => !p.client), ...candidates]) for (const second of visit.postSeconds) {
     if (second < oldest) continue;
     const at = second * 1000;
     const day = Math.floor(at / 86400000);
@@ -278,7 +279,7 @@ async function markReturns(token, pins, human, marks) {
 
   const known = [];
   for (const pin of active) {
-    const clients = corroboratedClients(pin, posts);
+    const clients = pin.client ? [pin.client] : corroboratedClients(pin, posts);
     if (clients.length === 1) known.push({ pin, client: clients[0] });
   }
   for (const s of candidates) {
@@ -549,7 +550,7 @@ export async function onRequestGet({ request, env }) {
   summary.people_surely_short = shortPeople.length;
   summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
   const matchesAudit = (s) => mateAudit === 'all' || auditVisitors.has(s.sid);
-  const markText = (s) => marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
+  const markText = (s) => siteKey !== 'uamax' && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
@@ -597,14 +598,25 @@ export async function onRequestGet({ request, env }) {
     }, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
 
-  const table = (title, rows, head, rowMarks = [], previewRows = rows.length) => {
-    const rowHtml = rows.map((r, i) => `<tr${rowMarks[i] ? ' class="mark-' + esc(rowMarks[i].tone) + '"' : ''}>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`);
+  let actionId = 0;
+  const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1 } = {}) => {
+    const rowHtml = rows.map((row, i) => {
+      const mark = rowMarks[i];
+      const cells = row.map((cell, column) => {
+        if (column !== actionsColumn) return `<td>${esc(cell)}</td>`;
+        const id = `visit-actions-${++actionId}`;
+        return `<td><div class="visit-action-controls">${mark ? `<strong>${esc(mark.label)}</strong>` : ''}<button type="button" class="visit-action-toggle" aria-controls="${id}" aria-expanded="false" hidden>Show all clicks</button></div>` +
+          `<div id="${id}" class="visit-actions visit-actions-collapsed">${esc(cell)}</div></td>`;
+      }).join('');
+      return `<tr${mark ? ' class="mark-' + esc(mark.tone) + '"' : ''}>${cells}</tr>`;
+    });
     const extra = rowHtml.slice(previewRows);
     return `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
       rows.length ? rowHtml.slice(0, previewRows).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}${
       extra.length ? `<tbody id="mate-audit-extra" hidden>${extra.join('')}</tbody>` : ''}</table>${
       extra.length ? `<button class="mate-audit-toggle" type="button" aria-expanded="false" aria-controls="mate-audit-extra">Show ${extra.length} more</button>` : ''}</div>`;
   };
+  const visitOptions = (rows) => ({ rowMarks: rows.map((x) => x[2]), actionsColumn: siteKey === 'uamax' ? 6 : -1 });
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
   const peopleRows = (visits) => visits.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
@@ -632,7 +644,8 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
 .mate-audit{grid-column:1/-1}.mate-audit .sites{flex-wrap:wrap;margin:4px 0 14px}.mate-audit .sites a{padding:5px 10px;font-size:13px}
-.mate-audit-toggle{margin-top:8px;padding:5px 10px;border:1px solid #1d2a44;border-radius:8px;background:#101a2e;color:#e8eef8;font:inherit;cursor:pointer}
+.mate-audit-toggle,.visit-action-toggle{padding:5px 10px;border:1px solid #1d2a44;border-radius:8px;background:#101a2e;color:#e8eef8;font:inherit;cursor:pointer}
+.mate-audit-toggle{margin-top:8px}.visit-action-toggle{margin-bottom:4px}.visit-action-controls{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.visit-actions{overflow-wrap:anywhere}.visit-actions-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
@@ -664,13 +677,13 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}`, topRows.map((x) => x[1]), peopleHead, topRows.map((x) => x[2]))}
-${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, shortRows.map((x) => x[2]))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}`, topRows.map((x) => x[1]), peopleHead, visitOptions(topRows))}
+${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, visitOptions(shortRows))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
-    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], bottomRows.map((x) => x[2]))}
+    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], visitOptions(bottomRows))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
 <div class="col-summary">
@@ -706,7 +719,7 @@ ${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id,
 ${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
 ${siteKey === 'uamax' ? `<div id="mate-audit" class="mate-audit">
   <nav class="sites" aria-label="Character audit">${auditLinks}</nav>
-  ${table('Character and secret room', mateRows, ['Action', 'Events', 'Visits'], [], 5)}
+  ${table('Character and secret room', mateRows, ['Action', 'Events', 'Visits'], { previewRows: 5 })}
  </div>` : ''}
 ${table('All actions (event: value)', sorted(actions), ['Action', 'Count'])}
 ${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
@@ -719,15 +732,35 @@ ${table('Site language at open', by('lang'), ['Language', 'Visits', 'Engaged'])}
 </div>
 </div>
 </div>
-${siteKey === 'uamax' && mateRows.length > 5 ? `<script>
-const extra = document.getElementById('mate-audit-extra');
-const toggle = document.querySelector('.mate-audit-toggle');
-const more = toggle.textContent;
-toggle.addEventListener('click', () => {
-  extra.hidden = !extra.hidden;
-  toggle.setAttribute('aria-expanded', String(!extra.hidden));
-  toggle.textContent = extra.hidden ? more : 'Show less';
-});
+${siteKey === 'uamax' ? `<script>
+const auditToggle = document.querySelector('.mate-audit-toggle');
+if (auditToggle) {
+  const extra = document.getElementById('mate-audit-extra');
+  const more = auditToggle.textContent;
+  auditToggle.addEventListener('click', () => {
+    extra.hidden = !extra.hidden;
+    auditToggle.setAttribute('aria-expanded', String(!extra.hidden));
+    auditToggle.textContent = extra.hidden ? more : 'Show less';
+  });
+}
+const visitActions = Array.from(document.querySelectorAll('.visit-action-toggle'), button => ({
+  button, trail: document.getElementById(button.getAttribute('aria-controls')),
+}));
+function updateVisitButtons() {
+  for (const { button, trail } of visitActions) {
+    button.hidden = trail.classList.contains('visit-actions-collapsed') && trail.scrollHeight <= trail.clientHeight + 1;
+  }
+}
+for (const { button, trail } of visitActions) {
+  button.addEventListener('click', () => {
+    const collapsed = trail.classList.toggle('visit-actions-collapsed');
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.textContent = collapsed ? 'Show all clicks' : 'Show less';
+    updateVisitButtons();
+  });
+}
+updateVisitButtons();
+window.addEventListener('resize', updateVisitButtons);
 </script>` : ''}
 </body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
