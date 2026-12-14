@@ -752,7 +752,8 @@ export async function onRequestGet({ request, env }) {
   const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer' && (showOwner || !SITE.ownerCountries.length))
     .map((r) => JSON.parse(r.payload))
     .sort((a, b) => b.visits - a.visits || b.pageviews - a.pageviews);
-  const markText = (s) => siteKey !== 'uamax' && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
+  const foldVisitActions = siteKey === 'fb' || siteKey === 'uamax';
+  const markText = (s) => !foldVisitActions && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
@@ -808,7 +809,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   let actionId = 0;
-  const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1 } = {}) => {
+  const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1, wide = false } = {}) => {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
@@ -820,12 +821,12 @@ export async function onRequestGet({ request, env }) {
       return `<tr${mark ? ' class="mark-' + esc(mark.tone) + '"' : ''}>${cells}</tr>`;
     });
     const extra = rowHtml.slice(previewRows);
-    return `<div class="box"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
+    return `<div class="box${wide ? ' report-wide' : ''}"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
       rows.length ? rowHtml.slice(0, previewRows).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}${
       extra.length ? `<tbody id="mate-audit-extra" hidden>${extra.join('')}</tbody>` : ''}</table>${
       extra.length ? `<button class="mate-audit-toggle" type="button" aria-expanded="false" aria-controls="mate-audit-extra">Show ${extra.length} more</button>` : ''}</div>`;
   };
-  const visitOptions = (rows) => ({ rowMarks: rows.map((x) => x[2]), actionsColumn: siteKey === 'uamax' ? 6 : -1 });
+  const visitOptions = (rows) => ({ rowMarks: rows.map((x) => x[2]), actionsColumn: foldVisitActions ? 6 : -1 });
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
   const peopleRows = (visits) => visits.filter(matchesAudit).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, sourceDetails(s.source, s.ref || '—'),
@@ -847,6 +848,8 @@ export async function onRequestGet({ request, env }) {
   const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''} · ${shortPeople.length} under 15 s`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
+.framebridge-report .cards .report-wide{grid-column:1/-1}
+.framebridge-report .cards :is(th,td){white-space:normal;overflow-wrap:anywhere}
 body{margin:0;padding:24px;background:#070c16;color:#e8eef8;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.tile{background:#101a2e;border:1px solid #1d2a44;border-radius:12px;padding:12px 16px;min-width:150px}
@@ -858,7 +861,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
 .mark-pronews td{background:#491d2b;color:#ffd2db}
-.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
+.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'uamax' ? " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1" : ''}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
@@ -908,8 +911,8 @@ ${allTime ? table('Archived Cloudflare Web Analytics · referral snapshot', arch
 ]), ['Referrer', 'Visits', 'Pageviews', 'Snapshot (Kyiv)']) : ''}
 ${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
 ${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
-    kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'])}
-${table('Guides — help pages (from 3 Dec): visits, where from, what next in the same visit', guideRows, ['Page', 'Visits', 'Came from', 'Demo · check · video · buy'])}
+    kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'], { wide: true })}
+${table('Guides — help pages (from 3 Dec): visits, where from, what next in the same visit', guideRows, ['Page', 'Visits', 'Came from', 'Demo · check · video · buy'], { wide: true })}
 ${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
 ${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card', 'Count'])}
 ${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
@@ -950,7 +953,7 @@ ${table('Site language at open', by('lang'), ['Language', 'Visits', 'Engaged'])}
 </div>
 </div>
 </div>
-${siteKey === 'uamax' ? `<script>
+${foldVisitActions ? `<script>
 const auditToggle = document.querySelector('.mate-audit-toggle');
 if (auditToggle) {
   const extra = document.getElementById('mate-audit-extra');
