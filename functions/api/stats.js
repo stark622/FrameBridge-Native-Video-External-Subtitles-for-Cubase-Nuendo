@@ -319,6 +319,23 @@ function browserKey({ country, os, br, dev }) {
   return JSON.stringify([country, os, br, dev]);
 }
 
+const PRESS_REFERRER_MARKS = new Map([
+  ['jp.pronews.com', { tone: 'pronews', label: 'PRONEWS Japan — переход с сайта' }],
+  ['multilingual.com', { tone: 'editorial', label: 'MultiLingual — переход с сайта' }],
+  ['mediakwest.com', { tone: 'mediakwest', label: 'MEDIAKWEST — переход с сайта' }],
+]);
+
+function pressReferrerMark(source, legacyRef) {
+  const referrer = source?.referrer_url || (source?.source_tag ? '' : legacyRef);
+  if (!referrer) return;
+  try {
+    const host = new URL(referrer.includes('://') ? referrer : 'https://' + referrer).hostname.replace(/^www\./, '');
+    return PRESS_REFERRER_MARKS.get(host);
+  } catch {
+    return undefined;
+  }
+}
+
 async function getVisitPins(db, siteKey) {
   const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, c.client, a.sid, a.country, a.os, a.br, a.dev,
       group_concat(DISTINCT CAST(e.ts / 1000 AS INTEGER)) AS seconds
@@ -752,22 +769,25 @@ export async function onRequestGet({ request, env }) {
   const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer' && (showOwner || !SITE.ownerCountries.length))
     .map((r) => JSON.parse(r.payload))
     .sort((a, b) => b.visits - a.visits || b.pageviews - a.pageviews);
+  // Referrer colors are for display. Only the existing visit pins are evidence for the people lists.
+  const displayMark = (session, visit) => marks.get(session) || (siteKey === 'fb' ?
+    pressReferrerMark(visit?.source || session?.source, visit?.from || session?.ref) : undefined);
   const foldVisitActions = siteKey === 'fb' || siteKey === 'uamax';
   const markText = (s) => !foldVisitActions && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
       (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · unconfirmed · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
-    ], marks.get(v.match)]),
+    ], displayMark(v.match, v)]),
     ...(mateAudit === 'all' ? recovered.map((v) => [v.t, [kyiv(v.t).slice(5),
       VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
       v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
       v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no',
-    ], null]) : []),
+    ], displayMark(undefined, v)]) : []),
     ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: unconfirmed',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
       s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
-    ], marks.get(s)]),
+    ], displayMark(s)]),
   ].sort((a, b) => b[0] - a[0]);
 
   if (url.searchParams.get('format') === 'json') {
@@ -780,7 +800,7 @@ export async function onRequestGet({ request, env }) {
           os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref, pages: [...s.pages], active_s: s.time, scroll: s.scroll,
           referrer_url: s.source?.referrer_url || '', source_tag: s.source?.source_tag || '', campaign: s.source?.campaign || '', placement: s.source?.placement || '',
           actions: s.acts, buy: s.buy, play: s.play, sections: [...s.sees], left_at: s.at, trail: s.trail,
-          ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
+          ...(displayMark(s) ? { visit_mark: displayMark(s).label } : {}),
           list: sure.has(s) ? 'top' : 'bottom', visit_group: visitGroup(s), real_input: s.input || '', // list is used by the export
         })),
         event_log: results.filter((r) => num.has(r.sid)).map((r) => ({
@@ -803,7 +823,7 @@ export async function onRequestGet({ request, env }) {
       recent: human.slice(-200).reverse().map((s) => ({
         start: new Date(s.t0).toISOString(), country: s.country, os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref,
         active_s: s.time, scroll: s.scroll, sections: [...s.sees], left_at: s.at, trail: s.trail, visit_group: visitGroup(s),
-        ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
+        ...(displayMark(s) ? { visit_mark: displayMark(s).label } : {}),
       })),
     }, { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
@@ -831,12 +851,12 @@ export async function onRequestGet({ request, env }) {
   const peopleRows = (visits) => visits.filter(matchesAudit).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, sourceDetails(s.source, s.ref || '—'),
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
-  ], marks.get(s)]);
+  ], displayMark(s)]);
   const shortRows = peopleRows(shortPeople).reverse();
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), sourceDetails(v.source, v.from || '—'),
     `${v.time} (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.steps.join(' → '),
-  ]])].sort((a, b) => b[0] - a[0]);
+  ], displayMark(undefined, v)])].sort((a, b) => b[0] - a[0]);
   const auditLinks = siteKey === 'uamax' ? Object.entries(MATE_AUDIT).map(([filter, label]) => {
     const params = new URLSearchParams({ key: url.searchParams.get('key'), site: 'uamax', days });
     if (showOwner) params.set('owner', '1');
