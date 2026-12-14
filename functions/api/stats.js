@@ -1,5 +1,6 @@
 // Private statistics report: /api/stats?key=<STATS_KEY>&days=7|all   (&format=json for aggregates, &full=1 adds every visit and event)
 import { ensureTable, parseUA, staleUA } from './e.js';
+import { pagePath, validEntryId } from '../_shared/landing-source.js';
 
 // A FAQ click is stored as the question's position on the page; the order changed over time (UTC, from site history).
 // Reordering the FAQ again = add a row here.
@@ -222,7 +223,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.counter = counter;
     v.owner = !showOwner && Boolean(v.ua) && mine.some((q) => q.clientRequestPath === '/api/stats' &&
       q.edgeResponseStatus === 200 && q.userAgent === v.ua && Math.abs(Date.parse(q.datetime) - v.t) <= 10000);
-    // 06.12: the counter stays silent in browsers that send Global Privacy Control / Do Not Track (privacy policy) or block it;
+    // 06.12: the counter can be blocked by browser settings or extensions;
     // such a visit is still a reader when the page script loaded (real browser, home network) and 15 s+ later the visitor
     // played a demo clip (it loads only when scrolled to), used the file check or opened a page again
     const steps = [], t0 = mine.length ? Date.parse(mine[0].datetime) : v.t;
@@ -440,6 +441,15 @@ export async function onRequestGet({ request, env }) {
   const results = await loadEvents(env.DB, siteKey, since);
   if (siteKey !== 'fb') for (const r of results) r.path = r.path.slice(siteKey.length + 1);
 
+  const { results: landings } = await env.DB.prepare(
+    'SELECT id,t,path,country,os,br,dev,ref,referrer_url,source_tag,campaign,placement FROM landing_sources WHERE site = ? AND t >= ? AND excluded = 0 ORDER BY t DESC'
+  ).bind(siteKey, since - 180000).all();
+  const landingsById = new Map(landings.map((source) => [source.id, source]));
+  const linkedLandings = new Set();
+  const sourceDetails = (source, label = '') => [
+    source?.referrer_url || source?.ref || label, source?.source_tag, source?.campaign, source?.placement,
+  ].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
+
   // build sessions (file downloads from functions/download are not page visits: listed separately)
   const S = new Map();
   for (const r of results) {
@@ -459,7 +469,21 @@ export async function onRequestGet({ request, env }) {
     const v = s.views[s.views.length - 1];
     if (r.ts - v.t1 <= GAP_MS) v.span += r.ts - v.t1; // a tab left open for hours: the long silence is not reading time (5 Dec)
     v.t1 = r.ts;
-    if (r.ev === 'pv') { if (r.ref && !s.ref) s.ref = r.ref; s.trail.push('open ' + r.path); continue; }
+    if (r.ev === 'pv') {
+      let source = null;
+      if (r.val) {
+        try { source = JSON.parse(r.val); } catch {}
+      }
+      const landing = validEntryId(source?.id) ? landingsById.get(source.id) : null;
+      if (landing && landing.path === pagePath(r.path) && Math.abs(landing.t - r.ts) <= 180000) {
+        linkedLandings.add(landing.id);
+        source = landing;
+      }
+      if (!s.ref) s.ref = source?.ref || r.ref || '';
+      if (!s.source && s.ref && source?.ref === s.ref) s.source = source;
+      s.trail.push('open ' + r.path);
+      continue;
+    }
     if (r.ev === 'see') {
       s.sees.add(r.val);
       if (r.path === v.path) { v.sections.add(r.val); v.firstSeen ||= r.ts; }
@@ -710,6 +734,27 @@ export async function onRequestGet({ request, env }) {
     .filter((v) => v.interval > 0 && !isRequestSweep(v.pages) && (showOwner || !SITE.ownerCountries.includes(v.country)))
     .sort((a, b) => b.t - a.t);
   summary.visits_unsure += recovered.length;
+  const eligibleLandings = landings.filter((row) => row.t >= since && (showOwner || !SITE.ownerCountries.includes(row.country)));
+  const landingsByPlace = new Map();
+  for (const row of eligibleLandings) {
+    if (linkedLandings.has(row.id)) continue;
+    const key = [row.country, row.path, row.os, row.br].join('|');
+    if (!landingsByPlace.has(key)) landingsByPlace.set(key, []);
+    landingsByPlace.get(key).push(row);
+  }
+  for (const visit of [...recovered, ...(cf?.visits || [])]) {
+    if (visit.match || !visit.pages.length) continue;
+    const [os, br] = (visit.system || visit.sys || '').split(' / ');
+    const key = [visit.country, pagePath(visit.pages[0]), os, br].join('|');
+    const candidates = (landingsByPlace.get(key) || []).filter((row) =>
+      !linkedLandings.has(row.id) && Math.abs(row.t - visit.t) <= 5000);
+    if (candidates.length === 1) {
+      visit.source = candidates[0];
+      visit.from = candidates[0].ref;
+      linkedLandings.add(candidates[0].id);
+    }
+  }
+  const serverSources = eligibleLandings.filter((row) => !linkedLandings.has(row.id));
   // The original referral snapshot was aggregated without a country breakdown.
   const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer' && (showOwner || !SITE.ownerCountries.length))
     .map((r) => JSON.parse(r.payload))
@@ -718,16 +763,16 @@ export async function onRequestGet({ request, env }) {
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
-      (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · under 15 s · from ' + (v.match.ref || 'direct')) : 'yes') : 'no') + markText(v.match),
+      (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · under 15 s · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
     ], marks.get(v.match)]),
     ...(mateAudit === 'all' ? recovered.map((v) => [v.t, [kyiv(v.t).slice(5),
       VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
       v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
-      v.from ? 'no \u00b7 from ' + v.from : 'no',
+      v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no',
     ], null]) : []),
     ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: under 15 s',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
-      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + (s.ref || 'direct'),
+      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
     ], marks.get(s)]),
   ].sort((a, b) => b[0] - a[0]);
 
@@ -739,6 +784,7 @@ export async function onRequestGet({ request, env }) {
         visits: human.map((s) => ({
           visit: num.get(s.sid), start: new Date(s.t0).toISOString(), end: new Date(s.t1).toISOString(), country: s.country,
           os: s.os, br: s.br, dev: s.dev, lang: s.lang, ref: s.ref, pages: [...s.pages], active_s: s.time, scroll: s.scroll,
+          referrer_url: s.source?.referrer_url || '', source_tag: s.source?.source_tag || '', campaign: s.source?.campaign || '', placement: s.source?.placement || '',
           actions: s.acts, buy: s.buy, play: s.play, sections: [...s.sees], left_at: s.at, trail: s.trail,
           ...(marks.has(s) ? { visit_mark: marks.get(s).label } : {}),
           list: sure.has(s) ? 'top' : 'bottom', visit_group: visitGroup(s), real_input: s.input || '', // list is used by the export
@@ -752,7 +798,7 @@ export async function onRequestGet({ request, env }) {
         visit_group: v.reader ? 'top' : visitGroup(v.match),
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.has(v.match) ? 'surely a person' : 'short, unconfirmed') : '' })) : null, cf_error: cfError || undefined,
       ...(markError ? { visit_marks_error: markError } : {}),
-      recovered_visits: recovered, archived_web_referrers: archivedReferrers, playback: videoRows,
+      recovered_visits: recovered, archived_web_referrers: archivedReferrers, server_sources: serverSources, playback: videoRows,
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
@@ -789,13 +835,13 @@ export async function onRequestGet({ request, env }) {
   const visitOptions = (rows) => ({ rowMarks: rows.map((x) => x[2]), actionsColumn: siteKey === 'uamax' ? 6 : -1 });
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
   const peopleRows = (visits) => visits.filter(matchesAudit).map((s) => [s.t0, [
-    kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
+    kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, sourceDetails(s.source, s.ref || '—'),
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
   ], marks.get(s)]);
   const shortRows = peopleRows(shortPeople).reverse();
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
-    kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
-    `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
+    kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), sourceDetails(v.source, v.from || '—'),
+    `${v.time} (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.steps.join(' → '),
   ]])].sort((a, b) => b[0] - a[0]);
   const auditLinks = siteKey === 'uamax' ? Object.entries(MATE_AUDIT).map(([filter, label]) => {
     const params = new URLSearchParams({ key: url.searchParams.get('key'), site: 'uamax', days });
@@ -834,7 +880,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure vi
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
-<div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
+<div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">counter was unavailable: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
@@ -860,6 +906,9 @@ ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a norm
 </div>
 <div class="col-summary">
 <div class="cards">
+${serverSources.length ? table('Server-recorded arrivals · no matched visit', serverSources.map((row) => [
+  kyiv(row.t).slice(5), row.country || '—', row.path, sourceDetails(row),
+]), ['Start (Kyiv)', 'Country', 'Landing page', 'Source']) : ''}
 ${table('Measured playback · time actually played (new events)', videoRows.map((v) => [v.title, v.starts, v.seconds, v.visits]), ['Title / player', 'Starts', 'Seconds played', 'Visits'])}
 ${allTime ? table('Archived Cloudflare Web Analytics · referral snapshot', archivedReferrers.map((v) => [
   v.from || 'unknown', v.visits, v.pageviews, kyiv(v.as_of).slice(5),

@@ -1,13 +1,46 @@
 // FrameBridge anonymous visit statistics: no cookies, no IP, no persistent identifier.
 // Opt out in this browser: open any page with ?fb-notrack=1 (undo with ?fb-notrack=0).
 (function () {
+  var END = '/api/e';
   var q = location.search;
+
+  var source = { id: '', url: '', source: '', campaign: '', placement: '', legacy: '' };
+  try {
+    var navigation = performance.getEntriesByType('navigation')[0];
+    var timings = navigation && navigation.serverTiming;
+    var entry = timings && Array.prototype.find.call(timings, function (item) { return item.name === 'fb-source'; });
+    if (entry && /^[a-f0-9]{32}$/.test(entry.description)) source.id = entry.description;
+    var params = new URLSearchParams(q);
+    source.source = params.get('utm_source') || '';
+    source.campaign = params.get('utm_campaign') || '';
+    source.placement = params.get('utm_content') || '';
+    source.legacy = params.get('s') || '';
+    if (document.referrer) {
+      var incoming = new URL(document.referrer);
+      if (incoming.host !== location.host) {
+        var publicQuery = new URLSearchParams();
+        if (/^(www\.)?(kvraudio\.com|gearspace\.com)$/.test(incoming.hostname)) {
+          ['t', 'p'].forEach(function (key) {
+            var value = incoming.searchParams.get(key);
+            if (value && /^\d{1,15}$/.test(value)) publicQuery.set(key, value);
+          });
+        }
+        source.url = incoming.origin + incoming.pathname + (publicQuery.toString() ? '?' + publicQuery : '');
+      }
+    }
+  } catch (e) {}
+  function discardSource() {
+    if (!source.id) return;
+    try {
+      fetch(END, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ discard: source.id }), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
   try {
     if (/[?&]fb-notrack=1/.test(q)) localStorage.setItem('fb-notrack', '1');
     if (/[?&]fb-notrack=0/.test(q)) localStorage.removeItem('fb-notrack');
-    if (localStorage.getItem('fb-notrack') === '1') return;
+    if (localStorage.getItem('fb-notrack') === '1') { discardSource(); return; }
   } catch (e) {}
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
 
   var sid;
   try {
@@ -22,7 +55,9 @@
 
   function send(final) {
     while (queue.length) {
-      var body = JSON.stringify({ s: sid, p: path, l: lang, e: queue.splice(0, 20) });
+      var payload = { s: sid, p: path, l: lang, e: queue.splice(0, 20) };
+      if (payload.e.some(function (item) { return item[0] === 'pv'; })) payload.source = source;
+      var body = JSON.stringify(payload);
       if (final && navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' }))) continue;
       try { fetch('/api/e', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
     }
