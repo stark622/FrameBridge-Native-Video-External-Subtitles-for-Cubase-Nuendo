@@ -1,3 +1,4 @@
+import { actionDestination, recordEvents } from '../_shared/event-delivery.js';
 import { parseUA } from '../_shared/user-agent.js';
 import { SOURCE_HOSTS, discardSource, pageSourceForPost, validEntryId } from '../_shared/landing-source.js';
 export { parseUA, staleUA } from '../_shared/user-agent.js';
@@ -53,13 +54,12 @@ export async function onRequestPost({ request, env }) {
 
   await ensureTable(env.DB);
   const source = pageSourceForPost(SOURCE_HOSTS[site || 'fb'], b.source);
-  const stmt = env.DB.prepare('INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
   const rows = events.map((x) => {
     const ev = clip(x && x[0], 20), val = clip(x && x[1], 120);
-    return stmt.bind(now, sid, path, lang, ev, ev === 'pv' ? (source ? JSON.stringify(source) : '') : val,
-      u.os, u.br, u.dev, country, ev === 'pv' ? source?.ref || val : '', u.bot);
+    return [now, sid, path, lang, ev, ev === 'pv' ? (source ? JSON.stringify(source) : '') : val,
+      u.os, u.br, u.dev, country, ev === 'pv' ? source?.ref || val : actionDestination(ev, x?.[2]), u.bot];
   });
-  await env.DB.batch(rows);
+  await recordEvents(env.DB, site || 'fb', b.delivery, rows);
   return new Response(null, { status: 204, headers: h });
 }
 

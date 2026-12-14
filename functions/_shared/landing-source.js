@@ -13,6 +13,32 @@ const tag = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$
 export const validEntryId = (id) => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
 export const pagePath = (path) => path.replace(/\/index(?:\.html)?$/, '/').replace(/\.html$/, '').replace(/\/$/, '') || '/';
 
+export function publicAnalyticsUrl(value) {
+  if (typeof value !== 'string' || value.length > 4096) return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    const query = new URLSearchParams();
+    if (['kvraudio.com', 'gearspace.com'].some((name) => sameHost(url.hostname, name))) {
+      for (const key of ['t', 'p']) {
+        const value = url.searchParams.get(key);
+        if (value && /^\d{1,15}$/.test(value)) query.set(key, value);
+      }
+    }
+    if (url.pathname === '/' || /\/(?:index|viewtopic|showthread|article|story)\.(?:php|aspx|html?)$/i.test(url.pathname)) {
+      for (const key of ['p', 't', 'article', 'topic', 'thread', 'story']) {
+        const value = url.searchParams.get(key);
+        if (value && /^\d{1,15}$/.test(value)) query.set(key, value);
+      }
+    }
+    if (sameHost(url.hostname, 'youtube.com') && url.pathname === '/watch') {
+      const video = url.searchParams.get('v');
+      if (video && /^[\w-]{11}$/.test(video)) query.set('v', video);
+    }
+    return (url.origin + url.pathname + (query.size ? '?' + query : '')).slice(0, 500);
+  } catch { return ''; }
+}
+
 export function sourceInfo(host, raw) {
   let referrer_url = '', ref = '';
   if (typeof raw.url === 'string' && raw.url.length <= 4096) {
@@ -20,15 +46,7 @@ export function sourceInfo(host, raw) {
       const url = new URL(raw.url);
       if ((url.protocol === 'https:' || url.protocol === 'http:') && !sameHost(url.hostname, host)) {
         ref = url.host;
-        // Preserve public forum thread IDs without copying unrelated query strings.
-        const publicQuery = new URLSearchParams();
-        if (['kvraudio.com', 'gearspace.com'].some((name) => sameHost(url.hostname, name))) {
-          for (const key of ['t', 'p']) {
-            const value = url.searchParams.get(key);
-            if (value && /^\d{1,15}$/.test(value)) publicQuery.set(key, value);
-          }
-        }
-        referrer_url = (url.origin + url.pathname + (publicQuery.size ? '?' + publicQuery : '')).slice(0, 500);
+        referrer_url = publicAnalyticsUrl(raw.url);
       }
     } catch {}
   }
@@ -44,14 +62,15 @@ export function sourceInfo(host, raw) {
 export async function serveWithSource(context, site, db) {
   const response = await context.next();
   const { request } = context;
-  if (!db || request.method !== 'GET' || response.status !== 200) return response;
+  if (!db || request.method !== 'GET' || (response.status !== 200 && response.status !== 304)) return response;
 
   try {
     const url = new URL(request.url);
     const dest = request.headers.get('Sec-Fetch-Dest');
+    const html = response.headers.get('content-type')?.includes('text/html') ||
+      (response.status === 304 && (dest === 'document' || /\btext\/html\b/i.test(request.headers.get('Accept') || '')));
     if (url.hostname !== SOURCE_HOSTS[site] || url.searchParams.get('fb-notrack') === '1' ||
-        url.pathname.startsWith('/api/') || (dest && dest !== 'document') ||
-        !response.headers.get('content-type')?.includes('text/html') ||
+        url.pathname.startsWith('/api/') || url.pathname.startsWith('/download/') || (dest && dest !== 'document') || !html ||
         /prefetch|prerender/i.test((request.headers.get('Sec-Purpose') || '') + ' ' + (request.headers.get('Purpose') || ''))) return response;
 
     const source = sourceInfo(url.hostname, {
@@ -63,7 +82,7 @@ export async function serveWithSource(context, site, db) {
     });
     if (!source.ref) return response;
     const { os, br, dev, bot } = parseUA(request.headers.get('User-Agent') || '');
-    if (bot) return response;
+    if (bot === 1) return response;
 
     const id = crypto.randomUUID().replace(/-/g, '');
     const headers = new Headers(response.headers);

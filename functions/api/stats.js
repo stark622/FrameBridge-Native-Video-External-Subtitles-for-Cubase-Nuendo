@@ -41,8 +41,7 @@ const SITES = {
 };
 
 // Every visitor Cloudflare saw (it keeps request details for 31 days), including those before this counter existed.
-// A person = a browser that loaded the site's stylesheet; bots, data-centre crawlers, faked Chrome strings and
-// "farms" (4+ countries in the same minute) are left out; VPN/server networks are shown as uncertain.
+// A stylesheet load is a browser signal. Known crawler signatures are excluded and ambiguous activity is kept as uncertain.
 // Needs the Pages secret CF_API_TOKEN (read-only analytics token). IP addresses only group requests and are not shown.
 const ZONE = 'd2f096ab8dda3ff2f77cab796160b463';
 const ACCOUNT = 'f705cda0eee64ced1253711135eb032c';
@@ -178,23 +177,19 @@ async function cfVisitors(token, sinceMs, showOwner) {
   for (const r of rows) {
     const ua = r.userAgent || '', net = r.clientASNDescription || '';
     const fakeChrome = /Chrome\//.test(ua) && (!/KHTML, like Gecko/.test(ua) || /Chrome\/\d+(\.\d+)? /.test(ua) || (/Windows NT/.test(ua) && !/Win64|WOW64/.test(ua)));
-    r.k = BOT_UA.test(ua) || BOT_UA.test(r.userAgentBrowser || '') || fakeChrome || staleUA(ua) || CLOUD.test(net) || SCANNER_NET.test(net) ? 'bot'
-      : !showOwner && OWNER_COUNTRIES.includes(r.clientCountryName) ? 'owner' : VPN.test(net) ? 'vpn' : 'human';
+    r.k = BOT_UA.test(ua) || BOT_UA.test(r.userAgentBrowser || '') || SCANNER_NET.test(net) ? 'bot'
+      : !showOwner && OWNER_COUNTRIES.includes(r.clientCountryName) ? 'owner'
+      : CLOUD.test(net) || VPN.test(net) ? 'vpn' : fakeChrome || staleUA(ua) ? 'uncertain' : 'human';
   }
-  const perMinute = {};
-  for (const r of rows) if (r.k === 'human' || r.k === 'vpn') (perMinute[r.datetime.slice(0, 16)] ||= new Set()).add(r.clientCountryName);
-  let farm = 0;
-  for (const r of rows) if ((r.k === 'human' || r.k === 'vpn') && perMinute[r.datetime.slice(0, 16)].size >= 4) { r.k = 'bot'; farm++; }
-
   const visits = [], last = {};
   for (const r of rows) {
-    if (r.k !== 'human' && r.k !== 'vpn') continue;
+    if (r.k === 'bot' || r.k === 'owner') continue;
     const t = Date.parse(r.datetime);
     if (last[r.clientIP] && t - last[r.clientIP] < 7200000) continue; // same visit
     last[r.clientIP] = t;
     visits.push({ t, ip: r.clientIP, ua: r.userAgent, k: r.k, country: r.clientCountryName, net: r.clientASNDescription, sys: `${r.userAgentOS} / ${r.userAgentBrowser}` });
   }
-  const result = { visits, bots: rows.filter((r) => r.k === 'bot').length, farm, owner: rows.filter((r) => r.k === 'owner').length };
+  const result = { visits, bots: rows.filter((r) => r.k === 'bot').length, owner: rows.filter((r) => r.k === 'owner').length };
   if (!visits.length) return result;
 
   // pages of those visitors: only the days they came on, only their addresses
@@ -219,7 +214,8 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.time = pages.length <= 1 && !counter && sec < 60 ? 'unknown' : sec < 60 ? `${sec} s` : `${Math.round(sec / 60)} min`;
     v.pages = pages;
     const langs = new Set(pages.filter((x) => /^\/[a-z]{2}(-[a-z]{2})?\/$/.test(x) || x === '/'));
-    v.crawler = langs.size >= 5 || pages.length > 12 || isRequestSweep(pages);
+    v.crawler = isRequestSweep(pages);
+    if (v.k === 'human' && (langs.size >= 5 || pages.length > 12)) v.k = 'uncertain';
     v.counter = counter;
     v.owner = !showOwner && Boolean(v.ua) && mine.some((q) => q.clientRequestPath === '/api/stats' &&
       q.edgeResponseStatus === 200 && q.userAgent === v.ua && Math.abs(Date.parse(q.datetime) - v.t) <= 10000);
@@ -505,7 +501,8 @@ export async function onRequestGet({ request, env }) {
       if (mateAudit !== 'all' && mateMatches(mateAudit, r)) auditVisitors.add(r.sid);
       if (r.ev === 'mate_view') continue; // a passive view is not a click
     } else {
-      s.trail.push(r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev));
+      const action = r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev);
+      s.trail.push(r.ref ? action + ' [link: ' + r.ref + ']' : action);
     }
     s.acts++;
     s.evs.add(r.ev);
@@ -517,21 +514,17 @@ export async function onRequestGet({ request, env }) {
   for (const s of S.values()) s.time = s.views.reduce((a, v) => a + Math.min(VIEW_CAP_S, v.leave || Math.round(v.span / 1000)), 0);
   const sessions = [...S.values()];
   for (const s of sessions) {
-    // real input (mouse, touch, keys, wheel; recorded from 03.12) = a person: these rules do not apply
-    if (s.input) { if (!s.bot && ![...s.pages].some((p) => SITE.real.test(p))) s.bot = 1; continue; }
-    // behaviour no person shows: several pages in no time, or 3+ sections "seen" within 2 seconds
-    // a visit that clicked something is a person even when it scrolled fast (phones fire many sections at once)
-    if (!s.bot && !s.acts && ((s.views.length >= 3 && s.time === 0) || (s.time <= 2 && s.sees.size >= 3))) s.bot = 1;
-    // under 4 seconds and no click at all (Buy, video, YouTube, links, language, FAQ): not a person reading the site
-    if (!s.bot && s.time < 4 && !s.acts) s.bot = 1;
-    // 5+ sections "seen" within 6 seconds; or only addresses that are not pages of the site (404s such as /download)
-    if (!s.bot && !s.acts && s.sees.size >= 5 && s.time <= 6) s.bot = 1;
-    if (!s.bot && ![...s.pages].some((p) => SITE.real.test(p))) s.bot = 1;
+    const realPage = [...s.pages].some((path) => SITE.real.test(path));
+    const weakAgent = s.bot === 2;
+    s.bot = s.bot === 1 || isRequestSweep([...s.pages]);
+    s.nonPage = !realPage && !s.input && !s.acts && !s.ref;
+    s.uncertain = !realPage || (!s.input && (weakAgent || (!s.acts &&
+      (s.time < 4 || (s.time <= 6 && s.sees.size >= 5)))));
   }
   // the owner tests the site from Ukraine, so those visits are left out of the report (rows stay stored; &owner=1 shows them)
   const showOwner = url.searchParams.get('owner') === '1';
   const owner = sessions.filter((s) => !s.bot && !showOwner && (SITE.ownerCountries.includes(s.country) || (siteKey === 'fb' && FRIEND_VISITS.includes(s.t0))));
-  const human = sessions.filter((s) => !s.bot && !owner.includes(s));
+  const human = sessions.filter((s) => !s.bot && !s.nonPage && !owner.includes(s));
   const keep = new Set(human.map((s) => s.sid));
   const engaged = human.filter((s) => s.acts > 0 || s.sees.size >= 2 || s.time >= 15);
   // help pages (/help/…, /de/hilfe/…): per page — visits, where the visitors came from, what they did next in that visit
@@ -692,12 +685,12 @@ export async function onRequestGet({ request, env }) {
   }
 
   // Time separates the two people lists. A short visit also needs evidence of interaction or a confirmed mark.
-  const topPeople = human.filter((s) => s.time >= 15);
+  const topPeople = human.filter((s) => !s.uncertain && s.time >= 15);
   const shortPeople = human.filter((s) => {
     if (s.time >= 15) return false;
     const mark = marks.get(s);
     return s.input || confirmedDemos.has(s) || (mark && !mark.returning && (mark.confirmed_human || engaged.includes(s))) ||
-      [...s.evs].some((ev) => SHORT_VISIT_ACTIONS.has(ev));
+      (!s.uncertain && [...s.evs].some((ev) => SHORT_VISIT_ACTIONS.has(ev)));
   });
   const shortSet = new Set(shortPeople);
   const sure = new Set([...topPeople, ...shortPeople]);
@@ -763,14 +756,14 @@ export async function onRequestGet({ request, env }) {
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
-      (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · under 15 s · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
+      (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · unconfirmed · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
     ], marks.get(v.match)]),
     ...(mateAudit === 'all' ? recovered.map((v) => [v.t, [kyiv(v.t).slice(5),
       VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
       v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
       v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no',
     ], null]) : []),
-    ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: under 15 s',
+    ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: unconfirmed',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
       s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
     ], marks.get(s)]),
@@ -790,7 +783,7 @@ export async function onRequestGet({ request, env }) {
           list: sure.has(s) ? 'top' : 'bottom', visit_group: visitGroup(s), real_input: s.input || '', // list is used by the export
         })),
         event_log: results.filter((r) => num.has(r.sid)).map((r) => ({
-          visit: num.get(r.sid), time: new Date(r.ts).toISOString(), path: r.path, ev: r.ev, val: r.ev === 'pv' ? r.ref : r.val,
+          visit: num.get(r.sid), time: new Date(r.ts).toISOString(), path: r.path, ev: r.ev, val: r.ev === 'pv' ? r.ref : r.val, target: r.ev === 'pv' || r.ev === 'dl' ? '' : r.ref,
         })),
       } : {}),
       cf_visitors: cf ? cf.visits.map((v) => ({ ...v, start: new Date(v.t).toISOString(),
@@ -902,7 +895,7 @@ ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
     ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], visitOptions(bottomRows))}
-${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
+${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
 <div class="col-summary">
 <div class="cards">

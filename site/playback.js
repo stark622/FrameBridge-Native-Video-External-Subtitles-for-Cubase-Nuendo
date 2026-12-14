@@ -11,7 +11,7 @@
 
   function register(node, read, label) {
     if (active.has(node)) return;
-    active.set(node, { read, label, name: "", pos: null, clock: 0, seconds: 0, started: false });
+    active.set(node, { read, label, name: "", pos: null, clock: 0, seconds: 0, started: false, native: node instanceof HTMLMediaElement });
   }
 
   function flush(state, final = false) {
@@ -33,7 +33,7 @@
       state.started = false;
     }
     const now = performance.now() / 1000;
-    if (sample && name && !document.hidden) {
+    if (sample && name) {
       if (!state.started) {
         state.started = true;
         emit("watch_start", name, final);
@@ -41,7 +41,7 @@
       if (state.pos !== null) {
         const progress = (sample.pos - state.pos) / sample.rate;
         const elapsed = now - state.clock;
-        if (progress > 0 && progress <= elapsed + 0.5 && elapsed <= 5) {
+        if (progress > 0 && progress <= elapsed + 0.5 && (state.native || elapsed <= 5)) {
           state.seconds += Math.min(progress, elapsed);
         }
       }
@@ -110,6 +110,10 @@
 
   document.addEventListener("playing", (e) => {
     if (e.target instanceof HTMLMediaElement) native(e.target);
+  }, true);
+  document.addEventListener("timeupdate", (e) => {
+    const state = active.get(e.target);
+    if (state?.native) update(state);
   }, true);
   for (const type of ["pause", "seeking", "waiting", "ended", "emptied"]) {
     document.addEventListener(type, (e) => {
