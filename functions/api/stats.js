@@ -292,6 +292,30 @@ async function markReturns(token, pins, human, marks) {
   }
 }
 
+async function loadEvents(db, siteKey, since) {
+  const pageSize = 10000;
+  const lastId = await db.prepare('SELECT MAX(rowid) AS last_id FROM events').first('last_id');
+  if (lastId === null) return [];
+
+  const siteFilter = siteKey === 'fb' ? "instr(path, ':') = 0" : 'path LIKE ?';
+  const siteArgs = siteKey === 'fb' ? [] : [siteKey + ':%'];
+  const query = db.prepare(`
+    SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot
+    FROM events
+    WHERE (ts, rowid) > (?, ?) AND rowid <= ? AND ${siteFilter}
+    ORDER BY ts, rowid LIMIT ?
+  `);
+  // The row id breaks timestamp ties and fixes the set of events for this report.
+  const events = [];
+  let cursor = { ts: since, rowid: 0 };
+  for (;;) {
+    const { results } = await query.bind(cursor.ts, cursor.rowid, lastId, ...siteArgs, pageSize).all();
+    events.push(...results);
+    if (results.length < pageSize) return events;
+    cursor = results[results.length - 1];
+  }
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const statsKey = String(env.STATS_KEY || '').trim(); // tolerate a space or newline pasted into the secret
@@ -311,10 +335,7 @@ export async function onRequestGet({ request, env }) {
   const requestedAudit = url.searchParams.get('mate_audit');
   const mateAudit = siteKey === 'uamax' && Object.hasOwn(MATE_AUDIT, requestedAudit) ? requestedAudit : 'all';
   const auditVisitors = new Set();
-  const { results } = await (siteKey === 'fb'
-    ? env.DB.prepare("SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND instr(path, ':') = 0 ORDER BY ts, rowid LIMIT 200000").bind(since)
-    : env.DB.prepare('SELECT rowid, ts, sid, path, lang, ev, val, os, br, dev, country, ref, bot FROM events WHERE ts >= ? AND path LIKE ? ORDER BY ts, rowid LIMIT 200000').bind(since, siteKey + ':%')
-  ).all();
+  const results = await loadEvents(env.DB, siteKey, since);
   if (siteKey !== 'fb') for (const r of results) r.path = r.path.slice(siteKey.length + 1);
 
   // build sessions (file downloads from functions/download are not page visits: listed separately)
@@ -560,7 +581,7 @@ export async function onRequestGet({ request, env }) {
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
       s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + (s.ref || 'direct'),
     ], marks.get(s)]),
-  ].sort((a, b) => b[0] - a[0]).slice(0, 200);
+  ].sort((a, b) => b[0] - a[0]);
 
   if (url.searchParams.get('format') === 'json') {
     const full = url.searchParams.get('full') === '1';
@@ -618,7 +639,7 @@ export async function onRequestGet({ request, env }) {
   };
   const visitOptions = (rows) => ({ rowMarks: rows.map((x) => x[2]), actionsColumn: siteKey === 'uamax' ? 6 : -1 });
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
-  const peopleRows = (visits) => visits.filter(matchesAudit).slice(-100).map((s) => [s.t0, [
+  const peopleRows = (visits) => visits.filter(matchesAudit).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, s.ref || '—',
     `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
   ], marks.get(s)]);
@@ -626,7 +647,7 @@ export async function onRequestGet({ request, env }) {
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), '—',
     `${v.time} (Cloudflare)`, 'no counter (privacy setting in the browser) · Cloudflare saw: ' + v.steps.join(' → '),
-  ]])].sort((a, b) => b[0] - a[0]).slice(0, 100);
+  ]])].sort((a, b) => b[0] - a[0]);
   const auditLinks = siteKey === 'uamax' ? Object.entries(MATE_AUDIT).map(([filter, label]) => {
     const params = new URLSearchParams({ key: url.searchParams.get('key'), site: 'uamax', days });
     if (showOwner) params.set('owner', '1');
