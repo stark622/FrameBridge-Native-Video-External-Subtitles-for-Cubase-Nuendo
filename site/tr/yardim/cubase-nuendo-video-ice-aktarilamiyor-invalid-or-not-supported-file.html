@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=11" defer></script>
+  <script src="/t.js?v=12" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cubase ve Nuendo videoyu açmıyor (“Invalid or not supported file!”) — anlamı ne ve video nasıl açılır", "description": "Cubase ve Nuendo neden MKV, WebM, MXF, telefondan HEVC videoları ve değişken kare hızlı videoları reddeder, MKV içe aktarma penceresinde nasıl görünür ve dönüştürmeden nasıl açılır.", "url": "https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file", "inLanguage": "tr", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/tr/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/tr/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/tr/"}, {"@type": "ListItem", "position": 2, "name": "Rehberler", "item": "https://framebridge.cc/tr/yardim/"}, {"@type": "ListItem", "position": 3, "name": "Cubase ve Nuendo videoyu açmıyor (“Invalid or not supported file!”) — anlamı ne ve video nasıl açılır", "item": "https://framebridge.cc/tr/yardim/cubase-nuendo-video-ice-aktarilamiyor-invalid-or-not-supported-file"}]}</script>
 </head>
@@ -151,7 +151,8 @@ document.querySelectorAll('.player[data-yt]').forEach(function (p) {
     e.preventDefault();
     if (p.querySelector('iframe')) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
     f.title = p.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;

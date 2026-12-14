@@ -24,7 +24,7 @@ const SECTIONS = ['how', 'features', 'formats', 'check', 'compatibility', 'prici
 const LEFT_AT = ['top', ...SECTIONS];
 const SHORT_VISIT_ACTIONS = new Set([
   'buy', 'demo_dl', 'demo_phone', 'play', 'guide_video', 'faq', 'formats_all', 'slider', 'lang', 'nav',
-  'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video',
+  'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video', 'audio', 'mx', 'watch_start',
   'mate_click', 'mate_hide', 'mate_secret', 'mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look',
 ]);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
@@ -451,8 +451,20 @@ export async function onRequestGet({ request, env }) {
   const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
   const mateStats = new Map();
+  const playback = new Map();
   for (const r of results) {
     if (!keep.has(r.sid)) continue;
+    if (r.ev === 'watch_start' || r.ev === 'watch_time') {
+      const timed = r.ev === 'watch_time' ? /^(\d{1,5})\|(.+)$/.exec(r.val || '') : null;
+      const label = r.ev === 'watch_start' ? r.val : timed?.[2];
+      if (label) {
+        if (!playback.has(label)) playback.set(label, { title: label, starts: 0, seconds: 0, visits: new Set() });
+        const tracked = playback.get(label);
+        if (timed) tracked.seconds += Number(timed[1]);
+        else tracked.starts++;
+        tracked.visits.add(r.sid);
+      }
+    }
     if (r.ev === 'demo_dl') inc(demoFrom, r.val);
     else if (r.ev === 'demo_phone') inc(demoFrom, 'phone (card only): ' + r.val);
     else if (r.ev === 'nav' && /^\/download\//.test(r.val)) inc(demoFrom, 'button (before 26 Nov, place not recorded)');
@@ -571,6 +583,14 @@ export async function onRequestGet({ request, env }) {
   summary.people_surely_short = shortPeople.length;
   summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
   const matchesAudit = (s) => mateAudit === 'all' || auditVisitors.has(s.sid);
+  const videoRows = [...playback.values()].map((v) => ({ ...v, visits: v.visits.size }))
+    .sort((a, b) => b.seconds - a.seconds || b.starts - a.starts || a.title.localeCompare(b.title));
+  const { results: archiveRows } = await env.DB.prepare(
+    'SELECT kind, payload FROM cf_traffic_archive WHERE site = ? AND (kind = ? OR t >= ?) ORDER BY t DESC'
+  ).bind(siteKey, 'referrer', since).all();
+  const recovered = archiveRows.filter((r) => r.kind === 'visit').map((r) => JSON.parse(r.payload));
+  const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer').map((r) => JSON.parse(r.payload))
+    .sort((a, b) => b.visits - a.visits || b.pageviews - a.pageviews);
   const markText = (s) => siteKey !== 'uamax' && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
@@ -604,6 +624,7 @@ export async function onRequestGet({ request, env }) {
         visit_group: v.reader ? 'top' : visitGroup(v.match),
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.has(v.match) ? 'surely a person' : 'short, unconfirmed') : '' })) : null, cf_error: cfError || undefined,
       ...(markError ? { visit_marks_error: markError } : {}),
+      recovered_visits: recovered, archived_web_referrers: archivedReferrers, playback: videoRows,
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
@@ -708,9 +729,17 @@ ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
     ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], visitOptions(bottomRows))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
+${mateAudit === 'all' && siteKey !== 'fb' ? table('Recovered Cloudflare visits · no nearby counter match', recovered.map((v) => [
+  kyiv(v.t).slice(5), v.country, v.network || '—', v.system, v.from || 'unknown',
+  v.interval + ' s between requests', v.requests, v.pages.join(' → '),
+]), ['Start (Kyiv)', 'Country', 'Network', 'System', 'Referrer', 'Request interval', 'HTML requests', 'Pages requested']) : ''}
 </div>
 <div class="col-summary">
 <div class="cards">
+${table('Measured playback · time actually played (new events)', videoRows.map((v) => [v.title, v.starts, v.seconds, v.visits]), ['Title / player', 'Starts', 'Seconds played', 'Visits'])}
+${allTime ? table('Archived Cloudflare Web Analytics · referral snapshot', archivedReferrers.map((v) => [
+  v.from || 'unknown', v.visits, v.pageviews, kyiv(v.as_of).slice(5),
+]), ['Referrer', 'Visits', 'Pageviews', 'Snapshot (Kyiv)']) : ''}
 ${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
 ${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
     kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'])}

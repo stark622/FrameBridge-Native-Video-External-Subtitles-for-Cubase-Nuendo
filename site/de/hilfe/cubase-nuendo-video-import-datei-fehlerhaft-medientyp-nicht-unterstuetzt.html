@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=11" defer></script>
+  <script src="/t.js?v=12" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cubase und Nuendo: „Datei ist entweder fehlerhaft oder Medientyp wird nicht unterstützt!“ — was das bedeutet und wie sich das Video öffnen lässt", "description": "Warum Cubase und Nuendo MKV, WebM, MXF, HEVC-Videos vom Smartphone und Video mit variabler Bildrate ablehnen, wie MKV im Importfenster sichtbar wird und wie man sie ohne Konvertieren öffnet.", "url": "https://framebridge.cc/de/hilfe/cubase-nuendo-video-import-datei-fehlerhaft-medientyp-nicht-unterstuetzt", "inLanguage": "de", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/de/impressum"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/de/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://framebridge.cc/de/hilfe/"}, {"@type": "ListItem", "position": 3, "name": "Cubase und Nuendo: „Datei ist entweder fehlerhaft oder Medientyp wird nicht unterstützt!“ — was das bedeutet und wie sich das Video öffnen lässt", "item": "https://framebridge.cc/de/hilfe/cubase-nuendo-video-import-datei-fehlerhaft-medientyp-nicht-unterstuetzt"}]}</script>
 </head>
@@ -151,7 +151,8 @@ document.querySelectorAll('.player[data-yt]').forEach(function (p) {
     e.preventDefault();
     if (p.querySelector('iframe')) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
     f.title = p.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;

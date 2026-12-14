@@ -21,16 +21,21 @@
   var timer = null;
 
   function send(final) {
-    if (!queue.length) return;
-    var body = JSON.stringify({ s: sid, p: path, l: lang, e: queue.splice(0, 20) });
-    if (final && navigator.sendBeacon) { navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' })); return; }
-    try { fetch('/api/e', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+    while (queue.length) {
+      var body = JSON.stringify({ s: sid, p: path, l: lang, e: queue.splice(0, 20) });
+      if (final && navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' }))) continue;
+      try { fetch('/api/e', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+    }
   }
   function ev(name, val) {
     queue.push([name, val == null ? '' : String(val).slice(0, 120)]);
     if (!timer) timer = setTimeout(function () { timer = null; send(false); }, 1500);
   }
   window.fbTrack = ev; // the file check reports the kind of file and the result (never its name or contents)
+  import("/playback.js?v=1").then(({ monitorPlayback }) => monitorPlayback((name, value, final) => {
+    ev(name, value);
+    if (final) send(true);
+  })).catch(() => {});
 
   var ref = '';
   try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) ref = r.host; } } catch (e) {}

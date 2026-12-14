@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=11" defer></script>
+  <script src="/t.js?v=12" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cubase와 Nuendo에서 영상이 안 열릴 때(“Invalid or not supported file!”) — 뜻과 여는 방법", "description": "Cubase와 Nuendo가 MKV, WebM, MXF, 휴대폰 HEVC 영상, 가변 프레임 레이트 영상을 거부하는 이유, 가져오기 창에서 MKV를 보이게 하는 방법, 변환 없이 여는 방법.", "url": "https://framebridge.cc/ko/help/cubase-nuendo-video-import-error-invalid-or-not-supported-file", "inLanguage": "ko", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/ko/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ko/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/ko/"}, {"@type": "ListItem", "position": 2, "name": "가이드", "item": "https://framebridge.cc/ko/help/"}, {"@type": "ListItem", "position": 3, "name": "Cubase와 Nuendo에서 영상이 안 열릴 때(“Invalid or not supported file!”) — 뜻과 여는 방법", "item": "https://framebridge.cc/ko/help/cubase-nuendo-video-import-error-invalid-or-not-supported-file"}]}</script>
 </head>
@@ -151,7 +151,8 @@ document.querySelectorAll('.player[data-yt]').forEach(function (p) {
     e.preventDefault();
     if (p.querySelector('iframe')) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
     f.title = p.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;

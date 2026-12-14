@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=11" defer></script>
+  <script src="/t.js?v=12" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Untertitel über dem Video in Cubase und Nuendo (SRT, ASS, VTT und mehr)", "description": "So erscheinen SRT-, ASS-, SSA-, VTT-, TTML-, EBU-STL-, SCC-, PGS/SUP- und VobSub-Untertitel über dem Bild im Video-Player von Cubase und Nuendo, ohne sie ins Video einzubrennen.", "url": "https://framebridge.cc/de/hilfe/untertitel-im-video-cubase-nuendo-srt-ass-ohne-einbrennen", "inLanguage": "de", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/de/impressum"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/de/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/de/"}, {"@type": "ListItem", "position": 2, "name": "Anleitungen", "item": "https://framebridge.cc/de/hilfe/"}, {"@type": "ListItem", "position": 3, "name": "Untertitel über dem Video in Cubase und Nuendo (SRT, ASS, VTT und mehr)", "item": "https://framebridge.cc/de/hilfe/untertitel-im-video-cubase-nuendo-srt-ass-ohne-einbrennen"}]}</script>
 </head>
@@ -160,7 +160,8 @@ document.querySelectorAll('.player[data-yt]').forEach(function (p) {
     e.preventDefault();
     if (p.querySelector('iframe')) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
     f.title = p.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;

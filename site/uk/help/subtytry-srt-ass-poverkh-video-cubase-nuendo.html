@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=11" defer></script>
+  <script src="/t.js?v=12" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Субтитри поверх відео в Cubase і Nuendo (SRT, ASS, VTT та інші)", "description": "Як показати субтитри SRT, ASS, SSA, VTT, TTML, EBU STL, SCC, PGS/SUP і VobSub поверх картинки у Відеоплеєрі Cubase і Nuendo, не вшиваючи їх у відео.", "url": "https://framebridge.cc/uk/help/subtytry-srt-ass-poverkh-video-cubase-nuendo", "inLanguage": "uk", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/uk/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/uk/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/uk/"}, {"@type": "ListItem", "position": 2, "name": "Інструкції", "item": "https://framebridge.cc/uk/help/"}, {"@type": "ListItem", "position": 3, "name": "Субтитри поверх відео в Cubase і Nuendo (SRT, ASS, VTT та інші)", "item": "https://framebridge.cc/uk/help/subtytry-srt-ass-poverkh-video-cubase-nuendo"}]}</script>
 </head>
@@ -160,7 +160,8 @@ document.querySelectorAll('.player[data-yt]').forEach(function (p) {
     e.preventDefault();
     if (p.querySelector('iframe')) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
     f.title = p.getAttribute('aria-label');
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
