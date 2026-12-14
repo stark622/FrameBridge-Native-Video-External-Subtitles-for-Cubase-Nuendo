@@ -33,7 +33,7 @@ const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 De
 // UA MAX counts its Ukrainian audience. The Studio and FrameBridge reports exclude the owner's Ukrainian visits.
 const SITES = {
   fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
-  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
+  uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video|team)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
     sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'list', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
   studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
     sections: ['hero', 'works', 'minus', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: OWNER_COUNTRIES, key: 'contact', keyName: 'contact click' }, // + minus (M&E player, 5 Dec)
@@ -44,6 +44,7 @@ const SITES = {
 // "farms" (4+ countries in the same minute) are left out; VPN/server networks are shown as uncertain.
 // Needs the Pages secret CF_API_TOKEN (read-only analytics token). IP addresses only group requests and are not shown.
 const ZONE = 'd2f096ab8dda3ff2f77cab796160b463';
+const ACCOUNT = 'f705cda0eee64ced1253711135eb032c';
 const SITE_START = Date.UTC(2026, 9, 29);
 const BOT_UA = /bot|spider|crawl|checker|validator|inspectiontool|google-|headless|lighthouse|preview|curl|wget|python|go-http/i;
 const CLOUD = /google|amazon|aws|microsoft|azure|akamai|oracle|alibaba|tencent|huawei/i;
@@ -51,20 +52,117 @@ const VPN = /digitalocean|ovh|hetzner|linode|scaleway|vultr|choopa|contabo|lease
 const SCANNER_NET = /censys|sprious/i; // internet scanners and proxy sellers for scrapers
 const SECURITY = /fortinet|palo alto|zscaler|proofpoint|mimecast|barracuda|cisco|forcepoint|sophos|trend micro|kaspersky|\beset\b|bitdefender|check point|symantec|broadcom|mcafee|trellix|netskope|avast|gen digital|virustotal|cofense|abnormal security/i;
 
-async function cfQuery(token, parts) {
+async function cfQuery(token, parts, account = false) {
+  const scope = account ? 'accounts' : 'zones';
+  const tag = account ? 'accountTag' : 'zoneTag';
   const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: `query($z:String!){viewer{zones(filter:{zoneTag:$z}){${parts.join(' ')}}}}`, variables: { z: ZONE } }),
+    body: JSON.stringify({ query: `query($id:String!){viewer{${scope}(filter:{${tag}:$id}){${parts.join(' ')}}}}`, variables: { id: account ? ACCOUNT : ZONE } }),
   });
   const j = await r.json();
   if (j.errors && j.errors.length) throw new Error(j.errors.map((e) => e.message).join('; '));
-  return Object.values(j.data.viewer.zones[0]).flat().filter(Boolean).sort((a, b) => (a.datetime < b.datetime ? -1 : 1));
+  const batches = Object.values(j.data.viewer[scope][0]);
+  if (account && batches.some((batch) => batch.length >= 10000)) throw new Error('Cloudflare HTTP rows reached the query limit');
+  return batches.flat().filter(Boolean).sort((a, b) => (a.datetime < b.datetime ? -1 : 1));
 }
 
 // one alias per UTC day: on wider windows Cloudflare returns only a sample
 function dayParts(days, filter, fields) {
   return days.map(([a, b], i) => `d${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(a).toISOString()}",datetime_lt:"${new Date(b).toISOString()}",${filter}}){${fields}}`);
+}
+
+function isRequestSweep(paths) {
+  const distinct = new Set(paths.map((path) => {
+    let decoded = path;
+    try { decoded = decodeURIComponent(path); } catch {}
+    return decoded.toLowerCase().replace(/\/+/g, '/').replace(/\/$/, '');
+  }));
+  const credentials = /(?:^|\/)(?:\.env(?:$|[.~_-])|\.git(?:\/|$)|\.aws(?:\/|$)|\.svn(?:\/|$)|\.kube(?:\/|$)|\.pypirc$|service-account\.json$)/;
+  const wordpress = /(?:^|\/)(?:wp-(?:admin|content|includes)(?:\/|$)|wp-login\.php$|xmlrpc\.php$)/;
+  const admin = /(?:^|\/)(?:admin|auth|login|register|forgot-password)(?:\/|$)/;
+  let credentialProbes = 0, wordpressProbes = 0, adminProbes = 0;
+  for (const path of distinct) {
+    if (credentials.test(path)) credentialProbes++;
+    if (wordpress.test(path)) wordpressProbes++;
+    if (admin.test(path)) adminProbes++;
+  }
+  return credentialProbes >= 3 || wordpressProbes >= 3 || adminProbes >= 8;
+}
+
+const PAGES_ANALYTICS_START = Date.UTC(2026, 11, 14, 15, 56, 55);
+const PAGE_VISIT_WINDOW = 2 * 3600000;
+
+async function recoverPagesVisits(token, site, since, sessions, showOwner) {
+  const now = Date.now();
+  const earliest = Math.max(PAGES_ANALYTICS_START, since - PAGE_VISIT_WINDOW, now - 31 * 86400000 + 600000);
+  const days = [];
+  for (let t = earliest; t < now;) {
+    const end = Math.min((Math.floor(t / 86400000) + 1) * 86400000, now);
+    days.push([t, end]);
+    t = end;
+  }
+  const host = new URL(site.url).host;
+  const fields = 'datetime clientIP userAgent clientRequestPath clientCountryName clientASNDescription edgeResponseStatus';
+  const visits = [];
+  const groups = new Map();
+  for (let offset = 0; offset < days.length; offset += 7) {
+    const batch = days.slice(offset, offset + 7);
+    const hits = await cfQuery(token, dayParts(batch,
+      "clientRequestHTTPHost:" + JSON.stringify(host) + ',requestSource:"eyeball",edgeResponseContentTypeName:"html"', fields), true);
+    for (const hit of hits) {
+      if (!hit.clientIP || !hit.userAgent || BOT_UA.test(hit.userAgent)) continue;
+      if (!showOwner && site.ownerCountries.includes(hit.clientCountryName)) continue;
+      const at = Date.parse(hit.datetime);
+      const identity = JSON.stringify([hit.clientIP, hit.userAgent]);
+      let group = groups.get(identity);
+      if (!group || at - group.start >= PAGE_VISIT_WINDOW) {
+        group = { start: at, hits: [] };
+        groups.set(identity, group);
+        visits.push(group);
+      }
+      group.hits.push(hit);
+    }
+  }
+
+  const candidates = [];
+  for (const group of visits) {
+    if (isRequestSweep(group.hits.map((hit) => hit.clientRequestPath))) continue;
+    const pages = group.hits.filter((hit) => (hit.edgeResponseStatus === 200 || hit.edgeResponseStatus === 304) &&
+      site.real.test(hit.clientRequestPath));
+    if (pages.length < 2) continue;
+    const first = pages[0], t = Date.parse(first.datetime);
+    const interval = Math.round((Date.parse(pages.at(-1).datetime) - t) / 1000);
+    if (t < since || interval <= 0) continue;
+    const { os, br } = parseUA(first.userAgent);
+    const country = first.clientCountryName, network = first.clientASNDescription || '';
+    const paths = [...new Set(pages.map((hit) => hit.clientRequestPath))];
+    if (sessions.some((s) => !s.bot && s.country === country && s.os === os && s.br === br &&
+        Math.abs(s.t0 - t) <= 30000 && paths.some((path) => s.pages.has(path)))) continue;
+    const system = os + ' / ' + br;
+    const id = JSON.stringify([t, country, network, system, paths[0]]);
+    const record = { id, t, country, network, system, from: '', interval, requests: pages.length, pages: paths };
+    candidates.push({ record, ip: first.clientIP, agent: first.userAgent });
+  }
+  if (!candidates.length || showOwner) return candidates.map(({ record }) => record);
+
+  // A matching browser that was opening the authenticated report is a confirmed owner test.
+  const byDay = new Map();
+  for (const c of candidates) {
+    for (const t of [c.record.t - 10000, c.record.t + 10000]) {
+      if (t >= now) continue;
+      const day = Math.floor(t / 86400000) * 86400000;
+      if (!byDay.has(day)) byDay.set(day, new Set());
+      byDay.get(day).add(c.ip);
+    }
+  }
+  const parts = [...byDay].map(([day, ips], i) => 'o' + i + ':httpRequestsAdaptive(limit:10000,filter:{datetime_geq:' +
+    JSON.stringify(new Date(Math.max(day, earliest)).toISOString()) + ',datetime_lt:' + JSON.stringify(new Date(Math.min(day + 86400000, now)).toISOString()) +
+    ',clientRequestHTTPHost:"framebridge.cc",clientRequestPath:"/api/stats",edgeResponseStatus:200,clientIP_in:' +
+    JSON.stringify([...ips]) + '}){datetime clientIP userAgent}');
+  const privateHits = await cfQuery(token, parts, true);
+  return candidates.filter((c) => !privateHits.some((hit) => hit.clientIP === c.ip && hit.userAgent === c.agent &&
+    Math.abs(Date.parse(hit.datetime) - c.record.t) <= 10000)).map(({ record }) => record);
 }
 
 async function cfVisitors(token, sinceMs, showOwner) {
@@ -120,8 +218,10 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.time = pages.length <= 1 && !counter && sec < 60 ? 'unknown' : sec < 60 ? `${sec} s` : `${Math.round(sec / 60)} min`;
     v.pages = pages;
     const langs = new Set(pages.filter((x) => /^\/[a-z]{2}(-[a-z]{2})?\/$/.test(x) || x === '/'));
-    v.crawler = langs.size >= 5 || pages.length > 12;
+    v.crawler = langs.size >= 5 || pages.length > 12 || isRequestSweep(pages);
     v.counter = counter;
+    v.owner = !showOwner && Boolean(v.ua) && mine.some((q) => q.clientRequestPath === '/api/stats' &&
+      q.edgeResponseStatus === 200 && q.userAgent === v.ua && Math.abs(Date.parse(q.datetime) - v.t) <= 10000);
     // 06.12: the counter stays silent in browsers that send Global Privacy Control / Do Not Track (privacy policy) or block it;
     // such a visit is still a reader when the page script loaded (real browser, home network) and 15 s+ later the visitor
     // played a demo clip (it loads only when scrolled to), used the file check or opened a page again
@@ -154,7 +254,9 @@ async function cfVisitors(token, sinceMs, showOwner) {
     delete v.ua;
   }
   result.bots += visits.filter((v) => v.crawler).length;
-  result.visits = visits.filter((v) => !v.crawler);
+  result.ownerVisits = new Set(visits.filter((v) => v.owner).map((v) => `${v.t}|${v.country}|${v.net}`));
+  result.owner += result.ownerVisits.size;
+  result.visits = visits.filter((v) => !v.crawler && !v.owner);
   return result;
 }
 
@@ -547,9 +649,9 @@ export async function onRequestGet({ request, env }) {
         .bind(`${v.t}|${v.country}|${v.net}`, v.t, v.country || '', v.net || '', v.sys || '', v.time || '', JSON.stringify(v.pages || []), JSON.stringify(v.steps || []))));
       const { results: kept } = await env.DB.prepare('SELECT * FROM cf_readers WHERE t >= ? ORDER BY t').bind(since).all();
       const now = new Set(readers.map((v) => `${v.t}|${v.country}|${v.net}`));
-      const older = kept.filter((r) => !now.has(r.id) && r.country !== 'UA').map((r) => ({ t: r.t, country: r.country, net: r.net, sys: r.sys, time: r.time,
+      const older = kept.filter((r) => !now.has(r.id) && !cf?.ownerVisits?.has(r.id) && r.country !== 'UA').map((r) => ({ t: r.t, country: r.country, net: r.net, sys: r.sys, time: r.time,
         pages: JSON.parse(r.pages || '[]'), steps: JSON.parse(r.steps || '[]'), k: 'human', reader: true, stored: true }));
-      readers = [...older, ...readers].sort((a, b) => a.t - b.t);
+      readers = [...older, ...readers].filter((v) => !isRequestSweep(v.pages)).sort((a, b) => a.t - b.t);
     } catch (e) { cfError = (cfError ? cfError + '; ' : '') + 'stored readers: ' + String((e && e.message) || e); }
   }
   summary.readers_without_counter = readers.length;
@@ -586,10 +688,28 @@ export async function onRequestGet({ request, env }) {
   const videoRows = [...playback.values()].map((v) => ({ ...v, visits: v.visits.size }))
     .sort((a, b) => b.seconds - a.seconds || b.starts - a.starts || a.title.localeCompare(b.title));
   const { results: archiveRows } = await env.DB.prepare(
-    'SELECT kind, payload FROM cf_traffic_archive WHERE site = ? AND (kind = ? OR t >= ?) ORDER BY t DESC'
+    'SELECT kind, id, payload FROM cf_traffic_archive WHERE site = ? AND (kind = ? OR t >= ?) ORDER BY t DESC'
   ).bind(siteKey, 'referrer', since).all();
-  const recovered = archiveRows.filter((r) => r.kind === 'visit').map((r) => JSON.parse(r.payload))
-    .filter((v) => v.interval > 0 && (showOwner || !SITE.ownerCountries.includes(v.country)));
+  const recoveredById = new Map(archiveRows.filter((r) => r.kind === 'visit' || r.kind === 'pages_visit' || (showOwner && r.kind === 'owner_visit'))
+    .map((r) => [r.id, JSON.parse(r.payload)]));
+  if (env.CF_API_TOKEN && siteKey !== 'fb') {
+    try {
+      const recent = await recoverPagesVisits(String(env.CF_API_TOKEN).trim(), SITE, since, sessions, showOwner);
+      const additions = [];
+      for (const visit of recent) {
+        if (!showOwner && !recoveredById.has(visit.id) && visit.t + PAGE_VISIT_WINDOW < Date.now()) additions.push(visit);
+        recoveredById.set(visit.id, visit);
+      }
+      if (additions.length) await env.DB.prepare(
+        `INSERT OR IGNORE INTO cf_traffic_archive (site, kind, id, t, payload)
+         SELECT ?, 'pages_visit', json_extract(value, '$.id'), json_extract(value, '$.t'), value FROM json_each(?)`
+      ).bind(siteKey, JSON.stringify(additions)).run();
+    } catch (e) { cfError = String((e && e.message) || e); }
+  }
+  const recovered = [...recoveredById.values()]
+    .filter((v) => v.interval > 0 && !isRequestSweep(v.pages) && (showOwner || !SITE.ownerCountries.includes(v.country)))
+    .sort((a, b) => b.t - a.t);
+  summary.visits_unsure += recovered.length;
   // The original referral snapshot was aggregated without a country breakdown.
   const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer' && (showOwner || !SITE.ownerCountries.length))
     .map((r) => JSON.parse(r.payload))
@@ -600,6 +720,11 @@ export async function onRequestGet({ request, env }) {
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
       (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · under 15 s · from ' + (v.match.ref || 'direct')) : 'yes') : 'no') + markText(v.match),
     ], marks.get(v.match)]),
+    ...(mateAudit === 'all' ? recovered.map((v) => [v.t, [kyiv(v.t).slice(5),
+      VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
+      v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
+      v.from ? 'no \u00b7 from ' + v.from : 'no',
+    ], null]) : []),
     ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: under 15 s',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
       s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + (s.ref || 'direct'),
@@ -712,7 +837,7 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure vi
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">privacy setting in their browser: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
-` : `<div class="tile"><b>${unsure.length}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
+` : `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
 ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
@@ -732,10 +857,6 @@ ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
     ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], visitOptions(bottomRows))}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads (${cf.farm} from farms: 4+ countries in one minute) · "unknown" time = one page, reading time not recorded</div>` : ''}
-${mateAudit === 'all' && siteKey !== 'fb' ? table('Recovered Cloudflare visits · no nearby counter match', recovered.map((v) => [
-  kyiv(v.t).slice(5), v.country, v.network || '—', v.system, v.from || 'unknown',
-  v.interval + ' s between requests', v.requests, v.pages.join(' → '),
-]), ['Start (Kyiv)', 'Country', 'Network', 'System', 'Referrer', 'Request interval', 'HTML requests', 'Pages requested']) : ''}
 </div>
 <div class="col-summary">
 <div class="cards">
