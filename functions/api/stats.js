@@ -30,13 +30,13 @@ const SHORT_VISIT_ACTIONS = new Set([
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
-// Their audience is Ukrainian, so Ukrainian visits are NOT left out there (the owner opts out with ?fb-notrack=1 on each site).
+// UA MAX counts its Ukrainian audience. The Studio and FrameBridge reports exclude the owner's Ukrainian visits.
 const SITES = {
   fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
   uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
     sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'list', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
   studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
-    sections: ['hero', 'works', 'minus', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: [], key: 'contact', keyName: 'contact click' }, // + minus (M&E player, 5 Dec)
+    sections: ['hero', 'works', 'minus', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: OWNER_COUNTRIES, key: 'contact', keyName: 'contact click' }, // + minus (M&E player, 5 Dec)
 };
 
 // Every visitor Cloudflare saw (it keeps request details for 31 days), including those before this counter existed.
@@ -588,8 +588,11 @@ export async function onRequestGet({ request, env }) {
   const { results: archiveRows } = await env.DB.prepare(
     'SELECT kind, payload FROM cf_traffic_archive WHERE site = ? AND (kind = ? OR t >= ?) ORDER BY t DESC'
   ).bind(siteKey, 'referrer', since).all();
-  const recovered = archiveRows.filter((r) => r.kind === 'visit').map((r) => JSON.parse(r.payload));
-  const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer').map((r) => JSON.parse(r.payload))
+  const recovered = archiveRows.filter((r) => r.kind === 'visit').map((r) => JSON.parse(r.payload))
+    .filter((v) => v.interval > 0 && (showOwner || !SITE.ownerCountries.includes(v.country)));
+  // The original referral snapshot was aggregated without a country breakdown.
+  const archivedReferrers = archiveRows.filter((r) => r.kind === 'referrer' && (showOwner || !SITE.ownerCountries.length))
+    .map((r) => JSON.parse(r.payload))
     .sort((a, b) => b.visits - a.visits || b.pageviews - a.pageviews);
   const markText = (s) => siteKey !== 'uamax' && marks.has(s) ? ' [' + marks.get(s).label + ']' : '';
   const bottomRows = [
@@ -693,7 +696,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mark-pronews td{background:#491d2b;color:#ffd2db}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
-<h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'fb' ? '' : " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1"}</div>` : ''}
+<h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'uamax' ? " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1" : ''}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=30${siteKey === 'fb' ? '' : '&site=' + siteKey}">30 days</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=all${siteKey === 'fb' ? '' : '&site=' + siteKey}">all</a></div>
