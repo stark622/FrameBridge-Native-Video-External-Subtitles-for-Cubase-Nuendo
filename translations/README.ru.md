@@ -29,7 +29,8 @@ FrameBridge расширяет штатный видеодвижок Cubase и N
 - Внешние файлы субтитров загружаются автоматически и показываются поверх изображения; правки в файле субтитров подхватываются на лету — даже если файл положили или переименовали уже после импорта, без повторного импорта. Сам видеофайл никогда не изменяется.
 - Все форматы субтитров отображаются в едином виде (как SRT). Картинки Blu-ray PGS/SUP и DVD VobSub распознаются как текст встроенным OCR Windows.
 - Второе окно видео для озвучания: живая копия Видеоплеера Cubase/Nuendo для звукорежиссёра, пока актёр смотрит плеер на другом мониторе.
-- Субтитры прямо из монтажных листов и скриптов озвучания с ролями: PDF, DOCX, TXT, XLSX, CSV.
+- Подсказка реплики: следующая реплика под текущим субтитром в плеере актёра (по желанию, по умолчанию выключена).
+- Субтитры прямо из монтажных листов и скриптов озвучания с ролями: PDF, DOCX, DOC, XLSX, XLS, RTF, ODT, ODS, TXT, CSV.
 - Не нужны отдельный видеоплеер, кодек-пак или LAV Filters.
 - Это не VST-плагин: не занимает слот плагина, ничего не нужно подключать в каждом проекте, не нужна синхронизация по MTC — FrameBridge расширяет сам штатный видеодвижок.
 - Звук приходит штатной опцией «Извлечь Аудио из Видео» — в том числе из MKV и других файлов, которые Cubase и Nuendo сами не открывают.
@@ -76,7 +77,7 @@ Cubase и Nuendo показывают видео в одном окне Виде
 
 **Контейнеры:** MKV / WebM, MK3D, FLV, F4V, M2TS / MTS / TS, TOD, MOD, EVO, DV, MOV / MP4, M4V, AVI, DivX, MXF, MPEG-PS / VOB, WMV / ASF, WTV / DVR-MS, 3GP / 3G2, RM / RMVB, OGM и OGV.
 
-**Видеокодеки и профили:** APV, AV1 8 бит, AV1 10 бит, CineForm, DNxHR, FFV1, H.264 Main / High10 / B-кадры / VFR, HEVC Main / Main10, HuffYUV, HAP / HAP Q, MPEG-1, DV, MPEG-2, ProRes 422 HQ, ProRes 4444, ProRes Proxy, ProRes LT, Theora, UtVideo, VP8, VP9 10 бит, WMV 7 / 8, DNxHD, XDCAM, XAVC / AVC-Intra, DVCPRO HD, DVCPRO50, Avid 1:1, SpeedHQ, Uncompressed v210, QuickTime Animation, PNG, TIFF, MagicYUV, FFVHuff, DivX / MS MPEG-4, H.263, VP9 8 бит, Sorenson Spark, RealVideo, Cinepak, Sorenson Video, Microsoft Video 1, Canopus HQ, Canopus HQX и Xvid.
+**Видеокодеки и профили:** APV, AV1 8 бит, AV1 10 бит, CineForm, DNxHR, FFV1, H.264 Main / High10 / B-кадры / VFR, HEVC Main / Main10, HuffYUV, HAP / HAP Q, MPEG-1, DV, MPEG-2, ProRes 422 HQ, ProRes 4444, ProRes Proxy, ProRes LT, Theora, UtVideo, VP8, VP9 10 бит, WMV 7 / 8, WMV 9, VC-1, NotchLC, DNxHD, XDCAM, XAVC / AVC-Intra, DVCPRO HD, DVCPRO50, Avid 1:1, SpeedHQ, Uncompressed v210, QuickTime Animation, PNG, TIFF, MagicYUV, FFVHuff, DivX / MS MPEG-4, H.263, VP9 8 бит, Sorenson Spark, RealVideo, Cinepak, Sorenson Video, Microsoft Video 1, Canopus HQ, Canopus HQX и Xvid.
 
 Распознавание текста PGS/SUP и VobSub использует языки OCR, установленные в Windows (обычно язык системы и английский; другие можно добавить в настройках Windows). Если нужного языка нет, показываются исходные картинки субтитров.
 
@@ -85,7 +86,7 @@ Cubase и Nuendo показывают видео в одном окне Виде
 <details>
 <summary>Скорее всего, тоже играют</summary>
 
-**Видеокодеки:** HEVC 4:2:2 / 4:4:4, JPEG 2000, Lagarith, Canopus Lossless, Avid Meridian, NotchLC, SheerVideo, Apple Intermediate, Uncompressed r210 / R10k / 2vuy, WMV 9, VC-1, VP6, TechSmith / Camtasia, Fraps, CamStudio, Indeo, VVC / H.266
+**Видеокодеки:** HEVC 4:2:2 / 4:4:4, JPEG 2000, Lagarith, Canopus Lossless, Avid Meridian, SheerVideo, Apple Intermediate, Uncompressed r210 / R10k / 2vuy, VP6, TechSmith / Camtasia, Fraps, CamStudio, Indeo, VVC / H.266
 
 Их декодирует тот же FFmpeg 9.0.2 внутри FrameBridge. Обычно они открываются и вполне могут играть плавно, но плавное воспроизведение и перемотка проверены только для форматов выше. Действует возврат за 14 дней.
 
