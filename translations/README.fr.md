@@ -124,7 +124,7 @@ Les studios de doublage et de voice-over, ainsi que la presse, peuvent obtenir g
 
 **[Acheter FrameBridge](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Prix :** Prix libre : de 29 à 59 US$ · la page de paiement s’ouvre à 59, vous pouvez descendre à 29 · achat unique
+**Prix :** 29 US$ · achat unique, taxes applicables en sus
 
 Écrivez à stark622@ukr.net dans les 14 jours suivant l’achat. Si FrameBridge ne s’installe pas ou ne fonctionne pas avec votre Cubase ou Nuendo, vous êtes intégralement remboursé.
 

@@ -124,7 +124,7 @@ Studia dubbingowe i lektorskie oraz prasa mogą bezpłatnie otrzymać pełną Be
 
 **[Kup FrameBridge](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Cena:** Płacisz, ile chcesz: od 29 do 59 USD · strona płatności otwiera się na 59, możesz obniżyć do 29 · zakup jednorazowy
+**Cena:** 29 USD · zakup jednorazowy, należne podatki nie są wliczone
 
 Napisz na stark622@ukr.net w ciągu 14 dni od zakupu. Jeśli FrameBridge nie zainstaluje się lub nie będzie działać z Twoim Cubase albo Nuendo, otrzymasz pełny zwrot pieniędzy.
 

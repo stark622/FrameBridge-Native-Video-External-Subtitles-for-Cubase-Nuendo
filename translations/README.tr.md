@@ -124,7 +124,7 @@ Dublaj ve seslendirme stüdyoları ile basın, test için tam Beta 3’ü ücret
 
 **[FrameBridge’i satın al](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Fiyat:** Dilediğiniz fiyat: 29–59 USD · ödeme sayfası 59 ile açılır, 29’a kadar düşürebilirsiniz · tek seferlik satın alma
+**Fiyat:** 29 USD · tek seferlik satın alma, geçerli vergiler hariç
 
 Satın aldıktan sonraki 14 gün içinde stark622@ukr.net adresine yazın. FrameBridge, Cubase veya Nuendo kurulumunuza yüklenmez ya da çalışmazsa ödediğiniz tutarın tamamı iade edilir.
 

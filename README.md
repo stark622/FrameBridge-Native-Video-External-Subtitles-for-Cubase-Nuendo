@@ -124,7 +124,7 @@ Dubbing and voice-over studios, as well as press, can get the full Beta 3 free f
 
 **[Buy FrameBridge](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Pricing:** Pay what you want: US$29 to US$59 · the checkout opens at 59, you can lower it to 29 · one-time purchase
+**Pricing:** US$29 · one-time purchase, excluding applicable taxes
 
 Write to stark622@ukr.net within 14 days of purchase. If FrameBridge does not install or work with your Cubase or Nuendo, you get a full refund.
 

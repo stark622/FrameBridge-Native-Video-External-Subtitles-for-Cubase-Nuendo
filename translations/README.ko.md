@@ -124,7 +124,7 @@ FrameBridge에 내장된 동일한 FFmpeg 9.0.2로 디코딩됩니다. 보통 �
 
 **[FrameBridge 구매](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**가격:** US$29~US$59 사이에서 원하는 금액으로 결제 · 결제 페이지는 59로 열리며 29까지 낮출 수 있습니다 · 1회 구매
+**가격:** US$29(적용 세금 별도) · 1회 구매
 
 구매 후 14일 이내에 stark622@ukr.net로 메일을 보내 주세요. FrameBridge가 사용 중인 Cubase 또는 Nuendo에 설치되지 않거나 작동하지 않으면 전액 환불해 드립니다.
 

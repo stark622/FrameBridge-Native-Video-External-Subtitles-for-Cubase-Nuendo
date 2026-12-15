@@ -124,7 +124,7 @@ Synchron- und Voice-over-Studios sowie die Presse erhalten die vollständige Bet
 
 **[FrameBridge kaufen](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Preis:** Preis frei wählbar: US$29 bis US$59 · die Kasse öffnet mit 59, Sie können auf 29 senken · Einmalkauf
+**Preis:** US$29 · Einmalkauf, zzgl. anfallender Steuern
 
 Schreiben Sie innerhalb von 14 Tagen nach dem Kauf an stark622@ukr.net. Lässt sich FrameBridge mit Ihrem Cubase oder Nuendo nicht installieren oder funktioniert es nicht, erhalten Sie den vollen Kaufpreis zurück.
 

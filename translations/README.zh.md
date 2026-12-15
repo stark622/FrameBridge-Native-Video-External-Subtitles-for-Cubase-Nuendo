@@ -124,7 +124,7 @@ PGS/SUP 和 VobSub 的文字识别使用 Windows 中已安装的 OCR 语言（�
 
 **[购买 FrameBridge](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**价格：** 自定价格：US$29 至 US$59 · 付款页面默认 59，可降至 29 · 一次性购买
+**价格：** US$29（不含适用税费） · 一次性购买
 
 请在购买后 14 天内发邮件至 stark622@ukr.net。如果 FrameBridge 无法在您的 Cubase 或 Nuendo 上安装或运行，将为您全额退款。
 

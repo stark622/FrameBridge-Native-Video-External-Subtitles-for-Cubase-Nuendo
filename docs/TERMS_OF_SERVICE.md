@@ -10,7 +10,7 @@ FrameBridge Beta is Windows x64 software intended to expand native video-format 
 
 ## Purchase and delivery
 
-FrameBridge is a commercial digital download. Purchases are handled through Creem, the merchant of record, which provides checkout and purchase fulfilment. The price is a one-time **pay-what-you-want** purchase with a **US$29 minimum** and **US$59 suggested amount**; applicable taxes and the final charge are shown at checkout. The software is delivered as a downloadable ZIP archive following a successful purchase.
+FrameBridge is a commercial digital download. Purchases are handled through Creem, the merchant of record, which provides checkout and purchase fulfilment. The price is a one-time **US$29** purchase; applicable taxes and the final charge are shown at checkout. The software is delivered as a downloadable ZIP archive following a successful purchase.
 
 ## Software licence
 

@@ -124,7 +124,7 @@ Los estudios de doblaje y voz en off, así como la prensa, pueden obtener gratis
 
 **[Comprar FrameBridge](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)**
 
-**Precio:** Precio libre: de US$29 a US$59 · la página de pago se abre en 59, puede bajarlo a 29 · pago único
+**Precio:** US$29 · pago único, impuestos aplicables no incluidos
 
 Escriba a stark622@ukr.net dentro de los 14 días posteriores a la compra. Si FrameBridge no se instala o no funciona con su Cubase o Nuendo, recibirá un reembolso completo.
 
