@@ -809,11 +809,13 @@ export async function onRequestGet({ request, env }) {
   }
 
   let actionId = 0;
+  // 18.12: short cells (dates, countries, numbers) never break; longer text wraps; headers wrap between words (see the CSS)
+  const isShort = (cell) => { const s = String(cell ?? ''); return s.length <= 16 && !s.includes('://'); };
   const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1, wide = false } = {}) => {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
-        if (column !== actionsColumn) return `<td>${esc(cell)}</td>`;
+        if (column !== actionsColumn) return `<td${isShort(cell) ? ' class="nw"' : ''}>${esc(cell)}</td>`;
         const id = `visit-actions-${++actionId}`;
         return `<td><div class="visit-action-controls">${mark ? `<strong>${esc(mark.label)}</strong>` : ''}<button type="button" class="visit-action-toggle" aria-controls="${id}" aria-expanded="false" hidden>Show all clicks</button></div>` +
           `<div id="${id}" class="visit-actions visit-actions-collapsed">${esc(cell)}</div></td>`;
@@ -821,6 +823,16 @@ export async function onRequestGet({ request, env }) {
       return `<tr${mark ? ' class="mark-' + esc(mark.tone) + '"' : ''}>${cells}</tr>`;
     });
     const extra = rowHtml.slice(previewRows);
+    // 18.12: any table with a long cell (titles, links, trails) takes the full width of the summary grid by itself,
+    // so long text never squeezes into a narrow card; every site and every future table, no per-table flag needed
+    if (!wide && rows.some((row) => row.some((cell) => String(cell).length > 70))) wide = true;
+    // ...and so does a table whose estimated narrowest width (short cells on one line, headers by their longest word,
+    // long text about 14 characters) does not fit one summary card (min 300 px)
+    if (!wide) {
+      const chars = head.map((h, c) => Math.max(...String(h).split(/\s+/).map((w) => w.length),
+        ...rows.map((row) => (isShort(row[c]) ? String(row[c]).length : Math.min(String(row[c] ?? '').length, 14)))));
+      if (chars.reduce((sum, n) => sum + n * 6.5 + 24, 0) > 300) wide = true;
+    }
     return `<div class="box${wide ? ' report-wide' : ''}"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
       rows.length ? rowHtml.slice(0, previewRows).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}${
       extra.length ? `<tbody id="mate-audit-extra" hidden>${extra.join('')}</tbody>` : ''}</table>${
@@ -848,8 +860,9 @@ export async function onRequestGet({ request, env }) {
   const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''} · ${shortPeople.length} under 15 s`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
-.framebridge-report .cards .report-wide{grid-column:1/-1}
-.framebridge-report .cards :is(th,td){white-space:normal;overflow-wrap:anywhere}
+.cards .report-wide{grid-column:1/-1}
+.cards .box td{white-space:normal;overflow-wrap:anywhere}.cards .box th{white-space:normal;overflow-wrap:normal}
+.box td.nw{white-space:nowrap;overflow-wrap:normal}.box{overflow-x:auto}
 body{margin:0;padding:24px;background:#070c16;color:#e8eef8;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.tile{background:#101a2e;border:1px solid #1d2a44;border-radius:12px;padding:12px 16px;min-width:150px}
@@ -861,7 +874,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
 .mark-pronews td{background:#491d2b;color:#ffd2db}
-.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
+.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'uamax' ? " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1" : ''}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
