@@ -141,7 +141,9 @@ async function recoverPagesVisits(token, site, since, sessions, showOwner) {
         Math.abs(s.t0 - t) <= 30000 && paths.some((path) => s.pages.has(path)))) continue;
     const system = os + ' / ' + br;
     const id = JSON.stringify([t, country, network, system, paths[0]]);
-    const record = { id, t, country, network, system, from: '', interval, requests: pages.length, pages: paths };
+    const agent = first.userAgent;
+    const fakeChrome = /Chrome\//.test(agent) && (!/KHTML, like Gecko/.test(agent) || /Chrome\/\d+(\.\d+)? /.test(agent) || (/Windows NT/.test(agent) && !/Win64|WOW64/.test(agent)));
+    const record = { id, t, country, network, system, from: '', interval, requests: pages.length, pages: paths, ua_ok: !fakeChrome && !staleUA(agent) };
     candidates.push({ record, ip: first.clientIP, agent: first.userAgent });
   }
   if (!candidates.length || showOwner) return candidates.map(({ record }) => record);
@@ -726,7 +728,19 @@ export async function onRequestGet({ request, env }) {
   const recovered = [...recoveredById.values()]
     .filter((v) => v.interval > 0 && !isRequestSweep(v.pages) && (showOwner || !SITE.ownerCountries.includes(v.country)))
     .sort((a, b) => b.t - a.t);
-  summary.visits_unsure += recovered.length;
+  // 18.12 (owner): on a site whose owner traffic is left out by country (the studio), a visit only Cloudflare saw counts as a
+  // person on the evidence a FrameBridge reader without the counter needs: a normal browser, a home or mobile network
+  // (not cloud, hosting, VPN, scanner or security), only the site's own pages, and a page opened 15 s+ after the first.
+  // Everything else stays unsure. UA MAX counts the owner's own country, so there such a visit cannot be told from the
+  // owner's own and stays unsure. FrameBridge has its own Cloudflare readers (cfVisitors above), so it is left as it was.
+  const homeNetwork = (n) => !(CLOUD.test(n) || VPN.test(n) || SCANNER_NET.test(n) || SECURITY.test(n));
+  const recoveredPerson = (v) => siteKey !== 'fb' && SITE.ownerCountries.length > 0 && v.interval >= 15 && v.ua_ok !== false &&
+    v.pages.length > 0 && v.pages.every((p) => SITE.real.test(p)) && homeNetwork(v.network || '');
+  const recoveredPeople = recovered.filter(recoveredPerson);
+  const recoveredRest = recovered.filter((v) => !recoveredPerson(v));
+  summary.people_surely += recoveredPeople.length;
+  summary.people_seen_only_by_cloudflare = recoveredPeople.length;
+  summary.visits_unsure += recoveredRest.length;
   const eligibleLandings = landings.filter((row) => row.t >= since && (showOwner || !SITE.ownerCountries.includes(row.country)));
   const landingsByPlace = new Map();
   for (const row of eligibleLandings) {
@@ -759,7 +773,7 @@ export async function onRequestGet({ request, env }) {
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
       (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · unconfirmed · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
     ], marks.get(v.match)]),
-    ...(mateAudit === 'all' ? recovered.map((v) => [v.t, [kyiv(v.t).slice(5),
+    ...(mateAudit === 'all' ? recoveredRest.map((v) => [v.t, [kyiv(v.t).slice(5),
       VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
       v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
       v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no',
@@ -792,7 +806,7 @@ export async function onRequestGet({ request, env }) {
         visit_group: v.reader ? 'top' : visitGroup(v.match),
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.has(v.match) ? 'surely a person' : 'short, unconfirmed') : '' })) : null, cf_error: cfError || undefined,
       ...(markError ? { visit_marks_error: markError } : {}),
-      recovered_visits: recovered, archived_web_referrers: archivedReferrers, server_sources: serverSources, playback: videoRows,
+      recovered_visits: recovered.map((v) => ({ ...v, list: recoveredPerson(v) ? 'top (seen only by Cloudflare)' : 'bottom' })), archived_web_referrers: archivedReferrers, server_sources: serverSources, playback: videoRows,
       site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
       language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
       ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
@@ -848,6 +862,9 @@ export async function onRequestGet({ request, env }) {
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), sourceDetails(v.source, v.from || '—'),
     `${v.time} (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.steps.join(' → '),
+  ]]), ...recoveredPeople.map((v) => [v.t, [
+    kyiv(v.t).slice(5), v.country || '—', v.system, '—', sourceDetails(v.source, v.from || '—'),
+    `${v.interval} s (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.pages.join(' → ') + (v.network ? ' · ' + v.network : ''),
   ]])].sort((a, b) => b[0] - a[0]);
   const auditLinks = siteKey === 'uamax' ? Object.entries(MATE_AUDIT).map(([filter, label]) => {
     const params = new URLSearchParams({ key: url.searchParams.get('key'), site: 'uamax', days });
@@ -857,7 +874,7 @@ export async function onRequestGet({ request, env }) {
   }).join('') : '';
   const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
 
-  const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''} · ${shortPeople.length} under 15 s`;
+  const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''}${recoveredPeople.length ? ` · ${recoveredPeople.length} seen only by Cloudflare` : ''} · ${shortPeople.length} under 15 s`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
 .cards .report-wide{grid-column:1/-1}
@@ -904,7 +921,7 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}`, topRows.map((x) => x[1]), peopleHead, visitOptions(topRows))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}${recoveredPeople.length ? ' · includes visits seen only by Cloudflare (home network, real browser, next page 15 s+ later)' : ''}`, topRows.map((x) => x[1]), peopleHead, visitOptions(topRows))}
 ${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, visitOptions(shortRows))}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
