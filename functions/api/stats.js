@@ -825,7 +825,7 @@ export async function onRequestGet({ request, env }) {
   let actionId = 0;
   // 18.12: short cells (dates, countries, numbers) never break; longer text wraps; headers wrap between words (see the CSS)
   const isShort = (cell) => { const s = String(cell ?? ''); return s.length <= 16 && !s.includes('://'); };
-  const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1, wide = false } = {}) => {
+  const table = (title, rows, head, { rowMarks = [], previewRows = rows.length, actionsColumn = -1, wide = false, anchor = '' } = {}) => {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
@@ -847,7 +847,7 @@ export async function onRequestGet({ request, env }) {
         ...rows.map((row) => (isShort(row[c]) ? String(row[c]).length : Math.min(String(row[c] ?? '').length, 14)))));
       if (chars.reduce((sum, n) => sum + n * 6.5 + 24, 0) > 300) wide = true;
     }
-    return `<div class="box${wide ? ' report-wide' : ''}"><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
+    return `<div class="box${wide ? ' report-wide' : ''}"${anchor ? ` id="${anchor}"` : ''}><h2>${esc(title)}</h2><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${
       rows.length ? rowHtml.slice(0, previewRows).join('') : `<tr><td colspan="${head.length}">—</td></tr>`}${
       extra.length ? `<tbody id="mate-audit-extra" hidden>${extra.join('')}</tbody>` : ''}</table>${
       extra.length ? `<button class="mate-audit-toggle" type="button" aria-expanded="false" aria-controls="mate-audit-extra">Show ${extra.length} more</button>` : ''}</div>`;
@@ -891,7 +891,12 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
 .mark-pronews td{background:#491d2b;color:#ffd2db}
-.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
+.layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}
+html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px}
+.jump{position:fixed;left:10px;bottom:16px;z-index:50}.jump summary{list-style:none;width:44px;height:44px;border-radius:50%;background:#2ea8ff;color:#05101f;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0009;user-select:none}.jump summary::-webkit-details-marker{display:none}
+.jump-menu{position:absolute;left:0;bottom:52px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#101a2e;border:1px solid #1d2a44;border-radius:12px;box-shadow:0 6px 20px #000a;white-space:nowrap}.jump-menu a{padding:8px 12px;border-radius:8px;color:#e8eef8;text-decoration:none;font-weight:600}.jump-menu a:hover{background:#1d2a44}.jump-menu b{color:#2ea8ff;margin-left:6px}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
+<details class="jump"><summary aria-label="Jump to the visit lists" title="Jump to the visit lists">≡</summary><div class="jump-menu"><a href="#people">People — surely<b>${topRows.length}</b></a><a href="#people-short">Short visits<b>${shortRows.length}</b></a><a href="#unsure">Unsure<b>${bottomRows.length}</b></a></div></details>
+<script>document.querySelectorAll('.jump-menu a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));</script>
 <nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'uamax' ? " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1" : ''}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
@@ -921,13 +926,13 @@ ${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('s
 </div>
 <div class="layout">
 <div class="col-visits">
-${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}${recoveredPeople.length ? ' · includes visits seen only by Cloudflare (home network, real browser, next page 15 s+ later)' : ''}`, topRows.map((x) => x[1]), peopleHead, visitOptions(topRows))}
-${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, visitOptions(shortRows))}
+${table(`People — surely (newest first, Kyiv time) · 15 s+ active${siteKey === 'fb' ? ' · includes readers without the counter' : ''}${recoveredPeople.length ? ' · includes visits seen only by Cloudflare (home network, real browser, next page 15 s+ later)' : ''}`, topRows.map((x) => x[1]), peopleHead, { ...visitOptions(topRows), anchor: 'people' })}
+${table('People — surely · short visits (under 15 s, Kyiv time)', shortRows.map((x) => x[1]), peopleHead, { ...visitOptions(shortRows), anchor: 'people-short' })}
 ${(siteKey === 'fb' && !env.CF_API_TOKEN) ? '<p class="muted">Add the Pages secret CF_API_TOKEN (read-only analytics token) to add the visitors Cloudflare saw (last 31 days) to the list below.</p>' : ''}
 ${cfError ? `<p class="muted">Cloudflare error: ${esc(cfError)}</p>` : ''}
 ${markError ? `<p class="muted">Visit marks: ${esc(markError)}</p>` : ''}
 ${table(`Unsure — a person or a bot (newest first, Kyiv time; nobody from either people list${siteKey === 'fb' ? '; Cloudflare keeps 31 days' : ''})`, bottomRows.map((x) => x[1]),
-    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], visitOptions(bottomRows))}
+    ['Start', 'Seen by', 'Country', 'Network', 'System', 'On site', 'Pages / what they did', 'In this counter'], { ...visitOptions(bottomRows), anchor: 'unsure' })}
 ${cf ? `<div class="muted" style="margin-top:6px">"Cloudflare: browser" = a normal browser on a home or mobile network, nothing more is known · left out entirely: ${cf.bots} bot loads · "unknown" time = one page, reading time not recorded</div>` : ''}
 </div>
 <div class="col-summary">
