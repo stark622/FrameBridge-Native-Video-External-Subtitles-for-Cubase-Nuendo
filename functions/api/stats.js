@@ -592,7 +592,7 @@ export async function onRequestGet({ request, env }) {
     if (engaged.includes(s)) perDay[d][1]++;
     if (siteKey === 'fb' ? s.buy : s.evs.has(SITE.key)) perDay[d][2]++;
   }
-  // demo file downloads (counted from 26.11, also from direct links such as the GitHub README); the owner's are left out like his visits
+  // demo file downloads (counted from 26.11, also from direct links such as e-mails); the owner's are left out like his visits
   // link scanners (mail/messenger previews, antivirus URL checks) fetch the file several times within seconds with
   // different browser strings, or come from cloud networks: such downloads are left out
   const dlAll = results.filter((r) => r.ev === 'dl');
@@ -603,10 +603,16 @@ export async function onRequestGet({ request, env }) {
   }
   // security vendors' sandboxes (antivirus / mail gateways), Linux and phones/tablets (the demo installs only into
   // Cubase/Nuendo on Windows; on phones the site's demo buttons do not download) are scanners too
-  const dlScanner = (r) => r.bot || burst.has(r) || CLOUD.test(r.val || '') || VPN.test(r.val || '') || SECURITY.test(r.val || '')
+  const dlScanner = (r) => r.bot || burst.has(r) || CLOUD.test(r.val || '') || VPN.test(r.val || '') || SECURITY.test(r.val || '') || LINK_NET.test(r.val || '')
     || r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop';
   const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !OWNER_COUNTRIES.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
+  // 21.12 (owner): a visit whose demo click really downloaded the file shows the word "demo" in colour
+  for (const r of downloads) {
+    const s = sessions.find((x) => x.evs.has('demo_dl') && x.country === r.country && x.os === r.os && x.br === r.br && r.ts >= x.t0 - 5000 && r.ts <= x.t1 + 600000);
+    if (s) s.demoGot = true;
+  }
+  const trailText = (s) => s.trail.map((x) => (s.demoGot && /^demo_dl/.test(x) ? x.replace(/^demo_dl/, '\u27e6demo\u27e7') : x)).join(' → ');
   const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
   const mateStats = new Map();
@@ -820,7 +826,7 @@ export async function onRequestGet({ request, env }) {
     ], recMark(v)]) : []),
     ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: unconfirmed',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
-      s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
+      trailText(s) + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
     ], marks.get(s)]),
   ].sort((a, b) => b[0] - a[0]);
 
@@ -869,10 +875,11 @@ export async function onRequestGet({ request, env }) {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
-        if (column !== actionsColumn) return `<td${isShort(cell) ? ' class="nw"' : ''}>${esc(cell)}</td>`;
+        const html = (v) => esc(v).replace(/\u27e6demo\u27e7/g, '<span class="demo-got">demo ⬇ downloaded</span>');
+        if (column !== actionsColumn) return `<td${isShort(cell) ? ' class="nw"' : ''}>${html(cell)}</td>`;
         const id = `visit-actions-${++actionId}`;
         return `<td><div class="visit-action-controls">${mark ? `<strong>${esc(mark.label)}</strong>` : ''}<button type="button" class="visit-action-toggle" aria-controls="${id}" aria-expanded="false" hidden>Show all clicks</button></div>` +
-          `<div id="${id}" class="visit-actions visit-actions-collapsed">${esc(cell)}</div></td>`;
+          `<div id="${id}" class="visit-actions visit-actions-collapsed">${html(cell)}</div></td>`;
       }).join('');
       return `<tr${mark ? ' class="mark-' + esc(mark.tone) + '"' : ''}>${cells}</tr>`;
     });
@@ -896,7 +903,7 @@ export async function onRequestGet({ request, env }) {
   const peopleHead = ['Start', 'Country', 'System', 'Lang', 'From', 'Active · scroll', 'What they did'];
   const peopleRows = (visits) => visits.filter(matchesAudit).map((s) => [s.t0, [
     kyiv(s.t0).slice(5), s.country || '—', `${s.os} · ${s.br} · ${s.dev}`, s.lang, sourceDetails(s.source, s.ref || '—'),
-    `${s.time} s · ${s.scroll}%`, s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
+    `${s.time} s · ${s.scroll}%`, trailText(s) + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + (s.at ? `  [left at: ${s.at}]` : '') + (confirmedDemos.has(s) ? '  [demo load confirmed by Cloudflare]' : '') + markText(s),
   ], marks.get(s)]);
   const shortRows = peopleRows(shortPeople).reverse();
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
@@ -931,6 +938,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
 .mark-pronews td{background:#491d2b;color:#ffd2db}
+.demo-got{color:#4ade80;font-weight:700}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}
 html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px}
 .jump{position:fixed;left:10px;bottom:16px;z-index:50}.jump summary{list-style:none;width:44px;height:44px;border-radius:50%;background:#2ea8ff;color:#05101f;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0009;user-select:none}.jump summary::-webkit-details-marker{display:none}
@@ -947,7 +955,7 @@ html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px
 ${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
-<div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (GitHub README, e-mail)</span></div>
+<div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (e-mail)</span></div>
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
 <div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
