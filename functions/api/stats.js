@@ -171,11 +171,12 @@ async function recoverPagesVisits(token, site, since, sessions, showOwner) {
     const record = { id, t, country, network, system, from: '', interval, requests: pages.length, pages: paths, ua_ok: !fakeChrome && !staleUA(agent) };
     candidates.push({ record, ip: first.clientIP, agent: first.userAgent });
   }
-  if (!candidates.length || showOwner) return candidates.map(({ record }) => record);
+  const withClient = ({ record, ip, agent }) => Object.defineProperty(record, 'client', { value: JSON.stringify([ip, agent]) });
+  if (!candidates.length || showOwner) return candidates.map(withClient);
 
   // the owner's browsers (an IP + user agent that opened this report) are left out (21.12)
   const owner = await ownerPairs(token);
-  return candidates.filter((c) => !owner.has(c.ip + '\n' + c.agent)).map(({ record }) => record);
+  return candidates.filter((c) => !owner.has(c.ip + '\n' + c.agent)).map(withClient);
 }
 
 async function cfVisitors(token, sinceMs, showOwner) {
@@ -261,6 +262,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.steps = steps;
     if (v.reader && v.time === 'unknown') v.time = `${sec} s`;
     if (browserActivity.demoLoads.length) Object.defineProperty(v, 'browserActivity', { value: browserActivity });
+    Object.defineProperty(v, 'client', { value: JSON.stringify([v.ip, v.ua]) });
     delete v.ip;
     delete v.ua;
   }
@@ -333,7 +335,7 @@ function browserKey({ country, os, br, dev }) {
   return JSON.stringify([country, os, br, dev]);
 }
 
-async function getVisitPins(db, siteKey) {
+async function getVisitPins(db) { // 21.12: pins of every site are used on every site
   const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, c.client, a.sid, a.country, a.os, a.br, a.dev,
       group_concat(DISTINCT CAST(e.ts / 1000 AS INTEGER)) AS seconds
     FROM visit_marks m
@@ -341,7 +343,7 @@ async function getVisitPins(db, siteKey) {
     JOIN events a ON a.ts = m.start_ts AND a.path = m.path AND a.country = m.country AND a.ev = 'pv' AND a.sid != ''
     JOIN events e ON e.sid = a.sid AND e.ts >= a.ts AND e.ts < a.ts + 60000
       AND (CASE WHEN instr(e.path, ':') = 0 THEN 'fb' ELSE substr(e.path, 1, instr(e.path, ':') - 1) END) = m.site
-    WHERE m.site = ? GROUP BY m.start_ts, a.sid`).bind(siteKey).all();
+    GROUP BY m.start_ts, a.sid`).all();
   return results.map((r) => ({ ...r, postSeconds: r.seconds.split(',').map(Number) }));
 }
 
@@ -354,31 +356,36 @@ function corroboratedClients(visit, posts) {
     const [client] = clients;
     counts.set(client, (counts.get(client) || 0) + 1);
   }
-  return [...counts].filter(([, count]) => count >= 2).map(([client]) => client);
+  const need = Math.min(2, visit.postSeconds.size ?? visit.postSeconds.length);
+  return [...counts].filter(([, count]) => count >= need).map(([client]) => client);
 }
 
-async function markReturns(token, pins, human, marks) {
-  // Confirm new visits with two separately timed posts. Saved marks also work after their original logs expire.
+async function markReturns(token, pins, human, marks, db) {
+  // Confirm a visit by its timed posts. Saved addresses (visit_mark_clients) also work after the logs expire.
+  // 21.12 (owner): pins of every site work on every site. A later visit from the same address and browser = likely return;
+  // a visit within 2 h of a marked one from the same address with another browser = same address. Returns the pins' addresses.
   const now = Date.now();
   const oldest = Math.ceil((now - 31 * 86400000 + 600000) / 1000);
-  const hasRecentPosts = (visit) => [...visit.postSeconds].filter((second) => second >= oldest).length >= 2;
-  const active = pins.filter((p) => p.client || hasRecentPosts(p));
-  const candidates = human.filter((s) => !marks.has(s) && hasRecentPosts(s) &&
-    active.some((p) => p.start_ts < s.t0 && browserKey(p) === browserKey(s)));
-  if (!candidates.length) return;
+  const recent = (visit) => [...visit.postSeconds].filter((second) => second >= oldest);
+  const active = pins.filter((p) => p.client || recent(p).length);
+  if (!active.length) return [];
+  const pinCountries = [...new Set(active.map((p) => p.country))];
+  const candidates = human.filter((s) => !marks.has(s) && pinCountries.includes(s.country) && recent(s).length);
 
   const windows = new Map();
-  for (const visit of [...active.filter((p) => !p.client), ...candidates]) for (const second of visit.postSeconds) {
-    if (second < oldest) continue;
+  for (const visit of [...active.filter((p) => !p.client), ...candidates]) for (const second of recent(visit)) {
     const at = second * 1000;
     const day = Math.floor(at / 86400000);
     const [start, end] = windows.get(day) || [at, at + 1000];
     windows.set(day, [Math.min(start, at), Math.min(now, Math.max(end, at + 1000))]);
   }
-  const countries = [...new Set(active.map((p) => p.country))];
-  const rows = await cfQuery(token, dayParts([...windows.values()],
-    `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(countries)}`,
-    'datetime clientIP clientCountryName userAgent'));
+  const spans = [...windows.values()];
+  const filter = `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(pinCountries)}`;
+  const fields = 'datetime clientIP clientCountryName userAgent';
+  const rows = spans.length ? [
+    ...await cfQuery(token, dayParts(spans, filter, fields)), // framebridge.cc: FrameBridge, the studio, UA MAX before 14 Dec
+    ...await cfQuery(token, dayParts(spans, 'clientRequestHTTPHost:"uamax.pages.dev",' + filter, fields), true), // UA MAX since 14 Dec
+  ] : [];
   const posts = new Map();
   for (const row of rows) {
     if (!row.clientIP || !row.userAgent) continue;
@@ -393,16 +400,30 @@ async function markReturns(token, pins, human, marks) {
   const known = [];
   for (const pin of active) {
     const clients = pin.client ? [pin.client] : corroboratedClients(pin, posts);
-    if (clients.length === 1) known.push({ pin, client: clients[0] });
+    if (clients.length === 1) known.push({ pin, client: clients[0], ip: JSON.parse(clients[0])[0] });
   }
+  // keep every pin's address, so its returns are recognised after Cloudflare forgets the logs (31 days)
+  const fresh = known.filter(({ pin }) => !pin.client);
+  if (db && fresh.length) await db.batch(fresh.map(({ pin, client }) =>
+    db.prepare('INSERT OR IGNORE INTO visit_mark_clients (start_ts, client) VALUES (?, ?)').bind(pin.start_ts, client)));
   for (const s of candidates) {
     const clients = corroboratedClients(s, posts);
     if (clients.length !== 1) continue;
-    const matches = known.filter(({ pin, client }) => pin.start_ts < s.t0 && client === clients[0]);
-    if (!matches.length || new Set(matches.map(({ pin }) => pin.label)).size !== 1) continue;
-    const { pin } = matches[0];
-    marks.set(s, { tone: pin.tone, label: pin.label + ' · likely return', returning: true });
+    const mark = pinMarkFor(known, clients[0], s.t0);
+    if (mark) marks.set(s, mark);
   }
+  return known;
+}
+
+// the mark of a visit from a marked visitor's address (counter visits and visits only Cloudflare saw)
+function pinMarkFor(known, client, t) {
+  if (!client) return null;
+  const ip = JSON.parse(client)[0];
+  const same = known.filter((k) => k.client === client && k.pin.start_ts < t);
+  const near = known.filter((k) => k.ip === ip && Math.abs(k.pin.start_ts - t) <= 7200000);
+  const hit = same.length ? same : near;
+  if (!hit.length || new Set(hit.map(({ pin }) => pin.label)).size !== 1) return null;
+  return { tone: hit[0].pin.tone, label: hit[0].pin.label + (same.length ? ' · likely return' : ' · same address'), returning: true };
 }
 
 async function loadEvents(db, siteKey, since) {
@@ -688,15 +709,16 @@ export async function onRequestGet({ request, env }) {
   summary.readers_without_counter = readers.length;
 
   const marks = new Map();
-  let pins = [], markError = '';
-  if (siteKey !== 'studio' && human.length) {
-    try {
-      pins = await getVisitPins(env.DB, siteKey);
-      const byId = new Map(pins.map((p) => [p.sid, p]));
-      for (const s of human) if (byId.has(s.sid)) marks.set(s, byId.get(s.sid));
-      if (env.CF_API_TOKEN && pins.length) await markReturns(String(env.CF_API_TOKEN).trim(), pins, human, marks);
-    } catch (e) { markError = String((e && e.message) || e); }
-  }
+  let pins = [], markError = '', pinClients = [];
+  try {
+    pins = await getVisitPins(env.DB);
+    const byId = new Map(pins.map((p) => [p.sid, p]));
+    for (const s of human) if (byId.has(s.sid)) marks.set(s, byId.get(s.sid));
+    if (env.CF_API_TOKEN && pins.length) pinClients = await markReturns(String(env.CF_API_TOKEN).trim(), pins, human, marks, env.DB);
+  } catch (e) { markError = String((e && e.message) || e); }
+  // 21.12: visits only Cloudflare saw get the mark of their address too
+  if (cf) for (const v of cf.visits) { const m = pinMarkFor(pinClients, v.client, v.t); if (m) Object.defineProperty(v, 'pinMark', { value: m }); }
+  const recMark = (v) => (v.mark_tone ? { tone: v.mark_tone, label: v.visit_mark } : null);
 
   // Time separates the two people lists. A short visit also needs evidence of interaction or a confirmed mark.
   const topPeople = human.filter((s) => !s.uncertain && s.time >= 15);
@@ -726,6 +748,7 @@ export async function onRequestGet({ request, env }) {
   if (env.CF_API_TOKEN && siteKey !== 'fb') {
     try {
       const recent = await recoverPagesVisits(String(env.CF_API_TOKEN).trim(), SITE, since, sessions, showOwner);
+      for (const visit of recent) { const m = pinMarkFor(pinClients, visit.client, visit.t); if (m) { visit.visit_mark = m.label; visit.mark_tone = m.tone; } }
       const additions = [];
       for (const visit of recent) {
         if (!showOwner && !recoveredById.has(visit.id) && visit.t + PAGE_VISIT_WINDOW < Date.now()) additions.push(visit);
@@ -784,12 +807,12 @@ export async function onRequestGet({ request, env }) {
     ...cfRest.map((v) => [v.t, [kyiv(v.t).slice(5), v.k === 'vpn' ? 'VPN/server?' : 'Cloudflare: browser',
       v.country, v.net, v.sys, v.time, v.pages.length ? v.pages.join(' → ') : '—',
       (v.counter ? (v.match ? (v.match.bot ? 'yes · the counter judged it a bot' : 'yes · unconfirmed · from ' + (v.match.ref || 'direct')) : 'yes') : v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no') + markText(v.match),
-    ], marks.get(v.match)]),
+    ], marks.get(v.match) || v.pinMark]),
     ...(mateAudit === 'all' ? recoveredRest.map((v) => [v.t, [kyiv(v.t).slice(5),
       VPN.test(v.network) ? 'Cloudflare: VPN/server?' : 'Cloudflare: no counter match',
       v.country, v.network || '\u2014', v.system, v.interval + ' s between requests', v.pages.join(' \u2192 '),
       v.from ? 'no · from ' + sourceDetails(v.source, v.from) : 'no',
-    ], null]) : []),
+    ], recMark(v)]) : []),
     ...unsure.filter((s) => !shownByCf.has(s) && matchesAudit(s)).map((s) => [s.t0, [kyiv(s.t0).slice(5), 'counter: unconfirmed',
       s.country || '—', '—', `${s.os} · ${s.br} · ${s.dev}`, `${s.time} s · ${s.scroll}%`,
       s.trail.join(' → ') + (s.sees.size ? `  [saw: ${[...s.sees].join(', ')}]` : '') + markText(s), 'yes · from ' + sourceDetails(s.source, s.ref || 'direct'),
@@ -874,10 +897,10 @@ export async function onRequestGet({ request, env }) {
   const topRows = [...peopleRows(topPeople), ...readers.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.sys, (v.pages.map((x) => (x.match(/^\/([a-z]{2}(-[a-z]{2})?)\//) || [])[1]).find(Boolean) || 'en'), sourceDetails(v.source, v.from || '—'),
     `${v.time} (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.steps.join(' → '),
-  ]]), ...recoveredPeople.map((v) => [v.t, [
+  ], v.pinMark]), ...recoveredPeople.map((v) => [v.t, [
     kyiv(v.t).slice(5), v.country || '—', v.system, '—', sourceDetails(v.source, v.from || '—'),
     `${v.interval} s (Cloudflare)`, 'no click counter · Cloudflare saw: ' + v.pages.join(' → ') + (v.network ? ' · ' + v.network : ''),
-  ]])].sort((a, b) => b[0] - a[0]);
+  ], recMark(v)])].sort((a, b) => b[0] - a[0]);
   const auditLinks = siteKey === 'uamax' ? Object.entries(MATE_AUDIT).map(([filter, label]) => {
     const params = new URLSearchParams({ key: url.searchParams.get('key'), site: 'uamax', days });
     if (showOwner) params.set('owner', '1');
