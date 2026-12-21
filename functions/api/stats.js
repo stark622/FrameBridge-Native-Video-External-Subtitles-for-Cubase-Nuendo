@@ -370,7 +370,9 @@ async function markReturns(token, pins, human, marks, db) {
   const active = pins.filter((p) => p.client || recent(p).length);
   if (!active.length) return [];
   const pinCountries = [...new Set(active.map((p) => p.country))];
-  const candidates = human.filter((s) => !marks.has(s) && pinCountries.includes(s.country) && recent(s).length);
+  // only visits that can match: the same browser as a pin, or within 2 h of one (a wider set overflows Cloudflare's 10000-row answer)
+  const candidates = human.filter((s) => !marks.has(s) && recent(s).length && active.some((p) => p.country === s.country &&
+    (browserKey(p) === browserKey(s) || Math.abs(p.start_ts - s.t0) <= 7200000)));
 
   const windows = new Map();
   for (const visit of [...active.filter((p) => !p.client), ...candidates]) for (const second of recent(visit)) {
