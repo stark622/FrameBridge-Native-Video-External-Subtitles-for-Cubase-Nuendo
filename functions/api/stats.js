@@ -49,6 +49,7 @@ const SITE_START = Date.UTC(2026, 9, 29);
 const BOT_UA = /bot|spider|crawl|checker|validator|inspectiontool|google-|headless|lighthouse|preview|curl|wget|python|go-http/i;
 const CLOUD = /google|amazon|aws|microsoft|azure|akamai|oracle|alibaba|tencent|huawei/i;
 const VPN = /digitalocean|ovh|hetzner|linode|scaleway|vultr|choopa|contabo|leaseweb|ionos|hostinger|datacamp|m247|powerhouse|gsl networks|zenlayer|g-core|psychz|cdn77|packethub|tzulo|hostroyale|sondatech|clouvider|performive|quadranet|servers\.com|hosting|server|gthost|estnoc|custodian|datacent|logicweb|aviationai|mevspace/i;
+const LINK_NET = /^(microsoft corporation|meta platforms|facebook)/i; // 21.12: mail link checkers and Meta link previews (with a real browser)
 const SCANNER_NET = /censys|sprious/i; // internet scanners and proxy sellers for scrapers
 const SECURITY = /fortinet|palo alto|zscaler|proofpoint|mimecast|barracuda|cisco|forcepoint|sophos|trend micro|kaspersky|\beset\b|bitdefender|check point|symantec|broadcom|mcafee|trellix|netskope|avast|gen digital|virustotal|cofense|abnormal security/i;
 
@@ -164,6 +165,7 @@ async function recoverPagesVisits(token, site, since, sessions, showOwner) {
     const paths = [...new Set(pages.map((hit) => hit.clientRequestPath))];
     if (sessions.some((s) => !s.bot && s.country === country && s.os === os && s.br === br &&
         Math.abs(s.t0 - t) <= 30000 && paths.some((path) => s.pages.has(path)))) continue;
+    if (LINK_NET.test(network) && paths.length <= 1 && interval <= 15) continue; // a link check, not a reader (21.12)
     const system = os + ' / ' + br;
     const id = JSON.stringify([t, country, network, system, paths[0]]);
     const agent = first.userAgent;
@@ -229,7 +231,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.time = pages.length <= 1 && !counter && sec < 60 ? 'unknown' : sec < 60 ? `${sec} s` : `${Math.round(sec / 60)} min`;
     v.pages = pages;
     const langs = new Set(pages.filter((x) => /^\/[a-z]{2}(-[a-z]{2})?\/$/.test(x) || x === '/'));
-    v.crawler = isRequestSweep(pages);
+    v.crawler = isRequestSweep(pages) || (LINK_NET.test(v.net || '') && new Set(pages).size <= 1 && sec <= 15); // + link checks (21.12)
     if (v.k === 'human' && (langs.size >= 5 || pages.length > 12)) v.k = 'uncertain';
     v.counter = counter;
     v.owner = !showOwner && Boolean(v.ua) && (ownerSet.has(v.ip + '\n' + v.ua) || mine.some((q) => q.clientRequestPath === '/api/stats' &&
@@ -553,7 +555,8 @@ export async function onRequestGet({ request, env }) {
   for (const s of sessions) {
     const realPage = [...s.pages].some((path) => SITE.real.test(path));
     const weakAgent = s.bot === 2;
-    s.bot = s.bot === 1 || isRequestSweep([...s.pages]);
+    const linkNet = s.bot === 3; // Microsoft / Meta network (e.js, 21.12): a one-page visit of a few seconds without clicks is a link check
+    s.bot = s.bot === 1 || isRequestSweep([...s.pages]) || (linkNet && s.pages.size <= 1 && s.time <= 15 && !s.acts && !s.input);
     s.nonPage = !realPage && !s.input && !s.acts && !s.ref;
     s.uncertain = !realPage || (!s.input && (weakAgent || (!s.acts &&
       (s.time < 4 || (s.time <= 6 && s.sees.size >= 5)))));

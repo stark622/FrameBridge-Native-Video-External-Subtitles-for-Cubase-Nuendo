@@ -48,6 +48,9 @@ export async function onRequestPost({ request, env }) {
   if (!events.length) return new Response(null, { status: 204 });
 
   const u = parseUA(request.headers.get('user-agent') || '');
+  // 21.12 (owner): mail link checkers (Microsoft) and Meta's link previews open pages in a real browser from their own networks.
+  // Stored as bot 3; the report drops such a visit when it is one page of a few seconds without clicks.
+  const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(String(request.cf?.asOrganization || ''));
   const country = (request.cf && request.cf.country) || '';
   const sid = clip(b.s, 16), path = site ? site + ':' + clip(b.p, 70) : clip(b.p, 80), lang = clip(b.l, 10);
   const now = Date.now();
@@ -57,7 +60,7 @@ export async function onRequestPost({ request, env }) {
   const rows = events.map((x) => {
     const ev = clip(x && x[0], 20), val = clip(x && x[1], 120);
     return [now, sid, path, lang, ev, ev === 'pv' ? (source ? JSON.stringify(source) : '') : val,
-      u.os, u.br, u.dev, country, ev === 'pv' ? source?.ref || val : actionDestination(ev, x?.[2]), u.bot];
+      u.os, u.br, u.dev, country, ev === 'pv' ? source?.ref || val : actionDestination(ev, x?.[2]), u.bot || (linkCheck ? 3 : 0)];
   });
   await recordEvents(env.DB, site || 'fb', b.delivery, rows);
   return new Response(null, { status: 204, headers: h });
