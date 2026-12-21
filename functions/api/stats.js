@@ -93,6 +93,31 @@ function isRequestSweep(paths) {
 const PAGES_ANALYTICS_START = Date.UTC(2026, 11, 14, 15, 56, 55);
 const PAGE_VISIT_WINDOW = 2 * 3600000;
 
+// 21.12 (owner): the owner's own traffic and his assistant's test runs must not show anywhere. Owner = an IP together with the
+// same user agent that opened this report (status 200) while Cloudflare still keeps the request log (31 days): his PC and phone,
+// his VPN, scripts on his PC. Not the IP alone: a mobile network shares one address between many people (CGNAT).
+let ownerPairsCache = null;
+async function ownerPairs(token) {
+  const now = Date.now();
+  if (ownerPairsCache && now - ownerPairsCache.at < 600000) return ownerPairsCache.pairs;
+  const days = [];
+  for (let t = now - 31 * 86400000 + 600000; t < now;) {
+    const end = Math.min((Math.floor(t / 86400000) + 1) * 86400000, now);
+    days.push([t, end]);
+    t = end;
+  }
+  const pairs = new Set();
+  for (let i = 0; i < days.length; i += 7) {
+    const parts = days.slice(i, i + 7).map(([a, b], j) => `p${j}:httpRequestsAdaptiveGroups(limit:5000,filter:{datetime_geq:"${new Date(a).toISOString()}",datetime_lt:"${new Date(b).toISOString()}",clientRequestHTTPHost:"framebridge.cc",clientRequestPath:"/api/stats",edgeResponseStatus:200}){dimensions{clientIP userAgent}}`);
+    for (const row of await cfQuery(token, parts, true)) {
+      const d = row.dimensions || {};
+      if (d.clientIP && d.userAgent) pairs.add(d.clientIP + '\n' + d.userAgent);
+    }
+  }
+  ownerPairsCache = { at: now, pairs };
+  return pairs;
+}
+
 async function recoverPagesVisits(token, site, since, sessions, showOwner) {
   const now = Date.now();
   const earliest = Math.max(PAGES_ANALYTICS_START, since - PAGE_VISIT_WINDOW, now - 31 * 86400000 + 600000);
@@ -148,23 +173,9 @@ async function recoverPagesVisits(token, site, since, sessions, showOwner) {
   }
   if (!candidates.length || showOwner) return candidates.map(({ record }) => record);
 
-  // A matching browser that was opening the authenticated report is a confirmed owner test.
-  const byDay = new Map();
-  for (const c of candidates) {
-    for (const t of [c.record.t - 10000, c.record.t + 10000]) {
-      if (t >= now) continue;
-      const day = Math.floor(t / 86400000) * 86400000;
-      if (!byDay.has(day)) byDay.set(day, new Set());
-      byDay.get(day).add(c.ip);
-    }
-  }
-  const parts = [...byDay].map(([day, ips], i) => 'o' + i + ':httpRequestsAdaptive(limit:10000,filter:{datetime_geq:' +
-    JSON.stringify(new Date(Math.max(day, earliest)).toISOString()) + ',datetime_lt:' + JSON.stringify(new Date(Math.min(day + 86400000, now)).toISOString()) +
-    ',clientRequestHTTPHost:"framebridge.cc",clientRequestPath:"/api/stats",edgeResponseStatus:200,clientIP_in:' +
-    JSON.stringify([...ips]) + '}){datetime clientIP userAgent}');
-  const privateHits = await cfQuery(token, parts, true);
-  return candidates.filter((c) => !privateHits.some((hit) => hit.clientIP === c.ip && hit.userAgent === c.agent &&
-    Math.abs(Date.parse(hit.datetime) - c.record.t) <= 10000)).map(({ record }) => record);
+  // the owner's browsers (an IP + user agent that opened this report) are left out (21.12)
+  const owner = await ownerPairs(token);
+  return candidates.filter((c) => !owner.has(c.ip + '\n' + c.agent)).map(({ record }) => record);
 }
 
 async function cfVisitors(token, sinceMs, showOwner) {
@@ -202,6 +213,7 @@ async function cfVisitors(token, sinceMs, showOwner) {
   }
   const parts = Object.entries(byDay).map(([d, ips], i) => `p${i}:httpRequestsAdaptive(limit:10000,filter:{datetime_geq:"${new Date(+d).toISOString()}",datetime_lt:"${new Date(Math.min(+d + 86400000, now)).toISOString()}",clientIP_in:${JSON.stringify([...ips])},OR:[{edgeResponseContentTypeName:"html"},{clientRequestPath:"/api/e"},{clientRequestPath:"/t.js"},{clientRequestPath_like:"/img/clip/%.mp4"},{clientRequestPath_like:"/vendor/%"}]}){datetime clientIP clientRequestPath edgeResponseStatus edgeResponseContentTypeName userAgent}`);
   const req = await cfQuery(token, parts);
+  const ownerSet = showOwner ? new Set() : await ownerPairs(token);
   for (const v of visits) {
     const mine = req.filter((q) => q.clientIP === v.ip && Date.parse(q.datetime) >= v.t - 600000 && Date.parse(q.datetime) < v.t + 7200000);
     const pages = [];
@@ -219,8 +231,8 @@ async function cfVisitors(token, sinceMs, showOwner) {
     v.crawler = isRequestSweep(pages);
     if (v.k === 'human' && (langs.size >= 5 || pages.length > 12)) v.k = 'uncertain';
     v.counter = counter;
-    v.owner = !showOwner && Boolean(v.ua) && mine.some((q) => q.clientRequestPath === '/api/stats' &&
-      q.edgeResponseStatus === 200 && q.userAgent === v.ua && Math.abs(Date.parse(q.datetime) - v.t) <= 10000);
+    v.owner = !showOwner && Boolean(v.ua) && (ownerSet.has(v.ip + '\n' + v.ua) || mine.some((q) => q.clientRequestPath === '/api/stats' &&
+      q.edgeResponseStatus === 200 && q.userAgent === v.ua && Math.abs(Date.parse(q.datetime) - v.t) <= 10000));
     // 06.12: the counter can be blocked by browser settings or extensions;
     // such a visit is still a reader when the page script loaded (real browser, home network) and 15 s+ later the visitor
     // played a demo clip (it loads only when scrolled to), used the file check or opened a page again
