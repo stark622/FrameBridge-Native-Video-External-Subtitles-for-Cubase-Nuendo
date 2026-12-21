@@ -338,11 +338,13 @@ function browserKey({ country, os, br, dev }) {
 }
 
 async function getVisitPins(db) { // 21.12: pins of every site are used on every site
+  // CROSS JOIN keeps the order: the few marks first, then their events by index (events_ts, events_sid_ts).
+  // In the other order SQLite scanned every event: 260 000 rows read per report, the D1 free limit is 5 000 000 a day (21.12).
   const { results } = await db.prepare(`SELECT m.label, m.tone, m.confirmed_human, m.start_ts, c.client, a.sid, a.country, a.os, a.br, a.dev,
       group_concat(DISTINCT CAST(e.ts / 1000 AS INTEGER)) AS seconds
     FROM visit_marks m
+    CROSS JOIN events a ON a.ts = m.start_ts AND a.path = m.path AND a.country = m.country AND a.ev = 'pv' AND a.sid != ''
     LEFT JOIN visit_mark_clients c ON c.start_ts = m.start_ts
-    JOIN events a ON a.ts = m.start_ts AND a.path = m.path AND a.country = m.country AND a.ev = 'pv' AND a.sid != ''
     JOIN events e ON e.sid = a.sid AND e.ts >= a.ts AND e.ts < a.ts + 60000
       AND (CASE WHEN instr(e.path, ':') = 0 THEN 'fb' ELSE substr(e.path, 1, instr(e.path, ':') - 1) END) = m.site
     GROUP BY m.start_ts, a.sid`).all();
