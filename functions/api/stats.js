@@ -50,7 +50,9 @@ const BOT_UA = /bot|spider|crawl|checker|validator|inspectiontool|google-|headle
 const CLOUD = /google|amazon|aws|microsoft|azure|akamai|oracle|alibaba|tencent|huawei/i;
 const VPN = /digitalocean|ovh|hetzner|linode|scaleway|vultr|choopa|contabo|leaseweb|ionos|hostinger|datacamp|m247|powerhouse|gsl networks|zenlayer|g-core|psychz|cdn77|packethub|tzulo|hostroyale|sondatech|clouvider|performive|quadranet|servers\.com|hosting|server|gthost|estnoc|custodian|datacent|logicweb|aviationai|mevspace/i;
 const LINK_NET = /^(microsoft corporation|meta platforms|facebook)/i; // 21.12: mail link checkers and Meta link previews (with a real browser)
-const SCANNER_NET = /censys|sprious/i; // internet scanners and proxy sellers for scrapers
+const SCANNER_NET = /censys|sprious/i;
+// 22.12 (owner): sites that wrote about FrameBridge — a reader who came from their article is a person when the rest agrees
+const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com)$/i; // internet scanners and proxy sellers for scrapers
 const SECURITY = /fortinet|palo alto|zscaler|proofpoint|mimecast|barracuda|cisco|forcepoint|sophos|trend micro|kaspersky|\beset\b|bitdefender|check point|symantec|broadcom|mcafee|trellix|netskope|avast|gen digital|virustotal|cofense|abnormal security/i;
 
 async function cfQuery(token, parts, account = false) {
@@ -781,8 +783,16 @@ async function buildReport({ request, env }) {
   const recMark = (v) => (v.mark_tone ? { tone: v.mark_tone, label: v.visit_mark } : null);
 
   // Time separates the two people lists. A short visit also needs evidence of interaction or a confirmed mark.
-  const topPeople = human.filter((s) => !s.uncertain && s.time >= 15);
+  // 22.12 (owner): a visit that came from a press article, whose network Cloudflare shows as a home or mobile provider (not a
+  // cloud, hosting, VPN, scanner or security network) with an ordinary browser, is a person even when it is short
+  if (cf) for (const s of human) {
+    if (!PRESS.test(s.ref || '')) continue;
+    s.pressReader = cf.visits.some((v) => v.country === s.country && Math.abs(v.t - s.t0) <= 600000 && v.k === 'human' &&
+      !CLOUD.test(v.net || '') && !VPN.test(v.net || '') && !SCANNER_NET.test(v.net || '') && !SECURITY.test(v.net || ''));
+  }
+  const topPeople = human.filter((s) => (!s.uncertain || s.pressReader) && s.time >= 15);
   const shortPeople = human.filter((s) => {
+    if (s.pressReader && s.time < 15) return true;
     if (s.time >= 15) return false;
     const mark = marks.get(s);
     return s.input || confirmedDemos.has(s) || (mark && !mark.returning && (mark.confirmed_human || engaged.includes(s))) ||
