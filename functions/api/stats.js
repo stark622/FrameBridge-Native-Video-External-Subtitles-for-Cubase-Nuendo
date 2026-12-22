@@ -657,7 +657,11 @@ async function buildReport({ request, env }) {
     const s = sessions.find((x) => x.evs.has('demo_dl') && x.country === r.country && x.os === r.os && x.br === r.br && r.ts >= x.t0 - 5000 && r.ts <= x.t1 + 600000);
     if (s) s.demoGot = true;
   }
-  const trailText = (s) => s.trail.map((x) => (s.demoGot && /^demo_dl/.test(x) ? x.replace(/^demo_dl/, '\u27e6demo\u27e7') : x)).join(' → ');
+  // 22.12 (owner): the site's main action (FrameBridge: buy, UA MAX: opening a release in Telegram, studio: contact) in colour too
+  const keyEv = siteKey === 'fb' ? 'buy' : SITE.key;
+  const keyRe = new RegExp('^' + keyEv + '(?=:|$| )');
+  const trailText = (s) => s.trail.map((x) => (s.demoGot && /^demo_dl/.test(x) ? x.replace(/^demo_dl/, '\u27e6demo\u27e7')
+    : keyRe.test(x) ? x.replace(keyRe, '\u27e6key:' + keyEv + '\u27e7') : x)).join(' → ');
   const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
   const mateStats = new Map();
@@ -920,7 +924,8 @@ async function buildReport({ request, env }) {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
-        const html = (v) => esc(v).replace(/\u27e6demo\u27e7/g, '<span class="demo-got">demo ⬇ downloaded</span>');
+        const html = (v) => esc(v).replace(/\u27e6demo\u27e7/g, '<span class="demo-got">demo ⬇ downloaded</span>')
+          .replace(/\u27e6key:([a-z_]+)\u27e7/g, '<span class="key-hit">$1</span>');
         if (column !== actionsColumn) return `<td${isShort(cell) ? ' class="nw"' : ''}>${html(cell)}</td>`;
         const id = `visit-actions-${++actionId}`;
         return `<td><div class="visit-action-controls">${mark ? `<strong>${esc(mark.label)}</strong>` : ''}<button type="button" class="visit-action-toggle" aria-controls="${id}" aria-expanded="false" hidden>Show all clicks</button></div>` +
@@ -978,12 +983,12 @@ h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}.muted{color:#9fb0c8}
 .tile b{display:block;font-size:26px}table{border-collapse:collapse;background:#101a2e;border:1px solid #1d2a44;border-radius:10px;min-width:320px}
 th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-align:top}th{color:#9fb0c8;font-weight:600}
 .mate-audit{grid-column:1/-1}.mate-audit .sites{flex-wrap:wrap;margin:4px 0 14px}.mate-audit .sites a{padding:5px 10px;font-size:13px}
-.mate-audit-toggle,.visit-action-toggle{padding:5px 10px;border:1px solid #1d2a44;border-radius:8px;background:#101a2e;color:#e8eef8;font:inherit;cursor:pointer}
+.mate-audit-toggle,.visit-action-toggle{padding:5px 10px;border:1px solid #4d7fd1;border-radius:8px;background:#24406e;color:#fff;font:inherit;font-weight:600;cursor:pointer}.visit-action-toggle:hover{background:#2f5591;border-color:#7cc4ff}
 .mate-audit-toggle{margin-top:8px}.visit-action-toggle{margin-bottom:4px}.visit-action-controls{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.visit-actions{overflow-wrap:anywhere}.visit-actions-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
 .mark-pronews td{background:#491d2b;color:#ffd2db}
-.demo-got{color:#4ade80;font-weight:700}
+.demo-got{color:#4ade80;font-weight:700}.key-hit{color:#fbbf24;font-weight:700}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}
 html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px}
 .jump{position:fixed;left:10px;bottom:16px;z-index:50}.jump summary{list-style:none;width:44px;height:44px;border-radius:50%;background:#2ea8ff;color:#05101f;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0009;user-select:none}.jump summary::-webkit-details-marker{display:none}
