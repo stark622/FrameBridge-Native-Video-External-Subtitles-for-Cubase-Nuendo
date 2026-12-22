@@ -16,7 +16,7 @@ export async function tg(env, method, body) {
 
 function card(m, note) {
   const lines = [
-    `<b>${KIND[m.type] || 'Сообщение'} #${m.id}</b> — ${m.status === 'approved' ? 'опубликован' : 'ждёт одобрения'}`,
+    `<b>Комментарий FrameBridge</b> · ${KIND[m.type] || 'Сообщение'} #${m.id} — ${m.status === 'approved' ? 'опубликован' : 'ждёт одобрения'}`, // 22.12: which site (owner)
     `<b>${esc(m.name)}</b>${m.email ? ' · ' + esc(m.email) : ''}${m.website ? '\n' + esc(m.website) : ''}`,
     '',
     esc(m.message),
