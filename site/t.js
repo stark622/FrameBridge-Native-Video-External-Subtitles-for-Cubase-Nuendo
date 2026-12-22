@@ -67,17 +67,40 @@
   var timer = null;
 
 
-  function deliver(body, delivery, attempt) {
+  // 22.12.2026 (owner): a batch the server did not take (its database down, no network) waits in this browser and goes
+  // again on the next page, with its own time; the server ignores a delivery id it already has, so nothing is counted twice
+  var WAITING = 'fb-retry', KEEP_MS = 3 * 86400000;
+  function keep(body, at) {
+    try {
+      var list = JSON.parse(localStorage.getItem(WAITING) || '[]').filter(function (x) { return Date.now() - x.t < KEEP_MS; });
+      list.push({ t: at, b: body });
+      localStorage.setItem(WAITING, JSON.stringify(list.slice(-30)));
+    } catch (e) {}
+  }
+  function deliver(body, delivery, attempt, at) {
+    at = at || Date.now();
     try {
       fetch(END, { method: 'POST', mode: 'cors', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true })
         .then(function (response) {
           if (response.status === 429 || response.status >= 500) throw new Error('Statistics delivery failed');
         })
         .catch(function () {
-          if (delivery && attempt < 2) setTimeout(function () { deliver(body, delivery, attempt + 1); }, 600 * (attempt + 1));
+          if (delivery && attempt < 2) setTimeout(function () { deliver(body, delivery, attempt + 1, at); }, 600 * (attempt + 1));
+          else if (delivery) keep(body, at);
         });
     } catch (e) {}
   }
+  try {
+    var waiting = JSON.parse(localStorage.getItem(WAITING) || '[]');
+    if (waiting.length) {
+      localStorage.removeItem(WAITING);
+      waiting.forEach(function (x) {
+        if (Date.now() - x.t >= KEEP_MS) return;
+        var p = JSON.parse(x.b); p.retry = 1; p.at = x.t;
+        deliver(JSON.stringify(p), p.delivery, 2, x.t);
+      });
+    }
+  } catch (e) {}
 
   function send(final) {
     while (queue.length) {

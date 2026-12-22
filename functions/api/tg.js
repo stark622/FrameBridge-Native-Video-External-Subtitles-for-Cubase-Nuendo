@@ -34,6 +34,14 @@ function buttons(m) {
   return { inline_keyboard: [row] };
 }
 
+// 22.12.2026: D1 was unavailable (daily free limit), so the message is not in the database: the whole text goes to the owner
+export async function notifyUnsaved(env, m) {
+  if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return false;
+  const r = await tg(env, 'sendMessage', { chat_id: env.TG_CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: true,
+    text: card({ ...m, id: '—', status: 'pending' }, 'База сайта была недоступна (дневной лимит D1): на сайте это НЕ сохранено — текст целиком здесь.') });
+  return Boolean(r && r.ok);
+}
+
 // called by community.js after a visitor sends a review or question
 export async function notifyNew(env, id) {
   if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID || !env.DB) return;

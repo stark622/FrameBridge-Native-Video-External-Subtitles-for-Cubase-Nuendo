@@ -1,4 +1,7 @@
-import { notifyNew } from './tg.js';
+import { notifyNew, notifyUnsaved } from './tg.js';
+
+// 22.12.2026 (owner): the last good list, kept in this data centre's cache, is shown when D1 is unavailable
+const COPY = 'https://framebridge.cc/__copy/community';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -95,15 +98,25 @@ async function verifyTurnstile(token, request, env) {
   }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ env, waitUntil }) {
   if (!env.DB) return json({ error: 'storage_unavailable' }, 503);
-  await ensureCommunityTables(env.DB);
-  const { results } = await env.DB.prepare(`SELECT id, type, name, website, message, reply, created_at, replied_at
-    FROM community_messages WHERE status = 'approved' ORDER BY approved_at DESC, id DESC LIMIT 100`).all();
-  return json({
-    messages: results || [],
-    turnstileSiteKey: clip(env.TURNSTILE_SITE_KEY, 128),
-  }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
+  const turnstileSiteKey = clip(env.TURNSTILE_SITE_KEY, 128);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  try {
+    await ensureCommunityTables(env.DB);
+    const { results } = await env.DB.prepare(`SELECT id, type, name, website, message, reply, created_at, replied_at
+      FROM community_messages WHERE status = 'approved' ORDER BY approved_at DESC, id DESC LIMIT 100`).all();
+    const messages = results || [];
+    if (cache) {
+      const kept = cache.put(COPY, new Response(JSON.stringify(messages), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=2592000' } }));
+      if (typeof waitUntil === 'function') waitUntil(kept.catch(() => {})); else await kept.catch(() => {});
+    }
+    return json({ messages, turnstileSiteKey }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
+  } catch (error) {
+    const hit = cache ? await cache.match(COPY).catch(() => null) : null;
+    const messages = hit ? await hit.json().catch(() => []) : [];
+    return json({ messages, turnstileSiteKey }, 200);
+  }
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -125,18 +138,24 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const rateSecret = clip(env.COMMENTS_RATE_SALT || env.COMMENTS_ADMIN_KEY, 256);
   if (!rateSecret) return json({ error: 'configuration_required' }, 503);
-  await ensureCommunityTables(env.DB);
   const turnstile = await verifyTurnstile(clip(body && body.turnstile, 2048), request, env);
   if (!turnstile.configured) return json({ error: 'configuration_required' }, 503);
   if (!turnstile.success) return json({ error: 'antispam_failed' }, 400);
 
   const fp = await fingerprint(request, rateSecret);
   const now = Date.now();
-  if (await limited(env.DB, fp, now)) return json({ error: 'rate_limited' }, 429, { 'Retry-After': '3600' });
-
-  const inserted = await env.DB.prepare(`INSERT INTO community_messages
-    (created_at, updated_at, type, name, email, website, message, status, reply, fingerprint)
-    VALUES(?,?,?,?,?,?,?,'pending','',?)`).bind(now, now, type, name, email, website, message, fp).run();
+  let inserted;
+  try {
+    await ensureCommunityTables(env.DB);
+    if (await limited(env.DB, fp, now)) return json({ error: 'rate_limited' }, 429, { 'Retry-After': '3600' });
+    inserted = await env.DB.prepare(`INSERT INTO community_messages
+      (created_at, updated_at, type, name, email, website, message, status, reply, fingerprint)
+      VALUES(?,?,?,?,?,?,?,'pending','',?)`).bind(now, now, type, name, email, website, message, fp).run();
+  } catch (error) {
+    // D1 unavailable: the owner gets the whole text in Telegram, the visitor sees "sent, waiting for approval" as usual
+    if (await notifyUnsaved(env, { type, name, email, website, message }).catch(() => false)) return json({ ok: true, status: 'pending' }, 202);
+    throw error;
+  }
   // the owner gets it in Telegram with publish / reply / delete buttons (functions/api/tg.js); never delays the visitor
   const id = inserted && inserted.meta && inserted.meta.last_row_id;
   if (id && typeof waitUntil === 'function') waitUntil(notifyNew(env, id).catch(() => {}));

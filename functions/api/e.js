@@ -53,7 +53,9 @@ export async function onRequestPost({ request, env }) {
   const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(String(request.cf?.asOrganization || ''));
   const country = (request.cf && request.cf.country) || '';
   const sid = clip(b.s, 16), path = site ? site + ':' + clip(b.p, 70) : clip(b.p, 80), lang = clip(b.l, 10);
-  const now = Date.now();
+  // 22.12.2026: a batch resent by the browser after a failed delivery keeps the time it was first sent (at most 3 days back)
+  const t = Date.now(), at = Number(b.at);
+  const now = b.retry === 1 && at > t - 3 * 86400000 && at < t ? Math.floor(at) : t;
 
   await ensureTable(env.DB);
   const source = pageSourceForPost(SOURCE_HOSTS[site || 'fb'], b.source);

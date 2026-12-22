@@ -456,7 +456,50 @@ async function loadEvents(db, siteKey, since) {
   }
 }
 
-export async function onRequestGet({ request, env }) {
+// 22.12.2026 (owner): opening the report again within 10 minutes gives the same copy (Cache API of this data centre) instead
+// of reading the whole D1 again (the free plan allows 5 000 000 rows read a day; 21.12 repeated checks used it up).
+// The copy belongs to the exact address with its key; &fresh=1 builds the report anew.
+const REPORT_TTL_S = 600;
+async function sha256Hex(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+export async function onRequestGet(context) {
+  const url = new URL(context.request.url);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  if (!cache) return buildReport(context);
+  const params = [...url.searchParams].filter(([k]) => k !== 'fresh').sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]));
+  const cacheKey = 'https://framebridge.cc/__copy/report/' + await sha256Hex(params.map(([k, v]) => k + '=' + v).join('&'));
+  if (url.searchParams.get('fresh') !== '1') {
+    const hit = await cache.match(cacheKey).catch(() => null);
+    if (hit) return reportCopy(hit, url);
+  }
+  const res = await buildReport(context);
+  if (res.status === 200) {
+    const copy = new Response(res.clone().body, { status: 200, headers: res.headers });
+    copy.headers.set('Cache-Control', 'max-age=' + REPORT_TTL_S);
+    copy.headers.set('X-Report-Built', String(Date.now()));
+    const kept = cache.put(cacheKey, copy);
+    if (typeof context.waitUntil === 'function') context.waitUntil(kept.catch(() => {})); else await kept.catch(() => {});
+  }
+  return res;
+}
+async function reportCopy(hit, url) {
+  const headers = new Headers(hit.headers);
+  headers.set('Cache-Control', 'no-store');
+  headers.set('X-Report-Cache', 'copy');
+  if (!(headers.get('content-type') || '').includes('text/html')) return new Response(hit.body, { status: 200, headers });
+  const fresh = new URL(url);
+  fresh.searchParams.set('fresh', '1');
+  const ago = Math.max(0, Math.round((Date.now() - (Number(hit.headers.get('X-Report-Built')) || Date.now())) / 60000));
+  const note = `<div style="position:sticky;top:0;z-index:50;background:#1d2a44;color:#e8eef8;padding:6px 14px;font:14px/1.4 system-ui,sans-serif">` +
+    `Copy of the report built ${ago} min ago (kept 10 min, so opening it again does not read the database) · ` +
+    `<a style="color:#7cc4ff" href="${esc(fresh.pathname + fresh.search + fresh.hash)}">build it fresh</a></div>`;
+  const html = (await hit.text()).replace(/<body[^>]*>/, (m) => m + note);
+  return new Response(html, { status: 200, headers });
+}
+
+async function buildReport({ request, env }) {
   const url = new URL(request.url);
   const statsKey = String(env.STATS_KEY || '').trim(); // tolerate a space or newline pasted into the secret
   if (!statsKey || (url.searchParams.get('key') || '').trim() !== statsKey) {
