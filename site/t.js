@@ -208,6 +208,10 @@
       if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) { if (!a.parentNode.classList.contains('open')) record('demo_phone', place); }
       else record('demo_dl', place);
     }
+    else if ((h === '#formats' || h === '#fmt-scripts') && a.closest('.demo')) { // "and others" under a clip (25 Dec): which clip
+      var shown = a.closest('.demo').querySelector('video');
+      record('to_formats', shown ? (shown.getAttribute('src') || '').replace(/^.*\/|\.mp4.*$/g, '') : '');
+    }
     else if (h === '#check') record('to_check', a.classList.contains('hero-check') ? 'hero' : a.closest('.tabbar') ? 'tabbar' : a.closest('#faq') ? 'faq' : 'menu');
     else if (h === '#community' || /\/#community$/.test(h)) record('to_community', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
     else if (h === '#contact' || /\/#contact$/.test(h)) record('to_contact', a.closest('.site-header') ? 'header' : a.closest('.site-footer') ? 'footer' : 'page');
