@@ -335,13 +335,13 @@
           <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
           <div class="form-row">
             <label>メッセージの種類<select name="type"><option value="review">レビュー</option><option value="question">質問</option></select></label>
-            <label>名前<input name="name" maxlength="80" required></label>
+            <label>名前<input name="name" minlength="2" maxlength="80" required></label>
           </div>
           <div class="form-row">
             <label>メール（任意）<input name="email" type="email" maxlength="160"></label>
             <label>仕事用ウェブサイト（任意）<input name="website" type="url" maxlength="240" placeholder="https://"></label>
           </div>
-          <label>メッセージ<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <label>メッセージ<textarea name="message" rows="4" minlength="10" maxlength="3000" required></textarea></label>
           <p class="fine">メールは返信のためだけに使用され、公開されません。名前、仕事用ウェブサイト、メッセージは承認後に公開される場合があります。</p>
           <div class="turnstile-box"></div>
           <button class="btn btn-primary" type="submit" disabled>承認待ちとして送信</button>
@@ -557,7 +557,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=4" defer></script>
+<script src="/community.js?v=5" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
   <script>
   (function () {

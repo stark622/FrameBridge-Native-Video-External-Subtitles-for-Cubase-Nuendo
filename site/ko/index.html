@@ -335,13 +335,13 @@
           <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
           <div class="form-row">
             <label>메시지 유형<select name="type"><option value="review">후기</option><option value="question">질문</option></select></label>
-            <label>이름<input name="name" maxlength="80" required></label>
+            <label>이름<input name="name" minlength="2" maxlength="80" required></label>
           </div>
           <div class="form-row">
             <label>이메일(선택 사항)<input name="email" type="email" maxlength="160"></label>
             <label>업무용 웹사이트(선택 사항)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
           </div>
-          <label>메시지<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <label>메시지<textarea name="message" rows="4" minlength="10" maxlength="3000" required></textarea></label>
           <p class="fine">이메일은 답변에만 사용되며 공개되지 않습니다. 이름, 업무용 웹사이트 및 메시지는 승인 후 공개될 수 있습니다.</p>
           <div class="turnstile-box"></div>
           <button class="btn btn-primary" type="submit" disabled>승인 요청 보내기</button>
@@ -557,7 +557,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=4" defer></script>
+<script src="/community.js?v=5" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
   <script>
   (function () {

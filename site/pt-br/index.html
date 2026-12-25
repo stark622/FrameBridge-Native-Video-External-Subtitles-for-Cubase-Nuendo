@@ -335,13 +335,13 @@
           <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
           <div class="form-row">
             <label>Tipo de mensagem<select name="type"><option value="review">Avaliação</option><option value="question">Pergunta</option></select></label>
-            <label>Nome<input name="name" maxlength="80" required></label>
+            <label>Nome<input name="name" minlength="2" maxlength="80" required></label>
           </div>
           <div class="form-row">
             <label>E-mail (opcional)<input name="email" type="email" maxlength="160"></label>
             <label>Site profissional (opcional)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
           </div>
-          <label>Mensagem<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <label>Mensagem<textarea name="message" rows="4" minlength="10" maxlength="3000" required></textarea></label>
           <p class="fine">Seu e-mail é usado apenas para responder e nunca é publicado. Seu nome, site profissional e mensagem podem ser publicados após aprovação.</p>
           <div class="turnstile-box"></div>
           <button class="btn btn-primary" type="submit" disabled>Enviar para aprovação</button>
@@ -557,7 +557,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=4" defer></script>
+<script src="/community.js?v=5" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
   <script>
   (function () {

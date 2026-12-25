@@ -335,13 +335,13 @@
           <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
           <div class="form-row">
             <label>Тип сообщения<select name="type"><option value="review">Отзыв</option><option value="question">Вопрос</option></select></label>
-            <label>Имя<input name="name" maxlength="80" required></label>
+            <label>Имя<input name="name" minlength="2" maxlength="80" required></label>
           </div>
           <div class="form-row">
             <label>Электронная почта (необязательно)<input name="email" type="email" maxlength="160"></label>
             <label>Профессиональный сайт (необязательно)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
           </div>
-          <label>Сообщение<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <label>Сообщение<textarea name="message" rows="4" minlength="10" maxlength="3000" required></textarea></label>
           <p class="fine">Электронная почта используется только для ответа и никогда не публикуется. Имя, профессиональный сайт и сообщение могут быть опубликованы после одобрения.</p>
           <div class="turnstile-box"></div>
           <button class="btn btn-primary" type="submit" disabled>Отправить на модерацию</button>
@@ -557,7 +557,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=4" defer></script>
+<script src="/community.js?v=5" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
   <script>
   (function () {

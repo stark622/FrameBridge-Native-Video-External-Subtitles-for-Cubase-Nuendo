@@ -12,8 +12,10 @@
   var turnstileToken = '';
   var siteKey = null;
   var turnstileRequested = false;
+  var captchaNote = false; // the text shown is about the anti-spam check: only that one goes away when the check passes
 
-  function say(text, bad) {
+  function say(text, bad, captcha) {
+    captchaNote = !!captcha;
     status.textContent = text || '';
     status.classList.toggle('is-error', !!bad);
   }
@@ -70,9 +72,9 @@
         sitekey: siteKey,
         theme: 'dark',
         size: 'flexible',
-        callback: function (token) { turnstileToken = token; submit.disabled = false; say(''); },
+        callback: function (token) { turnstileToken = token; submit.disabled = false; if (captchaNote) say(''); },
         'expired-callback': function () { turnstileToken = ''; submit.disabled = true; },
-        'error-callback': function () { turnstileToken = ''; submit.disabled = true; say(labels.error, true); },
+        'error-callback': function () { turnstileToken = ''; submit.disabled = true; say(labels.error, true, true); },
       });
     };
     script.onerror = function () { say(labels.unavailable, true); };
@@ -103,7 +105,7 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    if (!turnstileToken) return say(labels.error, true);
+    if (!turnstileToken) return say(labels.error, true, true);
     submit.disabled = true;
     say(labels.sending);
     var data = new FormData(form);

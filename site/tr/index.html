@@ -335,13 +335,13 @@
           <label class="community-hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
           <div class="form-row">
             <label>Mesaj türü<select name="type"><option value="review">Yorum</option><option value="question">Soru</option></select></label>
-            <label>Ad<input name="name" maxlength="80" required></label>
+            <label>Ad<input name="name" minlength="2" maxlength="80" required></label>
           </div>
           <div class="form-row">
             <label>E-posta (isteğe bağlı)<input name="email" type="email" maxlength="160"></label>
             <label>Profesyonel web sitesi (isteğe bağlı)<input name="website" type="url" maxlength="240" placeholder="https://"></label>
           </div>
-          <label>Mesaj<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <label>Mesaj<textarea name="message" rows="4" minlength="10" maxlength="3000" required></textarea></label>
           <p class="fine">E-posta adresiniz yalnızca yanıt vermek için kullanılır ve asla yayımlanmaz. Adınız, profesyonel web siteniz ve mesajınız onaydan sonra yayımlanabilir.</p>
           <div class="turnstile-box"></div>
           <button class="btn btn-primary" type="submit" disabled>Onaya gönder</button>
@@ -557,7 +557,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });
 })();
 </script>
-<script src="/community.js?v=4" defer></script>
+<script src="/community.js?v=5" defer></script>
 <script src="/admin-badge.js?v=1" defer></script>
   <script>
   (function () {
