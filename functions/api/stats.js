@@ -25,7 +25,7 @@ const SECTIONS = ['features', 'how', 'formats', 'check', 'compatibility', 'prici
 const LEFT_AT = ['top', ...SECTIONS];
 const SHORT_VISIT_ACTIONS = new Set([
   'buy', 'demo_dl', 'demo_phone', 'play', 'guide_video', 'faq', 'formats_all', 'to_formats', 'slider', 'lang', 'nav',
-  'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video', 'audio', 'mx', 'watch_start',
+  'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video', 'audio', 'mx', 'watch_start', 'download', 'M&E',
   'mate_click', 'mate_hide', 'mate_secret', 'mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look',
 ]);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
@@ -35,7 +35,7 @@ const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 De
 const SITES = {
   fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
   uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video|team)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
-    sections: ['hero', 'latest', 'videos', 'head', 'catalog', 'collab', 'outlets', 'list', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
+    sections: ['hero', 'latest', 'videos', 'head', 'games', 'catalog', 'collab', 'M&E', 'outlets', 'list', 'pay', 'services', 'prices', 'cta'], ownerCountries: [], key: 'release', keyName: 'opened a release' },
   studio: { name: 'Studio', url: 'https://studio-uamax.pages.dev/', real: /^\/((index|works|pricing|impressum)(\.html)?)?$/,
     sections: ['hero', 'works', 'minus', 'services', 'projects', 'head', 'reel', 'details', 'prices', 'steps', 'legal', 'contact'], ownerCountries: OWNER_COUNTRIES, key: 'contact', keyName: 'contact click' }, // + minus (M&E player, 5 Dec)
 };
