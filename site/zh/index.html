@@ -37,9 +37,9 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/zh/", "inLanguage": "zh-CN", "description": "FrameBridge 扩展 Windows 版 Cubase 和 Nuendo 的原生视频引擎：在内置视频轨上使用现代视频格式，并将外挂字幕显示在画面上，无需转码。", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 4", "datePublished": "2026-12-25", "image": "https://framebridge.cc/og.jpg?v=20261225", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase 或 Nuendo 提示“无效或不支持的文件！”——FrameBridge 能打开这个视频吗？", "acceptedAnswer": {"@type": "Answer", "text": "很多情况下可以。当内置视频引擎无法处理文件的容器、编码或帧率时，Cubase 和 Nuendo 就会显示这条提示，例如 MKV、WebM、MXF、iPhone 等手机拍摄的 HEVC，或可变帧率的视频。FrameBridge 用自己的解码器读取这类文件；已验证的格式见上文。如果您的文件仍然无法打开，14 天内全额退款。"}}, {"@type": "Question", "name": "用“文件 → 导入 → 视频文件”导入时，列表里看不到我的 MKV", "acceptedAnswer": {"@type": "Answer", "text": "在导入窗口底部的文件类型中，选择以 (*.*) 结尾的一项（英文版 Cubase 中为 “Any Type (*.*)”），即可显示所有文件。我们所有测试都是把文件从文件夹直接拖进工程完成的，这是最简单的方法；用导入窗口也可以。"}}, {"@type": "Question", "name": "FrameBridge 会修改我的视频文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。字幕只是在播放时显示在画面上，视频文件和字幕文件都保持原样。 如果用 Cubase 的 Export Video 保存视频，请注意字幕会被烧录进导出的视频（已在 Cubase 15 中验证）；如需无字幕画面，请在导出前重命名字幕文件。"}}, {"@type": "Question", "name": "安装程序替换程序文件安全吗？如果杀毒软件报警怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "安装程序为精确还原而设计：替换之前会校验并保存原始文件，UNINSTALL.cmd 会逐字节还原。不联网、不装服务、不设自启动，安装包中也没有任何 Steinberg 文件。VirusTotal：0/58（报告，截至 2026 年 12 月 25 日）。文件暂时还没有数字签名，因此启发式扫描器仍可能对替换 DLL 的操作作出反应——这是对操作模式的反应，并非发现了威胁。安装程序在电脑上具体改了什么、如何自行检查：SECURITY.md（英文）"}}, {"@type": "Question", "name": "这是 VST 插件吗？有 Mac 版吗？", "acceptedAnswer": {"@type": "Answer", "text": "都不是。FrameBridge 不是插件：它扩展 Cubase 和 Nuendo 的原生视频引擎，视频在内置视频播放器中播放——不占插件槽位，无需在每个工程中加载任何东西，也不需要 MTC 同步。仅支持 Windows x64。"}}, {"@type": "Question", "name": "升级 Cubase 或 Nuendo 后还能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge 已在上方列出的版本（最高至 Cubase 16.0.10 和 Nuendo 15.0.40）上验证。新的主版本可能会更改视频引擎，这时安装程序不会提供该安装，也不会做任何更改。升级 Cubase 或 Nuendo 后，只需重新运行 INSTALL.cmd。如果升级您的 Cubase 或 Nuendo 后 FrameBridge 不再工作，请联系支持。"}}, {"@type": "Question", "name": "支持哪些配音台本格式？", "acceptedAnswer": {"@type": "Answer", "text": "配音台本与视频同名（film.mkv + film.docx）；同名的普通字幕文件优先。支持 DOCX、DOC、XLSX、XLS、PDF、RTF、ODT、ODS、TXT、CSV、.detx 和 Pro Tools 文本导出 —— 有无表头的表格、仅有开始时间、按段（take）排列均可。在 Nuendo 中，这样的台本还可以直接变成标记：File → Import → CSV Marker（仅限付费版 Beta 4）。把您的台本拖到上方的“购买前先检查”，即可立即看到 FrameBridge 如何读取它。"}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261225e">
+  <link rel="stylesheet" href="/style.css?v=20261225f">
   <link rel="stylesheet" href="/adr-screenshot.css">
-  <script src="/t.js?v=16" defer></script>
+  <script src="/t.js?v=17" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=6" defer></script>
   <link rel="stylesheet" href="/check.css?v=1">
@@ -129,6 +129,16 @@
           </figcaption>
         </figure>
       </dialog>
+      <div class="media-tabs media-one">
+        <button type="button" class="mt-btn" aria-expanded="false" aria-controls="mt-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span>视频指南</span></button>
+      </div>
+      <div class="mt-panel" id="mt-guide" hidden>
+        <a id="demo" class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="播放 FrameBridge 演示视频">
+        <img src="/poster.jpg?v=20261225" alt="FrameBridge 在 Nuendo 原生视频轨上运行，外挂字幕显示在画面上" width="1600" height="900" loading="lazy" decoding="async">
+        <span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">观看视频指南</span></span>
+      </a>
+        <p class="caption">上方是 Cubase 11 Pro 中的简短视频指南：带 SRT 字幕文件的 MKV，以及以 SDR 显示的 HDR MKV。<a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">YouTube 上的加长版</a>：一镜到底、无剪辑，现场导入 MKV（HEVC 4K 10 位，含 HDR）、OGV（Theora）、MXF（DNxHR 4K）、MOV（ProRes 4444 4K）和多种字幕格式。</p>
+      </div>
     </div>
   </div>
   </div>
@@ -384,6 +394,40 @@
 </nav>
 
 <script>
+(function () {
+  var p = document.getElementById('demo');
+  if (!p) return;
+  function play() {
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
+    f.title = 'FrameBridge 演示视频';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  }
+  p.addEventListener('click', function (e) { e.preventDefault(); play(); });
+})();
+(function () {
+  var btns = document.querySelectorAll('.mt-btn');
+  if (!btns.length) return;
+  var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
+  function close(b) {
+    var p = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
+    if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
+  }
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      Array.prototype.forEach.call(btns, close);
+      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
+    });
+  });
+})();
 (function () {
   var bar = document.querySelector('.tabbar');
   if (!bar || !('IntersectionObserver' in window)) return;

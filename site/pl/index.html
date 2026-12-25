@@ -37,9 +37,9 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/pl/", "inLanguage": "pl", "description": "FrameBridge rozszerza natywny silnik wideo Cubase i Nuendo w Windows: nowoczesne formaty wideo i zewnętrzne napisy bez konwersji.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 4", "datePublished": "2026-12-25", "image": "https://framebridge.cc/og.jpg?v=20261225", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase lub Nuendo pokazuje „Invalid or not supported file!” — czy FrameBridge otworzy to wideo?", "acceptedAnswer": {"@type": "Answer", "text": "Często tak. Cubase i Nuendo pokazują ten komunikat, gdy wbudowany silnik wideo nie radzi sobie z kontenerem, kodekiem lub liczbą klatek pliku — na przykład MKV, WebM, MXF, HEVC z telefonów takich jak iPhone albo wideo o zmiennej liczbie klatek. FrameBridge odczytuje takie pliki własnym dekoderem; sprawdzone formaty są wymienione wyżej. Jeśli Twój plik nadal się nie otworzy, otrzymasz pełny zwrot pieniędzy w ciągu 14 dni."}}, {"@type": "Question", "name": "Importuję przez File → Import → Video File, a mojego MKV nie ma na liście", "acceptedAnswer": {"@type": "Answer", "text": "Na dole okna importu wybierz typ „Any Type (*.*)”, żeby pokazały się wszystkie pliki. Wszystko testowaliśmy, przeciągając plik z folderu prosto do projektu — tak jest najprościej; okno importu też działa."}}, {"@type": "Question", "name": "Czy FrameBridge zmienia moje pliki wideo?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Napisy są wyświetlane na obrazie podczas odtwarzania; plik wideo i plik napisów pozostają dokładnie takie, jakie były. Jeśli zapisujesz wideo przez Export Video w Cubase, pamiętaj, że napisy zostaną wtopione w eksportowane wideo (sprawdzone w Cubase 15); zmień nazwę pliku z napisami przed eksportem, jeśli potrzebujesz czystego obrazu."}}, {"@type": "Question", "name": "Czy to bezpieczne, że instalator podmienia plik programu? A jeśli antywirus ostrzega?", "acceptedAnswer": {"@type": "Answer", "text": "Instalator jest zrobiony pod dokładne przywracanie: oryginalny plik jest sprawdzany i zapisywany przed podmianą, a UNINSTALL.cmd przywraca go bajt w bajt. Bez dostępu do sieci, bez usług, bez autostartu i bez żadnego pliku Steinberg w pakiecie. VirusTotal: 0/58 (raport, 25 grudnia 2026). Pliki nie mają jeszcze podpisu cyfrowego, więc skaner heurystyczny może mimo to zareagować na podmianę DLL — to reakcja na schemat, a nie wykryte zagrożenie. Co dokładnie zmienia się na komputerze i jak to samemu sprawdzić: SECURITY.md (po angielsku)"}}, {"@type": "Question", "name": "Czy to wtyczka VST? Czy jest wersja na Maca?", "acceptedAnswer": {"@type": "Answer", "text": "Nie i nie. FrameBridge nie jest wtyczką: rozszerza natywny silnik wideo Cubase i Nuendo, więc wideo odtwarza się we wbudowanym Video Playerze — bez slotu wtyczki, bez ładowania czegokolwiek w każdym projekcie i bez synchronizacji MTC. Działa tylko w Windows x64."}}, {"@type": "Question", "name": "Czy zadziała po aktualizacji Cubase lub Nuendo?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge jest sprawdzony z wersjami wymienionymi wyżej, do Cubase 16.0.10 i Nuendo 15.0.40. Nowa główna wersja może zmienić silnik wideo — wtedy instalator po prostu nie zaproponuje takiej instalacji i niczego nie zmieni. Po aktualizacji Cubase lub Nuendo wystarczy ponownie uruchomić INSTALL.cmd. Jeśli po aktualizacji Twojego Cubase lub Nuendo FrameBridge przestanie działać, napisz do wsparcia."}}, {"@type": "Question", "name": "Jakie układy list dialogowych są odczytywane?", "acceptedAnswer": {"@type": "Answer", "text": "Nazwij listę dialogową tak jak wideo (film.mkv + film.docx); zwykły plik napisów o tej samej nazwie ma pierwszeństwo. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV, .detx i eksport tekstowy z Pro Tools — tabele z nagłówkiem lub bez, same czasy początku, take’i. W Nuendo z takiej listy można od razu zrobić markery: File → Import → CSV Marker (tylko w płatnej Beta 4). Przeciągnij swoją listę do „Sprawdź przed zakupem” powyżej — od razu zobaczysz, jak FrameBridge ją odczyta."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261225e">
+  <link rel="stylesheet" href="/style.css?v=20261225f">
   <link rel="stylesheet" href="/adr-screenshot.css">
-  <script src="/t.js?v=16" defer></script>
+  <script src="/t.js?v=17" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=6" defer></script>
   <link rel="stylesheet" href="/check.css?v=1">
@@ -129,6 +129,16 @@
           </figcaption>
         </figure>
       </dialog>
+      <div class="media-tabs media-one">
+        <button type="button" class="mt-btn" aria-expanded="false" aria-controls="mt-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span>Poradnik wideo</span></button>
+      </div>
+      <div class="mt-panel" id="mt-guide" hidden>
+        <a id="demo" class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Odtwórz film demonstracyjny FrameBridge">
+        <img src="/poster.jpg?v=20261225" alt="FrameBridge na natywnej ścieżce wideo Nuendo z zewnętrznymi napisami na obrazie" width="1600" height="900" loading="lazy" decoding="async">
+        <span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Obejrzyj poradnik wideo</span></span>
+      </a>
+        <p class="caption">Powyżej krótki poradnik wideo w Cubase 11 Pro: plik MKV z napisami SRT oraz MKV HDR wyświetlany w SDR. <a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">Wersja rozszerzona na YouTube</a>: jedno ujęcie bez cięć, importowane na żywo: MKV (HEVC 4K 10-bit, także HDR), OGV (Theora), MXF (DNxHR 4K), MOV (ProRes 4444 4K) i kilka formatów napisów.</p>
+      </div>
     </div>
   </div>
   </div>
@@ -384,6 +394,40 @@
 </nav>
 
 <script>
+(function () {
+  var p = document.getElementById('demo');
+  if (!p) return;
+  function play() {
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
+    f.title = 'Film demonstracyjny FrameBridge';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  }
+  p.addEventListener('click', function (e) { e.preventDefault(); play(); });
+})();
+(function () {
+  var btns = document.querySelectorAll('.mt-btn');
+  if (!btns.length) return;
+  var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
+  function close(b) {
+    var p = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
+    if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
+  }
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      Array.prototype.forEach.call(btns, close);
+      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
+    });
+  });
+})();
 (function () {
   var bar = document.querySelector('.tabbar');
   if (!bar || !('IntersectionObserver' in window)) return;

@@ -174,7 +174,8 @@
     function record(name, value) { ev(name, value, name === 'sheet' ? '' : auditDestination); }
     if (a.tagName === 'BUTTON') {
       var clip = function (fig) { var v = fig && fig.querySelector('video'); return v ? (v.getAttribute('src') || '').replace(/^.*\/|\.mp4.*$/g, '') : ''; };
-      if (a.classList.contains('dt')) {
+      if (a.classList.contains('mt-btn')) { if (a.getAttribute('aria-expanded') !== 'true') record('guide'); }
+      else if (a.classList.contains('dt')) {
         var tabs = Array.prototype.slice.call(document.querySelectorAll('.dt')), figs = document.querySelectorAll('.demo');
         record('clip', clip(figs[tabs.indexOf(a)]));
       }
@@ -196,7 +197,8 @@
     }
     var h = a.getAttribute('href') || '';
     var guide = /^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\//.test(location.pathname); // help pages (from 3 Dec; 13 languages from 5 Dec)
-    if (a.hasAttribute('data-yt')) record('guide_video', a.getAttribute('data-yt'));
+    if (a.id === 'demo') record('play');
+    else if (a.hasAttribute('data-yt')) record('guide_video', a.getAttribute('data-yt'));
     else if (guide && h.indexOf('/download/') === 0) record('demo_dl', 'guide');
     else if (guide && /#check$/.test(h)) record('to_check', 'guide');
     else if (guide && /#pricing$/.test(h)) record('to_pricing', 'guide');

@@ -37,9 +37,9 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/de/", "inLanguage": "de", "description": "FrameBridge erweitert die native Video-Engine von Cubase und Nuendo unter Windows: moderne Videoformate und externe Untertitel ohne Konvertierung.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 4", "datePublished": "2026-12-25", "image": "https://framebridge.cc/og.jpg?v=20261225", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase oder Nuendo meldet „Datei ist entweder fehlerhaft oder Medientyp wird nicht unterstützt!“ – öffnet FrameBridge das Video?", "acceptedAnswer": {"@type": "Answer", "text": "Oft ja. Cubase und Nuendo zeigen diese Meldung, wenn die integrierte Video-Engine mit Container, Codec oder Bildrate der Datei nicht zurechtkommt – etwa MKV, WebM, MXF, HEVC von Smartphones wie dem iPhone oder Video mit variabler Bildrate. FrameBridge liest solche Dateien mit einem eigenen Decoder; die geprüften Formate stehen oben. Öffnet sich Ihre Datei trotzdem nicht, erhalten Sie innerhalb von 14 Tagen den vollen Kaufpreis zurück."}}, {"@type": "Question", "name": "Ich importiere über Datei → Importieren → Videodatei, und meine MKV steht nicht in der Liste", "acceptedAnswer": {"@type": "Answer", "text": "Wählen Sie unten im Importfenster den Dateityp, der auf (*.*) endet (im englischen Cubase „Any Type (*.*)“) — dann werden alle Dateien angezeigt. Getestet haben wir alles, indem wir die Datei aus dem Ordner direkt ins Projekt gezogen haben — der einfachste Weg; das Importfenster funktioniert ebenfalls."}}, {"@type": "Question", "name": "Verändert FrameBridge meine Videodateien?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Untertitel werden während der Wiedergabe über dem Bild angezeigt; Videodatei und Untertiteldatei bleiben genau so, wie sie sind. Wenn Sie ein Video mit „Export Video“ von Cubase speichern, beachten Sie: Die Untertitel werden in das exportierte Video eingebrannt (geprüft in Cubase 15); benennen Sie die Untertiteldatei vor dem Export um, wenn Sie ein sauberes Bild brauchen."}}, {"@type": "Question", "name": "Ist es sicher, dass der Installer eine Programmdatei ersetzt? Und wenn mein Virenscanner warnt?", "acceptedAnswer": {"@type": "Answer", "text": "Der Installer ist auf exakte Wiederherstellung ausgelegt: Die Originaldatei wird vor dem Ersetzen geprüft und gesichert, und UNINSTALL.cmd stellt sie Byte für Byte wieder her. Kein Netzwerkzugriff, keine Dienste, kein Autostart und keine Steinberg-Datei im Paket. VirusTotal: 0/58 (Bericht, 25. Dezember 2026). Die Dateien sind noch nicht digital signiert, daher kann ein heuristischer Scanner trotzdem auf den DLL-Austausch reagieren – eine Reaktion auf das Muster, keine gefundene Bedrohung. Was genau sich auf Ihrem PC ändert und wie Sie es selbst prüfen: SECURITY.md (Englisch)"}}, {"@type": "Question", "name": "Ist es ein VST-Plug-in? Gibt es eine Mac-Version?", "acceptedAnswer": {"@type": "Answer", "text": "Beides nein. FrameBridge ist kein Plug-in: Es erweitert die native Video-Engine von Cubase und Nuendo, das Video läuft also im integrierten Video-Player – kein Plug-in-Slot, nichts in jedem Projekt zu laden, keine MTC-Synchronisation. FrameBridge gibt es nur für Windows x64."}}, {"@type": "Question", "name": "Funktioniert es nach einem Update von Cubase oder Nuendo?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge ist mit den oben aufgeführten Versionen geprüft, bis Cubase 16.0.10 und Nuendo 15.0.40. Eine neue Hauptversion kann die Video-Engine ändern – dann bietet das Installationsprogramm diese Installation einfach nicht an und ändert nichts. Nach einem Update von Cubase oder Nuendo führen Sie einfach erneut INSTALL.cmd aus. Funktioniert FrameBridge nach dem Update Ihres Cubase oder Nuendo nicht mehr, schreiben Sie dem Support."}}, {"@type": "Question", "name": "Welche Dialoglisten-Layouts werden gelesen?", "acceptedAnswer": {"@type": "Answer", "text": "Benennen Sie die Dialogliste wie das Video (film.mkv + film.docx); eine normale Untertiteldatei mit gleichem Namen hat Vorrang. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV, .detx und der Textexport aus Pro Tools — Tabellen mit oder ohne Kopfzeile, nur Startzeiten, Takes. In Nuendo werden aus so einer Liste direkt Marker: File → Import → CSV Marker (nur in der kostenpflichtigen Beta 4). Ziehen Sie Ihre Dialogliste oben in „Vor dem Kauf prüfen“ – dort sehen Sie sofort, wie FrameBridge sie liest."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261225e">
+  <link rel="stylesheet" href="/style.css?v=20261225f">
   <link rel="stylesheet" href="/adr-screenshot.css">
-  <script src="/t.js?v=16" defer></script>
+  <script src="/t.js?v=17" defer></script>
   <script src="/fx.js?v=1" defer></script>
   <script src="/check.js?v=6" defer></script>
   <link rel="stylesheet" href="/check.css?v=1">
@@ -129,6 +129,16 @@
           </figcaption>
         </figure>
       </dialog>
+      <div class="media-tabs media-one">
+        <button type="button" class="mt-btn" aria-expanded="false" aria-controls="mt-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span>Videoanleitung</span></button>
+      </div>
+      <div class="mt-panel" id="mt-guide" hidden>
+        <a id="demo" class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Demovideo von FrameBridge abspielen">
+        <img src="/poster.jpg?v=20261225" alt="FrameBridge auf der nativen Videospur von Nuendo mit externen Untertiteln über dem Bild" width="1600" height="900" loading="lazy" decoding="async">
+        <span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Videoanleitung ansehen</span></span>
+      </a>
+        <p class="caption">Oben eine kurze Videoanleitung in Cubase 11 Pro: eine MKV mit ihrer SRT-Untertiteldatei und eine HDR-MKV, die in SDR angezeigt wird. <a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">Erweiterte Version auf YouTube</a>: ein ungeschnittener Durchgang, live importiert – MKV (HEVC 4K 10 Bit, auch HDR), OGV (Theora), MXF (DNxHR 4K), MOV (ProRes 4444 4K) und mehrere Untertitelformate.</p>
+      </div>
     </div>
   </div>
   </div>
@@ -384,6 +394,40 @@
 </nav>
 
 <script>
+(function () {
+  var p = document.getElementById('demo');
+  if (!p) return;
+  function play() {
+    if (p.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.dataset.watchName = 'FrameBridge · YouTube';
+    f.title = 'Demovideo von FrameBridge';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    p.innerHTML = '';
+    p.appendChild(f);
+    p.removeAttribute('href');
+  }
+  p.addEventListener('click', function (e) { e.preventDefault(); play(); });
+})();
+(function () {
+  var btns = document.querySelectorAll('.mt-btn');
+  if (!btns.length) return;
+  var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
+  function close(b) {
+    var p = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
+    if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
+  }
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      Array.prototype.forEach.call(btns, close);
+      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
+    });
+  });
+})();
 (function () {
   var bar = document.querySelector('.tabbar');
   if (!bar || !('IntersectionObserver' in window)) return;

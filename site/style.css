@@ -233,6 +233,67 @@ img { max-width: 100%; height: auto; display: block; }
   filter: blur(40px);
   pointer-events: none;
 }
+.showcase .player {
+  position: relative;
+  display: block;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--hair-2);
+  box-shadow: var(--shadow-3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.showcase .play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(closest-side, rgba(5, 7, 13, 0.25), rgba(5, 7, 13, 0.05));
+  transition: background 0.3s;
+}
+.showcase .play-btn {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  position: relative;
+  transition: transform 0.35s var(--ease), background 0.25s;
+}
+.showcase .play-btn::after {
+  content: "";
+  position: absolute;
+  left: 36px;
+  top: 28px;
+  border-style: solid;
+  border-width: 18px 0 18px 30px;
+  border-color: transparent transparent transparent #fff;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+.showcase .play-label {
+  background: rgba(10, 14, 24, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+}
+.showcase .player:hover .play { background: radial-gradient(closest-side, rgba(5, 7, 13, 0.1), transparent); }
+.showcase .player:hover .play-btn { transform: scale(1.08); background: rgba(58, 168, 255, 0.55); }
+.showcase .player { aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+.showcase .player img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.showcase .player:hover img { transform: scale(1.015); }
+.showcase .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.showcase .caption { text-align: center; color: var(--muted); font-size: 14px; margin: 16px auto 0; max-width: 860px; text-wrap: pretty; }
+
 /* Under the demo video: the dubbing set-up animation (second video window), folded; was in the FAQ */
 .showcase .dub-demo { max-width: 860px; margin: 18px auto 0; text-align: center; }
 .showcase details.dub-demo summary {
@@ -606,6 +667,9 @@ details.lang .globe { flex: none; }
 .lite body::after { display: none; }
 .lite .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 7, 13, 0.96); }
 .lite .lang-menu { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0e1422; }
+.lite .showcase .play-btn, .lite .showcase .play-label { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lite .showcase .play-btn { background: rgba(29, 127, 224, 0.85); }
+.lite .showcase .play-label { background: rgba(10, 14, 24, 0.85); }
 .lite .showcase .wrap::before { filter: none; opacity: 0.6; }
 .lite .card:hover, .lite .social a:hover, .lite .btn-primary:hover { transform: none; }
 .lite .card::before { display: none; }
@@ -614,6 +678,7 @@ details.lang .globe { flex: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header { background: rgba(5, 7, 13, 0.95); }
   .lang-menu { background: #0e1422; }
+  .showcase .play-btn { background: rgba(29, 127, 224, 0.85); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -628,6 +693,10 @@ details.lang .globe { flex: none; }
   .nav { display: none; }
   section { padding: 36px 0; }
   .hero { padding: 44px 0 24px; }
+  .showcase .player { border-radius: 18px; }
+  .showcase .play-btn { width: 64px; height: 64px; }
+  .showcase .play-btn::after { left: 25px; top: 19px; border-width: 13px 0 13px 21px; }
+  .showcase .play-label { font-size: 13px; padding: 5px 12px; }
   .price-card .amount { font-size: 46px; }
 }
 
@@ -768,7 +837,27 @@ details.lang .globe { flex: none; }
 /* "Check my file" in the hero: the check needs a dropped file, so touch devices do not get the button */
 @media (hover: none) and (pointer: coarse) { .hero .actions .hero-check { display: none; } }
 
+/* Under the clips: the video guide button */
+.media-tabs { display: flex; max-width: 620px; margin: 22px auto 0; border: 1px solid rgba(58, 168, 255, 0.55); border-radius: 999px;
+  overflow: hidden; background: rgba(58, 168, 255, 0.06); box-shadow: 0 0 22px -8px rgba(58, 168, 255, 0.6); }
+.mt-btn { flex: 1 1 50%; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; padding: 11px 16px;
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--text); background: none; border: 0; cursor: pointer;
+  transition: background 0.2s, color 0.2s; }
+.mt-btn + .mt-btn { border-left: 1px solid rgba(58, 168, 255, 0.35); }
+.mt-btn svg { flex: none; color: var(--accent); }
+.mt-btn::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 0 0 2px; border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent); transform: rotate(45deg); transition: transform 0.3s var(--ease); }
+.mt-btn:hover { background: rgba(58, 168, 255, 0.14); }
+.mt-btn[aria-expanded="true"] { background: rgba(58, 168, 255, 0.24); color: #fff; }
+.mt-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 3px; }
+.mt-panel { margin: 18px auto 0; }
+.mt-panel[hidden] { display: none; }
+#mt-guide { max-width: 960px; }
 .showcase .dub-demo h3 { margin: 0; font-size: 17px; }
+@media (max-width: 700px) {
+  .media-tabs { margin-top: 18px; }
+  .mt-btn { padding: 10px 10px; gap: 7px; font-size: 14px; }
+}
 
 /* "What you get": short silent loop instead of reading */
 .clip { max-width: 680px; margin: 0 auto 30px; }
@@ -790,6 +879,8 @@ details.lang .globe { flex: none; }
 .demo figcaption b { color: var(--text); font-weight: 600; }
 @media (max-width: 700px) { .dt { font-size: 14px; padding: 7px 13px; } .demo figcaption { font-size: 14px; } }
 
+/* one button left at the top (video guide) */
+.media-tabs.media-one { max-width: 300px; }
 /* Formats: first what Cubase/Nuendo cannot open themselves, the rest behind one button */
 .fmt-short .chip-more { display: none; }
 .fmt-toggle { display: block; margin: 16px auto 0; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer;
@@ -812,7 +903,7 @@ details.lang .globe { flex: none; }
 
 /* Phones: multi-line pill buttons keep their text centred */
 @media (max-width: 700px) {
-  .fmt-toggle, .dt, .showcase .dub-demo summary, details.likely summary { text-align: center; justify-content: center; }
+  .mt-btn, .fmt-toggle, .dt, .showcase .dub-demo summary, details.likely summary { text-align: center; justify-content: center; }
 }
 
 /* Hero "Check my file": hint card on the right (mouse only; the button is hidden on touch) */
