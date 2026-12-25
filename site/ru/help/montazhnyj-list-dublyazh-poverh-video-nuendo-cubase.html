@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <style>
   .doc h3 { font-size: 17px; margin: 22px 0 4px; }
   .doc .lead { font-size: 18px; color: #dbe5f3; }
@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Монтажные листы и списки диалогов поверх видео в Nuendo и Cubase", "description": "Как показать монтажный лист или список диалогов (Word, Excel, PDF, TXT с таймкодами и ролями) поверх картинки в Видеоплеере Nuendo и Cubase, реплика за репликой.", "url": "https://framebridge.cc/ru/help/montazhnyj-list-dublyazh-poverh-video-nuendo-cubase", "inLanguage": "ru", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/ru/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ru/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/ru/"}, {"@type": "ListItem", "position": 2, "name": "Инструкции", "item": "https://framebridge.cc/ru/help/"}, {"@type": "ListItem", "position": 3, "name": "Монтажные листы и списки диалогов поверх видео в Nuendo и Cubase", "item": "https://framebridge.cc/ru/help/montazhnyj-list-dublyazh-poverh-video-nuendo-cubase"}]}</script>
 </head>
@@ -102,6 +102,14 @@
 <li>таймкоды с кадрами по частоте кадров видео, только время начала, дубли и петли.</li>
 </ul>
 <p>Не уверены, что ваш лист прочитается? Перетащите его в <a href="/ru/#check">«Проверьте до покупки»</a> на главной — реплики покажутся ровно так, как их читает FrameBridge, прямо в браузере.</p>
+
+<h2>Маркеры в Nuendo из того же листа</h2>
+<p>В Nuendo этот же документ импортируется и маркерами: <b>File → Import → CSV Marker</b>, переделывать его в CSV не нужно. Реплики и роли встают на дорожку маркеров и в окно ADR.</p>
+<ul>
+<li>Реплика с началом и концом становится маркером-отрезком (cycle marker), только с началом — обычным маркером (position marker).</li>
+<li>Если таймкоды в листе с кадрами, сначала поставьте в проекте частоту кадров этого листа.</li>
+<li>Работает в Nuendo 10, 12, 13, 14 и 15, только в платной бете 4. В Cubase импорта маркеров из CSV нет.</li>
+</ul>
 
 <h2>Для записи дубляжа и ADR</h2>
 <p>Актёр смотрит Видеоплеер на весь экран с репликами, а у вас рядом с проектом живая копия плеера — см. <a href="/ru/help/dublyazh-adr-vtoroj-ekran-aktera-cubase-nuendo">второй экран для дубляжа</a>.</p>

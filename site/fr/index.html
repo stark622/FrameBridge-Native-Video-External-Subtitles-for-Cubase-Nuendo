@@ -26,7 +26,7 @@
   <meta property="og:title" content="FrameBridge pour Cubase &amp; Nuendo">
   <meta property="og:description" content="Plus de formats vidéo et des sous-titres externes dans le Lecteur vidéo natif de Cubase/Nuendo. Sans conversion, sans lecteur externe.">
   <meta property="og:url" content="https://framebridge.cc/fr/">
-  <meta property="og:image" content="https://framebridge.cc/og.jpg?v=20261127b">
+  <meta property="og:image" content="https://framebridge.cc/og.jpg?v=20261225">
   <meta property="og:locale" content="fr_FR">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -34,14 +34,14 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/fr/", "inLanguage": "fr", "description": "FrameBridge étend le moteur vidéo natif de Cubase et Nuendo sous Windows : formats vidéo modernes et sous-titres externes, sans conversion.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 3", "datePublished": "2026-11-26", "image": "https://framebridge.cc/og.jpg?v=20261127b", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/fr/", "inLanguage": "fr", "description": "FrameBridge étend le moteur vidéo natif de Cubase et Nuendo sous Windows : formats vidéo modernes et sous-titres externes, sans conversion.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 4", "datePublished": "2026-12-25", "image": "https://framebridge.cc/og.jpg?v=20261225", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase ou Nuendo affiche « Fichier non valide ou non supporté ! » — FrameBridge ouvrira-t-il la vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Souvent, oui. Cubase et Nuendo affichent ce message lorsque leur moteur vidéo intégré ne gère pas le conteneur, le codec ou la fréquence d’images du fichier — par exemple MKV, WebM, MXF, HEVC de smartphones comme l’iPhone, ou une vidéo à fréquence d’images variable. FrameBridge lit ces fichiers avec son propre décodeur ; les formats vérifiés sont listés plus haut. Si votre fichier ne s’ouvre toujours pas, vous êtes intégralement remboursé sous 14 jours."}}, {"@type": "Question", "name": "J’importe via Fichier → Importer → Fichier vidéo, et mon MKV n’apparaît pas dans la liste", "acceptedAnswer": {"@type": "Answer", "text": "En bas de la fenêtre d’importation, choisissez le type qui se termine par (*.*) (« Any Type (*.*) » dans Cubase en anglais) : tous les fichiers s’affichent alors. Nous avons tout testé en glissant le fichier depuis son dossier directement dans le projet — le plus simple ; la fenêtre d’importation fonctionne aussi."}}, {"@type": "Question", "name": "FrameBridge modifie-t-il mes fichiers vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les sous-titres sont affichés sur l’image pendant la lecture ; le fichier vidéo et le fichier de sous-titres restent exactement tels quels. Si vous enregistrez une vidéo avec Export Video de Cubase, sachez que les sous-titres sont incrustés dans la vidéo exportée (vérifié dans Cubase 15) ; renommez le fichier de sous-titres avant l’export si vous voulez une image propre."}}, {"@type": "Question", "name": "Est-ce sûr que l’installateur remplace un fichier du programme ? Et si mon antivirus m’alerte ?", "acceptedAnswer": {"@type": "Answer", "text": "L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/61 (rapport, 26 novembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : SECURITY.md (en anglais)"}}, {"@type": "Question", "name": "Est-ce un plug-in VST ? Existe-t-il une version Mac ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, dans les deux cas. FrameBridge n’est pas un plug-in : il étend le moteur vidéo natif de Cubase et Nuendo, la vidéo est donc lue dans le Lecteur vidéo intégré — aucun slot de plug-in, rien à charger dans chaque projet, aucune synchro MTC. Il fonctionne uniquement sous Windows x64."}}, {"@type": "Question", "name": "Fonctionnera-t-il après une mise à jour de Cubase ou Nuendo ?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.5 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support."}}, {"@type": "Question", "name": "Quelles mises en page de script de doublage sont lues ?", "acceptedAnswer": {"@type": "Answer", "text": "Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — tableaux avec ou sans en-tête, temps de début seuls, boucles. Déposez votre script dans « Vérifiez avant d’acheter » ci-dessus : vous voyez aussitôt comment FrameBridge le lit."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cubase ou Nuendo affiche « Fichier non valide ou non supporté ! » — FrameBridge ouvrira-t-il la vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Souvent, oui. Cubase et Nuendo affichent ce message lorsque leur moteur vidéo intégré ne gère pas le conteneur, le codec ou la fréquence d’images du fichier — par exemple MKV, WebM, MXF, HEVC de smartphones comme l’iPhone, ou une vidéo à fréquence d’images variable. FrameBridge lit ces fichiers avec son propre décodeur ; les formats vérifiés sont listés plus haut. Si votre fichier ne s’ouvre toujours pas, vous êtes intégralement remboursé sous 14 jours."}}, {"@type": "Question", "name": "J’importe via Fichier → Importer → Fichier vidéo, et mon MKV n’apparaît pas dans la liste", "acceptedAnswer": {"@type": "Answer", "text": "En bas de la fenêtre d’importation, choisissez le type qui se termine par (*.*) (« Any Type (*.*) » dans Cubase en anglais) : tous les fichiers s’affichent alors. Nous avons tout testé en glissant le fichier depuis son dossier directement dans le projet — le plus simple ; la fenêtre d’importation fonctionne aussi."}}, {"@type": "Question", "name": "FrameBridge modifie-t-il mes fichiers vidéo ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les sous-titres sont affichés sur l’image pendant la lecture ; le fichier vidéo et le fichier de sous-titres restent exactement tels quels. Si vous enregistrez une vidéo avec Export Video de Cubase, sachez que les sous-titres sont incrustés dans la vidéo exportée (vérifié dans Cubase 15) ; renommez le fichier de sous-titres avant l’export si vous voulez une image propre."}}, {"@type": "Question", "name": "Est-ce sûr que l’installateur remplace un fichier du programme ? Et si mon antivirus m’alerte ?", "acceptedAnswer": {"@type": "Answer", "text": "L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/58 (rapport, 25 décembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : SECURITY.md (en anglais)"}}, {"@type": "Question", "name": "Est-ce un plug-in VST ? Existe-t-il une version Mac ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, dans les deux cas. FrameBridge n’est pas un plug-in : il étend le moteur vidéo natif de Cubase et Nuendo, la vidéo est donc lue dans le Lecteur vidéo intégré — aucun slot de plug-in, rien à charger dans chaque projet, aucune synchro MTC. Il fonctionne uniquement sous Windows x64."}}, {"@type": "Question", "name": "Fonctionnera-t-il après une mise à jour de Cubase ou Nuendo ?", "acceptedAnswer": {"@type": "Answer", "text": "FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.10 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support."}}, {"@type": "Question", "name": "Quelles mises en page de script de doublage sont lues ?", "acceptedAnswer": {"@type": "Answer", "text": "Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV, .detx et export texte de Pro Tools — tableaux avec ou sans en-tête, temps de début seuls, boucles. Dans Nuendo, un tel script peut aussi devenir directement des marqueurs : File → Import → CSV Marker (Beta 4 payante uniquement). Déposez votre script dans « Vérifiez avant d’acheter » ci-dessus : vous voyez aussitôt comment FrameBridge le lit."}}]}</script>
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <link rel="stylesheet" href="/adr-screenshot.css">
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script src="/fx.js?v=1" defer></script>
-  <script src="/check.js?v=5" defer></script>
+  <script src="/check.js?v=6" defer></script>
   <link rel="stylesheet" href="/check.css?v=1">
 </head>
 <body>
@@ -86,46 +86,54 @@
 
   <section class="hero">
     <div class="wrap">
-      <span class="badge">Beta 3 · Windows x64 · Cubase &amp; Nuendo</span>
+      <span class="badge">Beta 4 · Windows x64 · Cubase &amp; Nuendo</span>
       <h1>De nombreux formats vidéo et de sous-titres.<br><span>Directement dans le Lecteur vidéo natif de Cubase &amp; Nuendo.</span></h1>
-      <p class="lead">FrameBridge étend le moteur vidéo intégré de Cubase et Nuendo sous Windows. Les formats vidéo modernes s’ouvrent sur la piste vidéo native, et les fichiers de sous-titres externes s’affichent automatiquement sur l’image — sans conversion et sans incruster les sous-titres dans la vidéo.</p>
+      <p class="lead">FrameBridge étend le moteur vidéo intégré de Cubase et Nuendo sous Windows. Les formats vidéo modernes s’ouvrent sur la piste vidéo native, et les sous-titres et scripts de doublage s’affichent automatiquement sur l’image — sans conversion et sans incrustation dans la vidéo. Dans Nuendo, ils s’importent aussi comme marqueurs.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1" target="_blank" rel="noopener">Acheter FrameBridge</a>
-        <span class="hc hc-below"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip"><span class="lbl-d">Télécharger la démo</span><span class="lbl-t">Démo pour PC Windows</span></a><span class="hc-tip" id="tc-tip" role="tooltip"><span class="hc-more tc-pc">Téléchargez-la sur votre PC Windows — la démo s'installe dans Cubase / Nuendo</span><span>Fonctionne sur la Beta 2 — la version précédente, fonctionnelle (Nuendo 15.0.40 : version complète uniquement)</span><span>Montre que FrameBridge s’installe sur votre Cubase / Nuendo</span><span>Vos fichiers qui ne s’ouvraient pas s’ouvrent et se lisent</span><span class="hc-more">Démo : avec filigrane, 40 secondes de lecture par fichier</span><span class="hc-more">Version complète (Beta 3) : plus rapide et avec des corrections.</span></span></span>
+        <span class="hc hc-below"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip"><span class="lbl-d">Télécharger la démo</span><span class="lbl-t">Démo pour PC Windows</span></a><span class="hc-tip" id="tc-tip" role="tooltip"><span class="hc-more tc-pc">Téléchargez-la sur votre PC Windows — la démo s'installe dans Cubase / Nuendo</span><span>Basée sur la Beta 4 — le même moteur que la version payante ; fonctionne aussi dans Nuendo 15.0.40</span><span>Montre que FrameBridge s’installe sur votre Cubase / Nuendo</span><span>Vos fichiers qui ne s’ouvraient pas s’ouvrent et se lisent</span><span class="hc-more">Démo : avec filigrane, 40 secondes de lecture par fichier</span><span class="hc-more">Uniquement dans la Beta 4 payante : marqueurs Nuendo à partir des sous-titres et des scripts de doublage, sans filigrane ni limite.</span></span></span>
         <span class="hc"><a class="btn btn-ghost hero-check" href="#check" aria-describedby="hc-tip">Vérifier mon fichier</a><span class="hc-tip" id="hc-tip" role="tooltip"><span>FrameBridge ouvre-t-il votre vidéo ?</span><span>Sera-t-elle lue de façon fluide ?</span><span>Lit-il vos sous-titres ou votre script de doublage ?</span><span>FrameBridge s’installe-t-il sur votre Cubase ou Nuendo ?</span></span></span>
       </div>
       <p class="price-note">29 US$ · achat unique, taxes applicables en sus<br>Remboursement intégral sous 14 jours si cela ne fonctionne pas sur votre système</p>
     </div>
   </section>
 
-  <div class="showcase">
+  <div class="showcase" id="features">
     <div class="wrap">
-      <figure class="ba" style="--pos:50%">
-        <div class="ba-legend" aria-hidden="true"><span class="ba-l">Sans FrameBridge</span><span class="ba-r">Avec FrameBridge</span></div>
-        <div class="ba-box">
-          <picture><source media="(max-width: 700px)" srcset="/img/ba/after-m.webp" width="900" height="580"><img src="/img/ba/after.webp" alt="Avec FrameBridge" width="1400" height="781" loading="lazy" decoding="async"></picture>
-          <div class="ba-before"><picture><source media="(max-width: 700px)" srcset="/img/ba/before-m.webp" width="900" height="580"><img src="/img/ba/before.webp" alt="Sans FrameBridge" width="1400" height="781" loading="lazy" decoding="async"></picture></div>
-          <span class="ba-tag ba-tag-l" aria-hidden="true">Sans FrameBridge</span><span class="ba-tag ba-tag-r" aria-hidden="true">Avec FrameBridge</span>
-          <span class="ba-handle" aria-hidden="true"></span>
-          <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Comparaison : sans et avec FrameBridge">
-        </div>
-        <figcaption>Le même fichier .mov (DNxHD) dans Cubase. Cubase accepte le MOV, mais sans FrameBridge il n’affiche pas ce codec : lecteur noir et vignettes vides. Avec FrameBridge : image, vignettes et sous-titres. Faites glisser le curseur.</figcaption>
-      </figure>
-      <div class="media-tabs media-one">
-        <button type="button" class="mt-btn" aria-expanded="false" aria-controls="mt-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/></svg><span>Guide vidéo</span></button>
+      <h2 style="text-align:center;padding-bottom:.15em;margin-bottom:14px">Ce que FrameBridge vous apporte</h2>
+      <div class="demos">
+        <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">Vidéo sans conversion</button><button type="button" class="dt" aria-pressed="false">Sous-titres sans incrustation</button><button type="button" class="dt" aria-pressed="false">Marqueurs (Nuendo)</button><button type="button" class="dt" aria-pressed="false">Seconde fenêtre vidéo (ADR)</button><button type="button" class="dt" aria-pressed="false">Scripts de doublage</button></div>
+        <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>Cubase et Nuendo n’ouvrent pas seuls de nombreux formats et codecs vidéo.</b> Trois exemples dans le clip : MTS, WebM et MKV. Avec FrameBridge, il suffit de glisser le fichier dans le projet : l’image sur la piste vidéo native, le son sur une piste audio, le HDR en couleurs normales. <a href="#formats">La liste complète des formats lus</a> est plus bas.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>Cubase et Nuendo n’affichent pas seuls les fichiers de sous-titres sur la vidéo.</b> Un exemple dans le clip : VTT. Avec FrameBridge, il suffit de placer le fichier de sous-titres à côté de la vidéo, sous le même nom, et les répliques défilent sur l’image, sans être incrustées dans la vidéo. <a href="#formats">La liste complète des sous-titres pris en charge</a> est plus bas.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/markers.mp4?v=1" data-small="/img/clip/markers-s.mp4?v=1" poster="/img/clip/markers.webp?v=1" width="2240" height="1546" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>À l’origine, l’import CSV Marker de Nuendo n’accepte que le CSV.</b> Avec FrameBridge, ce même import transforme en marqueurs les sous-titres et les scripts de doublage : SRT, ASS, DOCX, PDF, XLSX <a href="#formats">et d’autres</a>. Pas besoin de les convertir en CSV. Un exemple dans le clip : DOCX, répliques et rôles directement sur la piste de marqueurs et dans la fenêtre ADR. Uniquement dans la Beta 4 payante.</figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>Cubase et Nuendo n’ont qu’un seul lecteur vidéo, alors qu’en doublage le comédien et l’ingénieur du son ont tous deux besoin de l’image.</b> Avec FrameBridge, le comédien regarde le lecteur vidéo habituel en plein écran sur son moniteur, et l’ingénieur du son dispose d’une copie synchronisée dans une seconde fenêtre vidéo sur le sien. Dans le clip : à gauche l’écran de l’ingénieur du son, à droite celui du comédien. Sans répartiteur HDMI ni carte Blackmagic.
+        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
+          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
+          <span class="adr-still-copy"><strong>Réplique suivante dans Nuendo</strong><span>Les fenêtres du comédien et de l’ingénieur du son.</span></span>
+          <span class="adr-still-icon" aria-hidden="true">⤢</span>
+        </a>
+        </figcaption></figure>
+        <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>Cubase et Nuendo n’affichent pas les scripts de doublage sur la vidéo.</b> Un exemple dans le clip : PDF. Avec FrameBridge, il suffit de placer un script avec timecodes à côté de la vidéo, sous le même nom, et les répliques défilent comme des sous-titres. Word, Excel, TXT <a href="#fmt-scripts">et d’autres</a> fonctionnent de la même façon.</figcaption></figure>
       </div>
-      <div class="mt-panel" id="mt-guide" hidden>
-        <a id="demo" class="player" href="https://youtu.be/qJqN0ybHV8E" target="_blank" rel="noopener" data-yt="qJqN0ybHV8E" aria-label="Lire la vidéo de démonstration de FrameBridge">
-        <img src="/poster.jpg?v=20261208d" alt="FrameBridge sur la piste vidéo native de Nuendo, avec des sous-titres externes sur l’image" width="1600" height="900">
-        <span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-label">Voir le guide vidéo</span></span>
-      </a>
-        <p class="caption">Ci-dessus, un court guide vidéo dans Cubase 11 Pro : un MKV avec son fichier de sous-titres SRT, et un MKV HDR affiché en SDR. <a href="https://youtu.be/NjNHtkc8-OE" target="_blank" rel="noopener">Version longue sur YouTube</a> : une seule prise sans coupes, importée en direct — MKV (HEVC 4K 10 bits, y compris HDR), OGV (Theora), MXF (DNxHR 4K), MOV (ProRes 4444 4K) et plusieurs formats de sous-titres.</p>
-      </div>
+      <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="Fermer"></button><video muted loop playsinline></video></div>
+      <dialog class="adr-still-dialog" aria-label="Réplique suivante dans Nuendo">
+        <form method="dialog"><button type="submit" class="demo-close" aria-label="Fermer la capture d’écran" autofocus></button></form>
+        <figure>
+          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="Ouvrir la capture en taille réelle">
+            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="Projet Nuendo avec la même image et le même timecode dans les deux fenêtres vidéo. La réplique suivante s’affiche à droite." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="adr-still-caption">
+            À gauche, la copie de l’ingénieur du son. À droite, le Video Player du comédien, avec la réplique suivante sous le sous-titre en cours.
+            <br>Ouvrez la seconde fenêtre, puis faites un clic droit sur l’icône FrameBridge dans la zone de notification de Windows et activez <strong>Réplique suivante sous le sous-titre dans le lecteur principal…</strong>.
+            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+          </figcaption>
+        </figure>
+      </dialog>
     </div>
   </div>
   </div>
 
-  <section id="how">
+  <section id="how" class="alt">
     <div class="wrap">
       <h2>Installer, fermer, oublier</h2>
       <p class="section-lead">Pas de pack de codecs, pas de lecteur vidéo séparé, pas de conversion à chaque nouvelle livraison.</p>
@@ -146,40 +154,6 @@
           <p>Placez le fichier de sous-titres à côté de la vidéo, sous le même nom (film.mkv + film.srt). Il s’affiche sur l’image, et les modifications sont prises en compte en direct, sans réimport.</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="features" class="alt">
-    <div class="wrap">
-      <h2>Ce que vous obtenez</h2>
-      <p class="section-lead">Pour le doublage et la voix off, la post-production et les compositeurs qui écrivent la musique de films et de jeux.</p>
-      <div class="demos">
-        <div class="demo-tabs"><button type="button" class="dt" aria-pressed="true">Vidéo</button><button type="button" class="dt" aria-pressed="false">Sous-titres</button><button type="button" class="dt" aria-pressed="false">Seconde fenêtre (ADR)</button><button type="button" class="dt" aria-pressed="false">Script de doublage</button></div>
-        <figure class="demo demo-wide"><video src="/img/clip/video.mp4?v=2" data-small="/img/clip/video-s.mp4?v=2" poster="/img/clip/video.webp?v=2" width="2240" height="1532" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>MTS · WebM · MKV</b> — Cubase ne les ouvre pas seul. Glissez un fichier dans le projet : image H.264, VP9 ou HEVC 10 bits sur la piste vidéo native, HDR tout de suite en couleurs normales (SDR), son AC-3, Opus et TrueHD sur une piste audio.</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/subs.mp4?v=4" data-small="/img/clip/subs-s.mp4?v=3" poster="/img/clip/subs.webp?v=4" width="2240" height="1522" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>3GP · H.264</b> — Cubase ne l’ouvre pas seul. Placez un .vtt du même nom à côté de la vidéo : les mêmes secondes défilent avec les sous-titres. Idem pour SRT, ASS, TTML et d’autres, même les sous-titres image Blu-ray PGS/SUP et DVD VobSub — tous avec le même rendu net.</figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/adr.mp4?v=4" data-small="/img/clip/adr-s.mp4?v=1" poster="/img/clip/adr.webp?v=4" width="2560" height="944" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>M2TS · MPEG-2</b> — Cubase ne l’ouvre pas seul. À gauche, votre écran avec le projet et une copie en direct du lecteur ; à droite, l’écran du comédien avec le lecteur vidéo en plein écran. Sans répartiteur HDMI ni carte Blackmagic.
-        <a class="adr-still-link" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
-          <img src="/img/pepper-carrot-nuendo.jpg" alt="" width="3840" height="2160" loading="lazy" decoding="async" fetchpriority="low">
-          <span class="adr-still-copy"><strong>Réplique suivante dans Nuendo</strong><span>Les fenêtres du comédien et de l’ingénieur du son.</span></span>
-          <span class="adr-still-icon" aria-hidden="true">⤢</span>
-        </a>
-        </figcaption></figure>
-        <figure class="demo demo-wide" hidden><video src="/img/clip/script.mp4?v=4" data-small="/img/clip/script-s.mp4?v=3" poster="/img/clip/script.webp?v=4" width="2240" height="1320" muted loop playsinline preload="none"></video><button type="button" class="demo-zoom" aria-label="Agrandir"></button><figcaption><b>AVI · Xvid</b> — Cubase ne l’ouvre pas seul. Un script de doublage PDF du même nom est posé à côté : les répliques s’affichent en sous-titres. DOCX, DOC, XLSX, XLS, RTF, ODT, TXT et CSV fonctionnent aussi.</figcaption></figure>
-      </div>
-      <div class="demo-box" hidden><button type="button" class="demo-close" aria-label="Fermer"></button><video muted loop playsinline></video></div>
-      <dialog class="adr-still-dialog" aria-label="Réplique suivante dans Nuendo">
-        <form method="dialog"><button type="submit" class="demo-close" aria-label="Fermer la capture d’écran" autofocus></button></form>
-        <figure>
-          <a class="adr-still-picture" href="/img/pepper-carrot-nuendo.jpg" target="_blank" rel="noopener" aria-label="Ouvrir la capture en taille réelle">
-            <img src="/img/pepper-carrot-nuendo.jpg" width="3840" height="2160" alt="Projet Nuendo avec la même image et le même timecode dans les deux fenêtres vidéo. La réplique suivante s’affiche à droite." loading="lazy" decoding="async">
-          </a>
-          <figcaption class="adr-still-caption">
-            À gauche, la copie de l’ingénieur du son. À droite, le Video Player du comédien, avec la réplique suivante sous le sous-titre en cours.
-            <br>Ouvrez la seconde fenêtre, puis faites un clic droit sur l’icône FrameBridge dans la zone de notification de Windows et activez <strong>Réplique suivante sous le sous-titre dans le lecteur principal…</strong>.
-            <small class="adr-still-credit"><a href="https://morevnaproject.org/pepper-and-carrot/episode-6/">Pepper &amp; Carrot · Morevna Project, David Revoy</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
-          </figcaption>
-        </figure>
-      </dialog>
     </div>
   </section>
 
@@ -206,6 +180,12 @@
         <h3>Codecs vidéo</h3>
         <div class="chips">
           <span class="chip chip-more">H.264 (Main, High10, B-frames, VFR)</span><span class="chip">HEVC Main / Main10</span><span class="chip">AV1 8/10-bit</span><span class="chip chip-more">ProRes Proxy / LT / 422 HQ / 4444</span><span class="chip chip-more">DNxHR / DNxHD</span><span class="chip chip-more">CineForm</span><span class="chip chip-more">XDCAM</span><span class="chip chip-more">XAVC / AVC-Intra</span><span class="chip chip-more">DV / DVCPRO50 / DVCPRO HD</span><span class="chip chip-more">Avid 1:1</span><span class="chip chip-more">MPEG-1</span><span class="chip chip-more">MPEG-2</span><span class="chip">VP8</span><span class="chip">VP9 8/10-bit</span><span class="chip chip-more">APV</span><span class="chip">FFV1</span><span class="chip chip-more">HuffYUV / FFVHuff</span><span class="chip chip-more">UtVideo</span><span class="chip chip-more">MagicYUV</span><span class="chip chip-more">Uncompressed v210</span><span class="chip chip-more">QuickTime Animation</span><span class="chip chip-more">PNG</span><span class="chip chip-more">TIFF</span><span class="chip">Canopus HQ / HQX</span><span class="chip chip-more">SpeedHQ</span><span class="chip">HAP / HAP Q</span><span class="chip">Theora</span><span class="chip">WMV 7 / 8</span><span class="chip">WMV 9</span><span class="chip">VC-1</span><span class="chip chip-more">NotchLC</span><span class="chip">Xvid</span><span class="chip">DivX / MS MPEG-4</span><span class="chip chip-more">H.263</span><span class="chip chip-more">Sorenson Spark</span><span class="chip chip-more">RealVideo</span><span class="chip chip-more">Cinepak</span><span class="chip chip-more">Sorenson Video</span><span class="chip chip-more">Microsoft Video 1</span>
+        </div>
+      </div>
+      <div class="card" id="fmt-scripts" style="margin-top:18px">
+        <h3>Scripts de doublage (avec timecodes)</h3>
+        <div class="chips">
+          <span class="chip">PDF</span><span class="chip">DOCX</span><span class="chip">DOC</span><span class="chip">XLSX</span><span class="chip">XLS</span><span class="chip">ODT</span><span class="chip">ODS</span><span class="chip">RTF</span><span class="chip">TXT</span><span class="chip">CSV</span><span class="chip">DETX</span><span class="chip">Pro Tools (TXT)</span>
         </div>
       </div>
       </div>
@@ -240,7 +220,7 @@
       <div class="card">
         <dl class="versions versions-row">
           <div><dt>Cubase</dt>
-          <dd>8.0.10 et 9.0.0 (LE / AI / Elements), 10.5.0.68, 11, 12.0.10 / 12.0.51 / 12.0.52, 13.0.21, 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40, 15.0.5 / 15.0.21 / 15.0.30, 16.0.5</dd></div>
+          <dd>8.0.10 et 9.0.0 (LE / AI / Elements), 10.5.0.68, 11, 12.0.10 / 12.0.51 / 12.0.52, 13.0.21, 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40, 15.0.5 / 15.0.21 / 15.0.30, 16.0.5 / 16.0.10</dd></div>
           <div><dt>Nuendo</dt>
           <dd>10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40</dd></div>
         </dl>
@@ -249,16 +229,15 @@
       </div>
       <div class="comp-actions">
         <div class="b2">
-          <button type="button" class="b2-btn" aria-describedby="b2-tip" aria-expanded="false" onclick="var b=this.parentNode;b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Nouveautés de la Beta 3</button>
+          <button type="button" class="b2-btn" aria-describedby="b2-tip" aria-expanded="false" onclick="var b=this.parentNode;b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Nouveautés de la Beta 4</button>
           <div class="b2-tip" id="b2-tip" role="tooltip">
-            <strong>Beta 3 · 26 novembre 2026</strong>
+            <strong>Beta 4 · 25 décembre 2026</strong>
             <ul>
-              <li>Nuendo 15.0.40 pris en charge (vérifié)</li>
-              <li>Lecture plus rapide et plus fluide sur les ordinateurs modestes</li>
-              <li>Corrections : les vignettes se chargent de façon fiable, les vidéos de téléphone ne s’affichent plus couchées</li>
-              <li>Scripts de doublage et listes de dialogues dans bien plus de formats — DOC, DOCX, XLS, XLSX, RTF, ODT, ODS, PDF, TXT, CSV — avec les rôles</li>
-              <li>Indication de la réplique suivante : la réplique suivante sous le sous-titre actuel dans le lecteur du comédien (facultative, désactivée par défaut)</li>
-              <li>Tout ce qui existe dans la Beta 2 est inclus : deuxième fenêtre vidéo, sous-titres externes, audio de la vidéo</li>
+              <li>Nuendo : des marqueurs directement à partir des sous-titres et des scripts de doublage — File → Import → CSV Marker, sans CSV à préparer</li>
+              <li>Cubase 16.0.10 pris en charge</li>
+              <li>Scripts de doublage : davantage de mises en page de studio, export texte de Pro Tools et .detx ; les barres de pause et les annotations ne se retrouvent plus dans les sous-titres</li>
+              <li>Mode « seulement la seconde fenêtre vidéo » : image, sous-titres et marqueurs restent natifs, FrameBridge ajoute la copie pour l’ingénieur du son</li>
+              <li>Tout ce qui existe dans la Beta 3 est inclus : indication de la réplique suivante, seconde fenêtre vidéo, sous-titres externes</li>
             </ul>
           </div>
           <script>document.addEventListener('click',function(e){var b=document.querySelector('.b2.open');if(b&&!b.contains(e.target)){b.classList.remove('open');b.querySelector('.b2-btn').setAttribute('aria-expanded','false');}});</script>
@@ -280,7 +259,7 @@
         <div class="amount">US$29</div>
         <div class="sub">29 US$ · achat unique, taxes applicables en sus</div>
         <ul class="checks">
-          <li>FrameBridge Beta 3 pour Windows x64 · sortie le 26 novembre 2026</li>
+          <li>FrameBridge Beta 4 pour Windows x64 · sortie le 25 décembre 2026</li>
           <li>Toutes les versions vérifiées de Cubase et Nuendo listées ci-dessus</li>
           <li>Téléchargement ZIP immédiat après l’achat</li>
           <li>Assistance par e-mail</li>
@@ -288,11 +267,11 @@
           <li>Remboursement intégral sous 14 jours si cela ne fonctionne pas sur votre système</li>
         </ul>
         <a class="btn btn-primary" id="buy" href="https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1" target="_blank" rel="noopener">Acheter FrameBridge</a>
-        <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">Télécharger la démo</span><span class="lbl-t">Démo pour PC Windows</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Téléchargez-la sur votre PC Windows — la démo s'installe dans Cubase / Nuendo</span><span>Fonctionne sur la Beta 2 — la version précédente, fonctionnelle (Nuendo 15.0.40 : version complète uniquement)</span><span>Montre que FrameBridge s’installe sur votre Cubase / Nuendo</span><span>Vos fichiers qui ne s’ouvraient pas s’ouvrent et se lisent</span><span class="hc-more">Démo : avec filigrane, 40 secondes de lecture par fichier</span><span class="hc-more">Version complète (Beta 3) : plus rapide et avec des corrections.</span></span></span>
+        <span class="hc hc-below" style="margin-top:12px"><a class="btn btn-ghost" href="/download/FrameBridge-trial.zip" aria-describedby="tc-tip2"><span class="lbl-d">Télécharger la démo</span><span class="lbl-t">Démo pour PC Windows</span></a><span class="hc-tip" id="tc-tip2" role="tooltip"><span class="hc-more tc-pc">Téléchargez-la sur votre PC Windows — la démo s'installe dans Cubase / Nuendo</span><span>Basée sur la Beta 4 — le même moteur que la version payante ; fonctionne aussi dans Nuendo 15.0.40</span><span>Montre que FrameBridge s’installe sur votre Cubase / Nuendo</span><span>Vos fichiers qui ne s’ouvraient pas s’ouvrent et se lisent</span><span class="hc-more">Démo : avec filigrane, 40 secondes de lecture par fichier</span><span class="hc-more">Uniquement dans la Beta 4 payante : marqueurs Nuendo à partir des sous-titres et des scripts de doublage, sans filigrane ni limite.</span></span></span>
         <p class="fine">Le paiement est géré par Creem, notre revendeur officiel (merchant of record). Les taxes applicables et le prix final sont indiqués lors du paiement. Vérifiez la <a href="#compatibility">liste de compatibilité</a> avant d’acheter. Pour les remboursements, consultez les <a href="/terms">conditions d’utilisation</a> (en anglais).</p>
       </div>
       <div id="author" style="max-width:680px;margin:36px auto 0;text-align:center">
-        <p class="fine">Les studios de doublage et de voice-over, ainsi que la presse, peuvent obtenir gratuitement la Beta 3 complète pour la tester — écrivez à <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>.</p>
+        <p class="fine">Les studios de doublage et de voice-over, ainsi que la presse, peuvent obtenir gratuitement la Beta 4 complète pour la tester — écrivez à <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>.</p>
         <p class="fine">FrameBridge sur : <a href="https://jp.pronews.com/news/202612211011808949.html" target="_blank" rel="noopener">PRONEWS</a> · <a href="https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215" target="_blank" rel="noopener">KVR Audio</a> · <a href="https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/" target="_blank" rel="noopener">Gearspace</a> · <a href="https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/" target="_blank" rel="noopener">MultiLingual</a> · <a href="https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo" target="_blank" rel="noopener">Noizefield</a></p>
       </div>
     </div>
@@ -315,8 +294,8 @@
       </details>
       <details>
         <summary>Est-ce sûr que l’installateur remplace un fichier du programme ? Et si mon antivirus m’alerte ?</summary>
-        <p>L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/61 (<a href="https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection" target="_blank" rel="noopener">rapport</a>, 26 novembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> (en anglais)</p>
-        <p>SHA-256 du fichier de la version : <code style="word-break:break-all">e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436</code></p>
+        <p>L’installateur est conçu pour une restauration exacte : le fichier d’origine est vérifié et sauvegardé avant d’être remplacé, et UNINSTALL.cmd le remet octet pour octet. Aucun accès réseau, aucun service, aucun démarrage automatique, et aucun fichier Steinberg dans le paquet. VirusTotal : 0/58 (<a href="https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection" target="_blank" rel="noopener">rapport</a>, 25 décembre 2026). Les fichiers ne sont pas encore signés numériquement : un analyseur heuristique peut donc encore réagir au remplacement de la DLL — une réaction au schéma, pas une menace détectée. Ce qui change exactement sur votre PC et comment le vérifier vous-même : <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> (en anglais)</p>
+        <p>SHA-256 du fichier de la version : <code style="word-break:break-all">41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614</code></p>
       </details>
       <details>
         <summary>Est-ce un plug-in VST ? Existe-t-il une version Mac ?</summary>
@@ -324,11 +303,11 @@
       </details>
       <details>
         <summary>Fonctionnera-t-il après une mise à jour de Cubase ou Nuendo ?</summary>
-        <p>FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.5 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support.</p>
+        <p>FrameBridge est vérifié avec les versions listées ci-dessus, jusqu’à Cubase 16.0.10 et Nuendo 15.0.40. Une nouvelle version majeure peut modifier le moteur vidéo : l’installateur ne propose alors tout simplement pas cette installation et ne modifie rien. Après la mise à jour de Cubase ou Nuendo, relancez simplement INSTALL.cmd. Si FrameBridge ne fonctionne plus après la mise à jour de votre Cubase ou Nuendo, écrivez au support.</p>
       </details>
       <details>
         <summary>Quelles mises en page de script de doublage sont lues ?</summary>
-        <p>Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV — tableaux avec ou sans en-tête, temps de début seuls, boucles. Déposez votre script dans <a href="#check">« Vérifiez avant d’acheter »</a> ci-dessus : vous voyez aussitôt comment FrameBridge le lit.</p>
+        <p>Nommez le script comme la vidéo (film.mkv + film.docx) ; un fichier de sous-titres ordinaire du même nom est prioritaire. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV, .detx et export texte de Pro Tools — tableaux avec ou sans en-tête, temps de début seuls, boucles. Dans Nuendo, un tel script peut aussi devenir directement des marqueurs : File → Import → CSV Marker (Beta 4 payante uniquement). Déposez votre script dans <a href="#check">« Vérifiez avant d’acheter »</a> ci-dessus : vous voyez aussitôt comment FrameBridge le lit.</p>
       </details>
     </div>
   </section>
@@ -406,23 +385,6 @@
 
 <script>
 (function () {
-  var p = document.getElementById('demo');
-  if (!p) return;
-  function play() {
-    if (p.querySelector('iframe')) return;
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + p.getAttribute('data-yt') + '?autoplay=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    f.dataset.watchName = 'FrameBridge · YouTube';
-    f.title = 'Vidéo de démonstration de FrameBridge';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    p.innerHTML = '';
-    p.appendChild(f);
-    p.removeAttribute('href');
-  }
-  p.addEventListener('click', function (e) { e.preventDefault(); play(); });
-})();
-(function () {
   var bar = document.querySelector('.tabbar');
   if (!bar || !('IntersectionObserver' in window)) return;
   var links = {}, seen = {};
@@ -434,50 +396,6 @@
     for (var k in links) links[k].classList.toggle('on', k === cur);
   }, { rootMargin: '-45% 0px -50% 0px' });
   for (var id in links) { var el = document.getElementById(id); if (el) io.observe(el); }
-})();
-(function () {
-  var f = document.querySelector('figure.ba');
-  if (!f) return;
-  var box = f.querySelector('.ba-box'), r = f.querySelector('.ba-range'), drag = false;
-  function set(v) { v = Math.max(0, Math.min(100, v)); f.style.setProperty('--pos', v + '%'); r.value = Math.round(v); }
-  function at(e) { var b = box.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); }
-  box.addEventListener('pointerdown', function (e) { drag = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
-  box.addEventListener('pointermove', function (e) { if (drag) at(e); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { box.addEventListener(t, function () { drag = false; }); });
-  r.addEventListener('input', function () { set(+r.value); });
-  // one gentle swing the first time it scrolls into view, so it reads as something to drag
-  if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var io = new IntersectionObserver(function (es) {
-    if (!es[0].isIntersecting) return;
-    io.disconnect();
-    var t0 = null;
-    function step(t) {
-      if (drag) return;
-      t0 = t0 || t; var k = (t - t0) / 1400;
-      if (k >= 1) { set(50); return; }
-      set(50 - 22 * Math.sin(k * Math.PI));
-      requestAnimationFrame(step);
-    }
-    setTimeout(function () { requestAnimationFrame(step); }, 400);
-  }, { threshold: 0.6 });
-  io.observe(box);
-})();
-(function () {
-  var btns = document.querySelectorAll('.mt-btn');
-  if (!btns.length) return;
-  var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
-  function close(b) {
-    var p = document.getElementById(b.getAttribute('aria-controls'));
-    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
-    if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
-  }
-  Array.prototype.forEach.call(btns, function (b) {
-    b.addEventListener('click', function () {
-      var open = b.getAttribute('aria-expanded') === 'true';
-      Array.prototype.forEach.call(btns, close);
-      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
-    });
-  });
 })();
 (function () {
   var v = document.querySelector('.clip video');

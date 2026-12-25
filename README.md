@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](translations/README.de.md) · [Français](translations/README.fr.md) · [Español](translations/README.es.md) · [Italiano](translations/README.it.md) · [Português (Brasil)](translations/README.pt-br.md) · [Polski](translations/README.pl.md) · [Türkçe](translations/README.tr.md) · [Русский](translations/README.ru.md) · [Українська](translations/README.uk.md) · [日本語](translations/README.ja.md) · [简体中文](translations/README.zh.md) · [한국어](translations/README.ko.md)
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#release-file-check) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#supported-cubase-and-nuendo-versions) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#supported-cubase-and-nuendo-versions) [![VirusTotal 0/61](https://img.shields.io/badge/VirusTotal-0%2F61-2f9e5b)](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection) [![Beta 3](https://img.shields.io/badge/release-Beta%203-6b7280)](#release-file-check) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#release-file-check) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#supported-cubase-and-nuendo-versions) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#supported-cubase-and-nuendo-versions) [![VirusTotal 0/58](https://img.shields.io/badge/VirusTotal-0%2F58-2f9e5b)](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection) [![Beta 4](https://img.shields.io/badge/release-Beta%204-6b7280)](#release-file-check) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
 
 [![FrameBridge running on the native Nuendo video track — click to watch the demo](media/poster.png)](https://youtu.be/qJqN0ybHV8E)
 
@@ -10,7 +10,7 @@ Above is a short video guide in Cubase 11 Pro: an MKV with its SRT subtitle file
 
 **[Website](https://framebridge.cc)** · **[Buy](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[Check before you buy](https://framebridge.cc/#check)**
 
-FrameBridge extends the native video engine of Windows x64 Cubase and Nuendo. Modern video formats open on the native video track and play in the built-in Video Player, and external subtitle files are shown over the picture automatically — without converting the media and without burning subtitles into the video.
+FrameBridge extends the native video engine of Windows x64 Cubase and Nuendo. Modern video formats open on the native video track and play in the built-in Video Player, and external subtitle files are shown over the picture automatically — without converting the media and without burning subtitles into the video. In Nuendo they can also be imported as markers.
 
 **Cubase or Nuendo says “Invalid or not supported file!”?** That is the message FrameBridge is made for. Cubase and Nuendo show it when their built-in video engine cannot handle the file’s container, codec or frame rate — MKV, WebM, MXF, HEVC from phones such as the iPhone, video with a variable frame rate. FrameBridge reads such files with its own decoder. If your file still does not open, you get a full refund within 14 days.
 
@@ -19,6 +19,7 @@ FrameBridge extends the native video engine of Windows x64 Cubase and Nuendo. Mo
 - **Modern formats on the native video track** — MKV, WebM, MXF, HEVC, AV1, ProRes 4444 and many more play in the built-in Video Player, no conversion.
 - **External subtitles over the picture** — put `film.srt` next to `film.mkv`; edits to the subtitle file show up live. The video file is never changed.
 - **Built for dubbing** — a second video window for the sound engineer, subtitles straight from dubbing scripts with roles.
+- **Nuendo markers from subtitles and dubbing scripts** — File → Import → CSV Marker also takes SRT, ASS, STL, DOCX, PDF, XLSX and more. No CSV to prepare.
 - **Not a plugin** — no plug-in slot, nothing to load in each project, no MTC sync, no codec pack. Exact rollback with UNINSTALL.cmd.
 
 <details>
@@ -30,7 +31,9 @@ FrameBridge extends the native video engine of Windows x64 Cubase and Nuendo. Mo
 - Every subtitle format is drawn in one clean look (the SRT look). Blu-ray PGS/SUP and DVD VobSub pictures are read as text with the Windows built-in OCR.
 - Second video window for dubbing: a live copy of the Cubase/Nuendo Video Player for the sound engineer, while the actor watches the player on another screen.
 - Next-line hint: the next line under the current subtitle in the actor's player (optional, off by default).
-- Subtitles straight from dubbing scripts and dialogue lists with roles: PDF, DOCX, DOC, XLSX, XLS, RTF, ODT, ODS, TXT, CSV.
+- “Only the second video window” mode (optional): picture, subtitles and markers stay Cubase/Nuendo’s own, FrameBridge adds only the engineer’s copy.
+- Subtitles straight from dubbing scripts and dialogue lists with roles: PDF, DOCX, DOC, XLSX, XLS, RTF, ODT, ODS, TXT, CSV, .detx and Pro Tools text export.
+- Nuendo 10, 12, 13, 14 and 15: the same subtitle files and dubbing scripts import as markers with lines and characters — **File → Import → CSV Marker**. Cubase has no CSV marker import.
 - No separate video player, codec pack or LAV Filters required.
 - Not a VST plugin: no plug-in slot, nothing to load in each project, no MTC sync — FrameBridge extends the native video engine itself.
 - Audio comes in with the standard “Extract Audio From Video” — also from MKV and other files Cubase and Nuendo can't open on their own.
@@ -48,7 +51,7 @@ Cubase and Nuendo show video in a single Video Player window. FrameBridge adds a
 
 | | Verified builds |
 |---|---|
-| **Cubase** | 8.0.10 and 9.0.0 (LE AI Elements) · 10.5.0.68 · 11 · 12.0.10 / 12.0.51 / 12.0.52 · 13.0.21 · 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40 · 15.0.5 / 15.0.21 / 15.0.30 · 16.0.5 |
+| **Cubase** | 8.0.10 and 9.0.0 (LE AI Elements) · 10.5.0.68 · 11 · 12.0.10 / 12.0.51 / 12.0.52 · 13.0.21 · 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40 · 15.0.5 / 15.0.21 / 15.0.30 · 16.0.5 / 16.0.10 |
 | **Nuendo** | 10 · 12.0.52 · 13.0.10 / 13.0.50 · 14.0.32 / 14.0.40 · 15.0.21 / 15.0.30 / 15.0.40 |
 
 Cubase Pro, Artist, Elements, AI and LE editions are found the same way. Thumbnails on the video track are shown in all verified builds. Full matrix: [COMPATIBILITY.txt](docs/COMPATIBILITY.txt).
@@ -58,7 +61,7 @@ Cubase Pro, Artist, Elements, AI and LE editions are found the same way. Thumbna
 
 **Nearby builds very likely work.** The video engine barely changes within one product generation, so if, for example, Nuendo 12.0.52 is verified, 12.0.20 or 12.0.70 will very likely work too. The installer checks the video engine of each installation itself: a compatible one is offered for installation, an incompatible one is not listed and nothing is changed. Older editions with the same engine generation (for example Nuendo 7–9, Cubase 8.5 / 9.5) may also qualify but have not been tested.
 
-**Will it work after a Cubase or Nuendo update?** FrameBridge is verified with the builds listed above, up to Cubase 16.0.5 and Nuendo 15.0.40. A new major version may change the video engine — then the installer simply does not offer that installation and changes nothing. After updating Cubase or Nuendo, just run INSTALL.cmd again. If FrameBridge stops working after you update your Cubase or Nuendo, write to support.
+**Will it work after a Cubase or Nuendo update?** FrameBridge is verified with the builds listed above, up to Cubase 16.0.10 and Nuendo 15.0.40. A new major version may change the video engine — then the installer simply does not offer that installation and changes nothing. After updating Cubase or Nuendo, just run INSTALL.cmd again. If FrameBridge stops working after you update your Cubase or Nuendo, write to support.
 
 </details>
 
@@ -106,18 +109,18 @@ Full instructions are in [READ_ME_FIRST.txt](docs/READ_ME_FIRST.txt) and [README
 
 ## Release file check
 
-- Current release: `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v3.zip`
-- SHA-256: `e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436`
-- [VirusTotal report](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection) (as of 26 November 2026): 0/61 — no engine reports a detection, including Microsoft Defender, ESET, Malwarebytes, Sophos and Symantec.
+- Current release: `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`
+- SHA-256: `41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614`
+- [VirusTotal report](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection) (as of 25 December 2026): 0/58 — no engine reports a detection, including Microsoft Defender, ESET, Malwarebytes, Sophos and Symantec.
 - What the installer changes on your PC and how to check it yourself: [SECURITY.md](SECURITY.md)
 
 ## Who makes FrameBridge
 
 I'm Roman Aksonov, a dubbing and voice-over engineer and the developer of FrameBridge. I made it for my own work: client videos often arrive in formats Cubase does not open, with subtitles as separate files, and converting every delivery or burning subtitles into the picture costs time. Questions and feedback come straight to me: roman@framebridge.cc · stark622@ukr.net.
 
-Also on: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+Also on: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [PRONEWS](https://jp.pronews.com/news/202612211011808949.html) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
 
-Dubbing and voice-over studios, as well as press, can get the full Beta 3 free for testing — write to roman@framebridge.cc.
+Dubbing and voice-over studios, as well as press, can get the full Beta 4 free for testing — write to roman@framebridge.cc.
 
 [Recording studio portfolio](https://studio-uamax.pages.dev/) · [Legal Notice](https://framebridge.cc/legal-notice)
 

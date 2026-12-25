@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-br.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · **한국어**
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#릴리스-파일-확인) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#지원되는-cubase-및-nuendo-버전) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#지원되는-cubase-및-nuendo-버전) [![VirusTotal 0/61](https://img.shields.io/badge/VirusTotal-0%2F61-2f9e5b)](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection) [![Beta 3](https://img.shields.io/badge/release-Beta%203-6b7280)](#릴리스-파일-확인) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#릴리스-파일-확인) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#지원되는-cubase-및-nuendo-버전) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#지원되는-cubase-및-nuendo-버전) [![VirusTotal 0/58](https://img.shields.io/badge/VirusTotal-0%2F58-2f9e5b)](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection) [![Beta 4](https://img.shields.io/badge/release-Beta%204-6b7280)](#릴리스-파일-확인) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
 
 [![Nuendo 기본 비디오 트랙에서 작동하는 FrameBridge — 클릭하여 데모 보기](../media/poster.png)](https://youtu.be/qJqN0ybHV8E)
 
@@ -10,7 +10,7 @@
 
 **[웹사이트](https://framebridge.cc/ko/)** · **[구매](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[구매 전에 확인하세요](https://framebridge.cc/ko/#check)**
 
-FrameBridge는 Windows x64용 Cubase와 Nuendo의 네이티브 비디오 엔진을 확장합니다. 최신 비디오 포맷이 기본 비디오 트랙에서 열리고 내장 비디오 플레이어에서 재생되며, 외부 자막 파일은 화면 위에 자동으로 표시됩니다. 소스를 트랜스코딩할 필요도, 자막을 영상에 입힐 필요도 없습니다.
+FrameBridge는 Windows x64용 Cubase와 Nuendo의 네이티브 비디오 엔진을 확장합니다. 최신 비디오 포맷이 기본 비디오 트랙에서 열리고 내장 비디오 플레이어에서 재생되며, 외부 자막 파일은 화면 위에 자동으로 표시됩니다. 소스를 트랜스코딩할 필요도, 자막을 영상에 입힐 필요도 없습니다. Nuendo에서는 마커로도 가져올 수 있습니다.
 
 **Cubase나 Nuendo에서 “Invalid or not supported file!”이라고 나오나요?** FrameBridge는 바로 이 메시지를 위해 만들어졌습니다. 이 메시지는 기본 비디오 엔진이 파일의 컨테이너, 코덱 또는 프레임 레이트를 처리하지 못할 때 표시됩니다. MKV, WebM, MXF, iPhone 같은 스마트폰으로 촬영한 HEVC, 가변 프레임 레이트 영상 등이 그렇습니다. FrameBridge는 이런 파일을 자체 디코더로 읽습니다. 그래도 파일이 열리지 않으면 14일 이내에 전액 환불해 드립니다.
 
@@ -19,6 +19,7 @@ FrameBridge는 Windows x64용 Cubase와 Nuendo의 네이티브 비디오 엔진�
 - **기본 비디오 트랙에서 최신 포맷** — MKV, WebM, MXF, HEVC, AV1, ProRes 4444 등 많은 포맷이 변환 없이 내장 비디오 플레이어에서 재생됩니다.
 - **화면 위의 외부 자막** — `film.mkv` 옆에 `film.srt`를 두면 됩니다. 자막 파일을 수정하면 바로 반영됩니다. 비디오 파일은 절대 변경되지 않습니다.
 - **더빙을 위해 만들었습니다** — 엔지니어용 두 번째 비디오 창, 역할이 포함된 더빙 대본에서 바로 자막.
+- **자막과 더빙 대본으로 만드는 Nuendo 마커** — File → Import → CSV Marker가 SRT, ASS, STL, DOCX, PDF, XLSX 등도 받습니다. CSV를 준비할 필요가 없습니다.
 - **플러그인이 아닙니다** — 플러그인 슬롯도, 프로젝트마다 불러올 것도, MTC 동기화도, 코덱 팩도 필요 없습니다. UNINSTALL.cmd로 정확히 복원됩니다.
 
 <details>
@@ -30,7 +31,9 @@ FrameBridge는 Windows x64용 Cubase와 Nuendo의 네이티브 비디오 엔진�
 - 모든 자막 포맷이 하나의 모양(SRT와 같은 모양)으로 표시됩니다. 블루레이 PGS/SUP와 DVD VobSub 이미지 자막은 Windows 내장 OCR로 텍스트로 읽어 들입니다.
 - 더빙용 두 번째 비디오 창: 배우가 다른 화면에서 비디오 플레이어를 보는 동안 엔지니어용으로 Cubase/Nuendo 비디오 플레이어의 실시간 사본을 표시합니다.
 - 다음 대사 힌트: 배우의 플레이어에서 현재 자막 아래에 다음 대사 표시(선택 사항, 기본값 꺼짐).
-- 역할이 포함된 더빙 대본과 대사 목록에서 바로 자막: PDF, DOCX, DOC, XLSX, XLS, RTF, ODT, ODS, TXT, CSV.
+- ‘두 번째 비디오 창만’ 모드(선택 사항): 영상, 자막, 마커는 Cubase/Nuendo 기본 기능 그대로 두고 FrameBridge는 엔지니어용 사본만 추가합니다.
+- 역할이 포함된 더빙 대본과 대사 목록에서 바로 자막: PDF, DOCX, DOC, XLSX, XLS, RTF, ODT, ODS, TXT, CSV, .detx, Pro Tools 텍스트 내보내기.
+- Nuendo 10, 12, 13, 14, 15: 같은 자막 파일과 더빙 대본을 대사와 배역이 있는 마커로 가져올 수 있습니다 — **File → Import → CSV Marker**. Cubase에는 CSV 마커 가져오기가 없습니다.
 - 별도의 비디오 플레이어, 코덱 팩, LAV Filters가 필요 없습니다.
 - VST 플러그인이 아닙니다. 플러그인 슬롯도, 프로젝트마다 불러올 것도, MTC 동기화도 필요 없으며, FrameBridge가 기본 비디오 엔진 자체를 확장합니다.
 - 표준 “Extract Audio From Video”로 오디오도 가져올 수 있습니다. Cubase와 Nuendo가 자체적으로 열지 못하는 MKV 등의 파일에서도 가능합니다.
@@ -48,7 +51,7 @@ Cubase와 Nuendo는 비디오를 하나의 비디오 플레이어 창에만 표�
 
 | | 검증된 버전 |
 |---|---|
-| **Cubase** | 8.0.10 및 9.0.0(LE AI Elements), 10.5.0.68, 11, 12.0.10 / 12.0.51 / 12.0.52, 13.0.21, 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40, 15.0.5 / 15.0.21 / 15.0.30, 16.0.5 |
+| **Cubase** | 8.0.10 및 9.0.0(LE AI Elements), 10.5.0.68, 11, 12.0.10 / 12.0.51 / 12.0.52, 13.0.21, 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40, 15.0.5 / 15.0.21 / 15.0.30, 16.0.5 / 16.0.10 |
 | **Nuendo** | 10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40 |
 
 Cubase Pro, Artist, Elements, AI, LE 에디션도 같은 방식으로 인식됩니다. 전체 목록은 [COMPATIBILITY.txt](../docs/COMPATIBILITY.txt)(영문)를 참고하세요. 비디오 트랙 썸네일은 모든 검증된 버전에서 표시됩니다.
@@ -58,7 +61,7 @@ Cubase Pro, Artist, Elements, AI, LE 에디션도 같은 방식으로 인식됩�
 
 **인접 버전도 작동할 가능성이 매우 높습니다.** 비디오 엔진은 같은 제품 세대 안에서는 거의 바뀌지 않습니다. 예를 들어 Nuendo 12.0.52가 검증되었다면 12.0.20이나 12.0.70도 작동할 가능성이 매우 높습니다. 설치 프로그램이 각 설치의 비디오 엔진을 직접 확인하여, 호환되는 설치는 설치 대상으로 표시하고 호환되지 않는 설치는 목록에 표시하지 않으며 아무것도 변경하지 않습니다. 같은 엔진 세대의 이전 에디션(예: Nuendo 7–9, Cubase 8.5 / 9.5)도 해당될 수 있지만 테스트하지는 않았습니다.
 
-**Cubase나 Nuendo를 업데이트해도 작동하나요?** FrameBridge는 위에 나열된 빌드(Cubase 16.0.5 및 Nuendo 15.0.40까지)에서 검증되었습니다. 새 메이저 버전에서 비디오 엔진이 바뀌면 설치 프로그램은 그 설치를 제안하지 않고 아무것도 변경하지 않습니다. Cubase나 Nuendo를 업데이트한 뒤에는 INSTALL.cmd를 다시 실행하기만 하면 됩니다. Cubase나 Nuendo 업데이트 후 FrameBridge가 작동하지 않으면 지원팀에 문의하세요.
+**Cubase나 Nuendo를 업데이트해도 작동하나요?** FrameBridge는 위에 나열된 빌드(Cubase 16.0.10 및 Nuendo 15.0.40까지)에서 검증되었습니다. 새 메이저 버전에서 비디오 엔진이 바뀌면 설치 프로그램은 그 설치를 제안하지 않고 아무것도 변경하지 않습니다. Cubase나 Nuendo를 업데이트한 뒤에는 INSTALL.cmd를 다시 실행하기만 하면 됩니다. Cubase나 Nuendo 업데이트 후 FrameBridge가 작동하지 않으면 지원팀에 문의하세요.
 
 </details>
 
@@ -106,18 +109,18 @@ FrameBridge에 내장된 동일한 FFmpeg 9.0.2로 디코딩됩니다. 보통 �
 
 ## 릴리스 파일 확인
 
-- 현재 릴리스: `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v3.zip`
-- SHA-256: `e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436`
-- [VirusTotal 보고서](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection)(2026년 11월 26일 기준). 결과는 0/61로, Microsoft Defender, ESET, Malwarebytes, Sophos, Symantec을 포함해 어떤 엔진에서도 탐지되지 않았습니다.
+- 현재 릴리스: `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`
+- SHA-256: `41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614`
+- [VirusTotal 보고서](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection)(2026년 12월 25일 기준). 결과는 0/58로, Microsoft Defender, ESET, Malwarebytes, Sophos, Symantec을 포함해 어떤 엔진에서도 탐지되지 않았습니다.
 - 설치 프로그램이 PC에서 무엇을 변경하는지, 직접 확인하는 방법: [SECURITY.md](../SECURITY.md)
 
 ## FrameBridge를 만든 사람
 
 더빙·보이스오버 엔지니어이자 FrameBridge 개발자인 Roman Aksonov입니다. 제 작업을 위해 만들었습니다. 클라이언트가 보내는 비디오는 Cubase에서 열리지 않는 포맷인 경우가 많고, 자막은 별도 파일로 옵니다. 납품할 때마다 변환하거나 자막을 화면에 입히는 데 시간이 듭니다. 질문과 의견은 저에게 바로 전달됩니다: roman@framebridge.cc · stark622@ukr.net.
 
-함께 보기: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+함께 보기: [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [PRONEWS](https://jp.pronews.com/news/202612211011808949.html) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
 
-더빙·보이스오버 스튜디오와 언론은 전체 Beta 3를 무료로 받아 테스트할 수 있습니다. 문의: roman@framebridge.cc
+더빙·보이스오버 스튜디오와 언론은 전체 Beta 4를 무료로 받아 테스트할 수 있습니다. 문의: roman@framebridge.cc
 
 [레코딩 스튜디오 포트폴리오](https://studio-uamax.pages.dev/) · [법적 고지](https://framebridge.cc/ko/legal-notice)
 

@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <style>
   .doc h3 { font-size: 17px; margin: 22px 0 4px; }
   .doc .lead { font-size: 18px; color: #dbe5f3; }
@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nuendo와 Cubase에서 영상 위에 더빙 대본과 대사 목록 표시", "description": "더빙 대본이나 대사 목록(타임코드와 배역이 있는 Word, Excel, PDF, TXT)을 Nuendo와 Cubase 비디오 플레이어의 화면 위에 한 줄씩 표시합니다.", "url": "https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video", "inLanguage": "ko", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/ko/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ko/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/ko/"}, {"@type": "ListItem", "position": 2, "name": "가이드", "item": "https://framebridge.cc/ko/help/"}, {"@type": "ListItem", "position": 3, "name": "Nuendo와 Cubase에서 영상 위에 더빙 대본과 대사 목록 표시", "item": "https://framebridge.cc/ko/help/nuendo-cubase-dubbing-script-on-video"}]}</script>
 </head>
@@ -102,6 +102,14 @@
 <li>영상 프레임 레이트에 맞춘 프레임 포함 타임코드, 시작 시간만 있는 경우, 테이크와 루프.</li>
 </ul>
 <p>내 대본 형식이 읽히는지 확실하지 않나요? 홈페이지의 <a href="/ko/#check">“구매 전에 확인하세요”</a>에 대본을 놓으면 FrameBridge가 읽는 그대로 브라우저에서 대사를 볼 수 있습니다.</p>
+
+<h2>같은 대본으로 Nuendo 마커 만들기</h2>
+<p>Nuendo에서는 같은 문서를 마커로도 가져올 수 있습니다: <b>File → Import → CSV Marker</b>. CSV로 바꿀 필요가 없습니다. 대사와 배역이 마커 트랙과 ADR 창에 들어갑니다.</p>
+<ul>
+<li>시작과 끝이 있는 대사는 사이클 마커가 되고, 시작만 있는 대사는 위치 마커가 됩니다.</li>
+<li>대본의 타임코드에 프레임이 들어 있으면 먼저 프로젝트를 대본의 프레임 레이트로 맞추세요.</li>
+<li>Nuendo 10, 12, 13, 14, 15에서 동작하며 유료 Beta 4 전용입니다. Cubase에는 CSV 마커 가져오기가 없습니다.</li>
+</ul>
 
 <h2>ADR·더빙 녹음에</h2>
 <p>성우는 대사가 나오는 비디오 플레이어를 전체 화면으로 보고, 엔지니어는 프로젝트 옆에 플레이어의 실시간 사본을 둡니다 — <a href="/ko/help/adr-dubbing-second-screen-cubase-nuendo">ADR용 두 번째 화면</a> 참고.</p>

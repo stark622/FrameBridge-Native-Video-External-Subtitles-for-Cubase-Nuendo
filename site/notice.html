@@ -12,8 +12,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261126e">
-  <script src="/t.js?v=15" defer></script>
+  <link rel="stylesheet" href="/style.css?v=20261225e">
+  <script src="/t.js?v=16" defer></script>
 </head>
 <body>
 
@@ -41,12 +41,12 @@
 ================================================================================
 
 FRAMEBRIDGE PROPRIETARY FILES
-  The FrameBridge modules (_runtime\videoengine.dll, _runtime\mxfhandler.dll), the
-  compatibility checker and the installation scripts are independently developed
-  compatibility software. End-user terms for these proprietary files are in
-  END_USER_LICENSE.txt. This notice supplements that license with technical and
-  third-party licensing information; it does not independently grant rights to
-  redistribute FrameBridge&#x27;s proprietary binaries.
+  The FrameBridge modules (_runtime\videoengine.dll, _runtime\avisupport.dll,
+  _runtime\csvfilter.dll), the compatibility checker and the installation
+  scripts are independently developed compatibility software. End-user terms for
+  these proprietary files are in END_USER_LICENSE.txt. This notice supplements
+  that license with technical and third-party licensing information; it does not
+  independently grant rights to redistribute FrameBridge&#x27;s proprietary binaries.
 
   FrameBridge&#x27;s proprietary code contains no code from FFmpeg, LAV Filters,
   VSFilter/DirectVobSub, libass or Steinberg. Third-party components included in
@@ -54,34 +54,38 @@ FRAMEBRIDGE PROPRIETARY FILES
   below and in _runtime\ffmpeg\LICENSES.
 
 STEINBERG FILES
-  No Steinberg DLL or EXE is distributed in this package. INSTALL.cmd temporarily
-  replaces Components\videoengine.dll in the customer&#x27;s local Cubase/Nuendo
-  installation with the FrameBridge module and, where applicable, also replaces
-  Components\MXFHandler\mxfhandler.dll. Before replacement it saves each exact
-  original locally and binds its SHA-256 and host path in the installation state;
-  UNINSTALL.cmd verifies that state before restoring the original. For Cubase 8/9,
-  installation also makes verified local copies of the customer&#x27;s existing
-  videodecode.exe, videooutput.exe and videopreload.exe beside that host&#x27;s saved
-  engine, then removes its own copies on rollback. The customer&#x27;s original helper
-  files stay in Components. No original Steinberg binaries are included in or
-  redistributed with the FrameBridge download.
+  No Steinberg DLL or EXE is distributed in this package. INSTALL.cmd
+  temporarily replaces Components\videoengine.dll in the customer&#x27;s local
+  Cubase/Nuendo installation with the FrameBridge module and, where applicable,
+  also replaces Components\avisupport.dll (Cubase 16, Nuendo 15.0.40) and
+  Components\csvfilter.dll (Nuendo). When updating an earlier FrameBridge
+  installation, the installer can restore the original MXF handler. Before
+  replacement it saves each exact original locally and binds its SHA-256 and
+  host path in the installation state; UNINSTALL.cmd verifies that state before
+  restoring the original. For Cubase 8/9, installation also makes verified local
+  copies of the customer&#x27;s existing videodecode.exe, videooutput.exe and
+  videopreload.exe beside that host&#x27;s saved engine, then removes its own copies
+  on rollback. The customer&#x27;s original helper files stay in Components. No
+  original Steinberg binaries are included in or redistributed with the
+  FrameBridge download.
 
-  At run time FrameBridge works alongside the preserved original engine of the
-  customer&#x27;s installation. No Steinberg executable code is modified or patched.
+  At run time FrameBridge works alongside the preserved original modules of the
+  customer&#x27;s installation; the CSV Marker import itself is done by the original.
+  No Steinberg executable code is modified or patched.
 
 THIRD-PARTY COMPONENT INCLUDED - FFmpeg (LGPL 2.1 or later)
   _runtime\ffmpeg contains FFmpeg 9.0.2 as separate shared libraries
   (avcodec-dsr-63.dll, avformat-dsr-63.dll, avutil-dsr-61.dll,
-  swscale-dsr-10.dll, swresample-dsr-7.dll). The libraries identify their license
-  as GNU Lesser General Public License version 2.1 or later. The complete LGPL
-  text is at _runtime\ffmpeg\LICENSES\COPYING.LGPLv2.1. Their embedded configure
-  data contains no --enable-gpl, --enable-version3 or --enable-nonfree option.
-  FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
+  swscale-dsr-10.dll, swresample-dsr-7.dll, avfilter-dsr-12.dll). The libraries
+  identify their license as GNU Lesser General Public License version 2.1 or
+  later. The complete LGPL text is at _runtime\ffmpeg\LICENSES\COPYING.LGPLv2.1.
+  Their embedded configure data contains no --enable-gpl, --enable-version3 or
+  --enable-nonfree option. FFmpeg is a trademark of Fabrice Bellard, originator
+  of the FFmpeg project.
 
   - Source code: _runtime\ffmpeg\SOURCE contains ffmpeg-9.0.2.tar.xz, its detached
     signature, the configure options recorded by the packaged DLLs, and a rebuild
-    script using the same feature and licensing options. BUILD.txt explains the
-    one build-step detail that cannot be confirmed from the retained artifacts.
+    script using the same feature and licensing options. BUILD.txt describes the build and enabled filter.
     FFmpeg source releases are also available from https://ffmpeg.org.
   - Replacement: the libraries are loaded at run time from
     &lt;program folder&gt;\_dsreader\ffmpeg. The user may replace them with compatible
@@ -102,6 +106,14 @@ THIRD-PARTY COMPONENT INCLUDED - FFmpeg (LGPL 2.1 or later)
 
   Codec patents are not covered by these copyright licenses. Use of patented
   formats such as H.264 or HEVC may require patent licenses in some countries.
+
+THIRD-PARTY COMPONENT INCLUDED - libjpeg-turbo 3.1.2 (inside videoengine.dll)
+  The JPEG encoder inside _runtime\videoengine.dll is libjpeg-turbo 3.1.2,
+  linked statically and not modified (https://libjpeg-turbo.org).
+  This software is based in part on the work of the Independent JPEG Group.
+  libjpeg-turbo is covered by the IJG License, the Modified (3-clause) BSD
+  License and the zlib License; full texts: docs\libjpeg-turbo-LICENSE.md and
+  docs\libjpeg-turbo-README.ijg.txt.
 
 NOT USED / NOT INCLUDED
   LAV Filters, K-Lite Codec Pack, VSFilter/DirectVobSub and libass are not used,

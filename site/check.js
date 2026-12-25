@@ -663,7 +663,7 @@
   }
 
   // ---------------- Cubase / Nuendo ----------------
-  var VERIFIED = { cubase: ['8.0.10', '9.0.0', '10.5.0', '11.*', '12.0.10', '12.0.51', '12.0.52', '13.0.21', '14.0.5', '14.0.10', '14.0.20', '14.0.32', '14.0.40', '15.0.5', '15.0.21', '15.0.30', '16.0.5'],
+  var VERIFIED = { cubase: ['8.0.10', '9.0.0', '10.5.0', '11.*', '12.0.10', '12.0.51', '12.0.52', '13.0.21', '14.0.5', '14.0.10', '14.0.20', '14.0.32', '14.0.40', '15.0.5', '15.0.21', '15.0.30', '16.0.5', '16.0.10'],
                    nuendo: ['10.*', '12.0.52', '13.0.10', '13.0.50', '14.0.32', '14.0.40', '15.0.21', '15.0.30', '15.0.40'] };
   var MAYBE = { cubase: ['8.5', '9.5'], nuendo: ['7', '8', '9', '11', '16'] };
   function verVerdict(prod, ver) {
@@ -738,11 +738,11 @@
       show(rows);
     }).catch(function () { show('<p class="ck-bad">' + L.readFail + '</p>'); });
   }
-  // Subtitles and dubbing scripts: the product's own reader (beta 3 = current) built to WebAssembly.
-  var SUB = 'srt ass ssa vtt smi sami sub idx sup ttml dfxp xml stl scc docx xlsx csv txt pdf doc xls rtf odt ods'.split(' ');
+  // Subtitles and dubbing scripts: the product's own reader (beta 4 = current) built to WebAssembly.
+  var SUB = 'srt ass ssa vtt smi sami sub idx sup ttml dfxp xml stl scc docx xlsx csv txt pdf doc xls rtf odt ods detx'.split(' ');
   var subMods = {};
   function subModule(name) {
-    if (!subMods[name]) subMods[name] = fetch('/vendor/fbsubs/' + name + '.wasm?v=2').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.compile(b); });
+    if (!subMods[name]) subMods[name] = fetch('/vendor/fbsubs/' + name + '.wasm?v=3').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.compile(b); });
     return subMods[name];
   }
   function subParse(name, files, main) {
@@ -750,6 +750,12 @@
       var mem, imp = {};
       WebAssembly.Module.imports(mod).forEach(function (i) { if (i.kind === 'function') (imp[i.module] = imp[i.module] || {})[i.name] = function () { return 52; }; });
       var w = imp.wasi_snapshot_preview1;
+      if (imp.fbjs) imp.fbjs.decode = function (cp, strict, s, n, out, cap) {
+        var name = { 874: 'windows-874', 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5' }[cp] || 'windows-' + cp, t;
+        try { t = new TextDecoder(name, { fatal: !!strict }).decode(new Uint8Array(mem.buffer, s, n)); } catch (e) { return 0; }
+        if (out) { if (t.length > cap) return 0; var d = new DataView(mem.buffer); for (var i = 0; i < t.length; i++) d.setUint32(out + i * 4, t.charCodeAt(i), true); }
+        return t.length;
+      };   // texts in other code pages
       w.proc_exit = function (c) { throw new Error('exit ' + c); };
       w.environ_sizes_get = function (a, b) { var d = new DataView(mem.buffer); d.setUint32(a, 0, true); d.setUint32(b, 0, true); return 0; };
       return WebAssembly.instantiate(mod, imp).then(function (inst) {
@@ -778,7 +784,7 @@
     Promise.all(list.map(function (f) {
       return f.size > 64 * 1048576 ? Promise.reject() : f.arrayBuffer().then(function (b) { return { name: f.name, data: new Uint8Array(b) }; });
     })).then(function (files) {
-      return Promise.all([subParse('subs_b3', files, main.name), Promise.resolve(null)]);
+      return Promise.all([subParse('subs_b4', files, main.name), Promise.resolve(null)]);
     }).then(function (r) {
       var cur = r[0], next = r[1], best = cur && cur.ok ? cur : next && next.ok ? next : cur || next;
       if (!best) { show('<p class="ck-bad">' + L.readFail + '</p>'); return; }

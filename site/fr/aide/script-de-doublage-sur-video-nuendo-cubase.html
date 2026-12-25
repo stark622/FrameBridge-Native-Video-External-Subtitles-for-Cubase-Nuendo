@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <style>
   .doc h3 { font-size: 17px; margin: 22px 0 4px; }
   .doc .lead { font-size: 18px; color: #dbe5f3; }
@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Scripts de doublage et listes de dialogues sur la vidéo dans Nuendo et Cubase", "description": "Afficher un script de doublage ou une liste de dialogues (Word, Excel, PDF, TXT avec timecodes et rôles) sur l’image du Video Player de Nuendo et Cubase, réplique par réplique.", "url": "https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase", "inLanguage": "fr", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/fr/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/fr/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/fr/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/fr/aide/"}, {"@type": "ListItem", "position": 3, "name": "Scripts de doublage et listes de dialogues sur la vidéo dans Nuendo et Cubase", "item": "https://framebridge.cc/fr/aide/script-de-doublage-sur-video-nuendo-cubase"}]}</script>
 </head>
@@ -102,6 +102,14 @@
 <li>timecodes avec images à la fréquence de la vidéo, heures de début seules, boucles et prises.</li>
 </ul>
 <p>Pas sûr que votre mise en page soit lue ? Déposez le script dans <a href="/fr/#check">« Vérifiez avant d’acheter »</a> sur la page d’accueil — vous voyez les répliques exactement comme FrameBridge les lit, directement dans votre navigateur.</p>
+
+<h2>Des marqueurs Nuendo à partir du même script</h2>
+<p>Dans Nuendo, le même document s’importe aussi comme marqueurs : <b>File → Import → CSV Marker</b>, sans le convertir en CSV. Les répliques et les rôles arrivent sur la piste de marqueurs et dans la fenêtre ADR.</p>
+<ul>
+<li>Une réplique avec un début et une fin devient un marqueur de cycle, une réplique avec un début seul devient un marqueur de position.</li>
+<li>Si les timecodes du script comportent des images, réglez d’abord le projet sur la fréquence d’images du script.</li>
+<li>Fonctionne dans Nuendo 10, 12, 13, 14 et 15, uniquement dans la Beta 4 payante. Cubase n’a pas d’import de marqueurs CSV.</li>
+</ul>
 
 <h2>Pour les séances de postsynchronisation</h2>
 <p>Le comédien peut regarder le Video Player en plein écran avec les répliques, pendant que vous gardez une copie en direct du lecteur à côté du projet — voir <a href="/fr/aide/adr-postsynchronisation-second-ecran-cubase-nuendo">second écran pour l’ADR</a>.</p>

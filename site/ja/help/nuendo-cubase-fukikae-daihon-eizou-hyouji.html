@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <style>
   .doc h3 { font-size: 17px; margin: 22px 0 4px; }
   .doc .lead { font-size: 18px; color: #dbe5f3; }
@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Nuendo と Cubase で映像の上に吹き替え台本とセリフ表を表示", "description": "吹き替え台本やセリフ表（タイムコードと役名付きの Word、Excel、PDF、TXT）を、Nuendo と Cubase のビデオプレーヤーの映像の上に 1 行ずつ表示します。", "url": "https://framebridge.cc/ja/help/nuendo-cubase-fukikae-daihon-eizou-hyouji", "inLanguage": "ja", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/ja/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/ja/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/ja/"}, {"@type": "ListItem", "position": 2, "name": "ガイド", "item": "https://framebridge.cc/ja/help/"}, {"@type": "ListItem", "position": 3, "name": "Nuendo と Cubase で映像の上に吹き替え台本とセリフ表を表示", "item": "https://framebridge.cc/ja/help/nuendo-cubase-fukikae-daihon-eizou-hyouji"}]}</script>
 </head>
@@ -102,6 +102,14 @@
 <li>動画のフレームレートに合わせたフレーム付きタイムコード、開始時間のみ、テイクやループ。</li>
 </ul>
 <p>お使いのレイアウトが読み取れるか不安なら、トップページの<a href="/ja/#check">「購入前にチェック」</a>に台本をドロップしてください。FrameBridge が読み取るとおりにセリフがブラウザーで表示されます。</p>
+
+<h2>同じ台本から Nuendo のマーカーを作る</h2>
+<p>Nuendo では、同じ文書をマーカーとしても読み込めます：<b>File → Import → CSV Marker</b>。CSV に変換する必要はありません。セリフと役名がマーカートラックと ADR ウィンドウに入ります。</p>
+<ul>
+<li>開始と終了があるセリフはサイクルマーカーに、開始だけのセリフは位置マーカーになります。</li>
+<li>台本のタイムコードにフレームが含まれる場合は、先にプロジェクトのフレームレートを台本に合わせてください。</li>
+<li>Nuendo 10、12、13、14、15 で動作し、有料版 Beta 4 のみの機能です。Cubase には CSV マーカーの読み込みがありません。</li>
+</ul>
 
 <h2>アフレコ・吹き替えの収録に</h2>
 <p>声優はセリフ付きのビデオプレーヤーを全画面で見て、あなたはプロジェクトの隣にプレーヤーのライブコピーを置けます — <a href="/ja/help/afureko-adr-2-gamen-cubase-nuendo">アフレコ用の 2 つ目の画面</a>を参照。</p>

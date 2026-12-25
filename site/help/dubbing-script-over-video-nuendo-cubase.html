@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261202b">
+  <link rel="stylesheet" href="/style.css?v=20261225e">
   <style>
   .doc h3 { font-size: 17px; margin: 22px 0 4px; }
   .doc .lead { font-size: 18px; color: #dbe5f3; }
@@ -60,7 +60,7 @@
   .hfaq h3 { margin-top: 18px; }
   .hlist li { margin: 0 0 14px; } .hlist a { font-weight: 600; }
   </style>
-  <script src="/t.js?v=15" defer></script>
+  <script src="/t.js?v=16" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dubbing scripts and dialogue lists over the video in Nuendo and Cubase", "description": "Show a dubbing script or dialogue list (Word, Excel, PDF, TXT with timecodes and roles) over the picture in the Nuendo and Cubase Video Player, line by line.", "url": "https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase", "inLanguage": "en", "author": {"@type": "Person", "name": "Roman Aksonov", "url": "https://framebridge.cc/legal-notice"}, "about": {"@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/", "operatingSystem": "Windows", "applicationCategory": "MultimediaApplication"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FrameBridge", "item": "https://framebridge.cc/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://framebridge.cc/help/"}, {"@type": "ListItem", "position": 3, "name": "Dubbing scripts and dialogue lists over the video in Nuendo and Cubase", "item": "https://framebridge.cc/help/dubbing-script-over-video-nuendo-cubase"}]}</script>
 </head>
@@ -102,6 +102,14 @@
 <li>timecodes with frames at the video’s frame rate, start-only times, takes and loops.</li>
 </ul>
 <p>Not sure your layout is read? Drop the script into <a href="/#check">Check before you buy</a> on the home page — it shows the lines exactly as FrameBridge reads them, right in your browser.</p>
+
+<h2>Nuendo markers from the same script</h2>
+<p>In Nuendo the same document also imports as markers: <b>File → Import → CSV Marker</b>, no need to convert it to CSV. The lines and characters go to the marker track and the ADR window.</p>
+<ul>
+<li>A line with a start and an end becomes a cycle marker, a line with a start only becomes a position marker.</li>
+<li>If the timecodes in the script contain frames, set the project to the frame rate of the script first.</li>
+<li>Works in Nuendo 10, 12, 13, 14 and 15, paid Beta 4 only. Cubase has no CSV marker import.</li>
+</ul>
 
 <h2>For ADR sessions</h2>
 <p>The actor can watch the Video Player in full screen with the lines, while you keep a live copy of the player next to your project — see <a href="/help/adr-second-screen-cubase-nuendo">second screen for ADR</a>.</p>

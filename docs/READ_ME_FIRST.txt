@@ -1,8 +1,37 @@
-﻿FrameBridge — Native Video for Cubase & Nuendo — Beta 3 (test version)
-=========================================================================
+FrameBridge — Native Video for Cubase & Nuendo — Beta 4
+=======================================================
 
-WHAT'S NEW IN BETA 3
+WHAT'S NEW IN BETA 4
 --------------------
+- Support for Cubase 16.0.10.
+- Nuendo: markers straight from subtitles and dubbing scripts. File > Import > CSV Marker
+  now also takes every text file FrameBridge reads (see MARKERS FROM SUBTITLES AND
+  SCRIPTS below). No CSV has to be prepared.
+- "Only the second video window": FrameBridge can be limited to the sound engineer copy,
+  while video, subtitles and markers stay Cubase/Nuendo's own (see below).
+- Dubbing scripts: pause slashes and other script marks no longer appear in the
+  subtitles; more studio layouts, Pro Tools session text exports and .detx files.
+- VobSub (DVD) subtitles of older rips without a colour table are read as text too.
+- Cubase 8 and 9: Extract Audio also brings in every audio track of the file.
+- Video track thumbnails: importing markers, an AAF or a MIDI file while they are still being
+  built no longer leaves "Missing Thumbnail Cache". Cubase/Nuendo drops the unfinished work;
+  FrameBridge asks it to build them again.
+- Extract Audio exposes all decodable audio tracks. The decoder's preferred track
+  comes first; the other tracks follow in container order.
+- Corrected frame-rate detection for certain field-coded and reordered sources.
+- bwdif deinterlacing on interlaced frames at the source frame rate. Set the
+  process environment variable CUBASE_DSREADER_DEINTERLACE=0 to disable it.
+- D-10/IMX uses the 576 picture lines.
+- MXF without a usable index (cut, unfinished and some older files): the file is read
+  once when it is opened, so jumps land on the exact frame and the sound stays with
+  the picture. Clip and sound length are what is really in the file.
+- MXF with sound only (one track per file): File > Import > Audio from Video File, also
+  in Cubase 12-16, which have no MXF import of their own.
+- The native MXF handler stays installed. For MXF picture, use File > Import >
+  Video File. Nuendo's own MXF and AAF import work as without FrameBridge.
+
+ALSO INCLUDED FROM BETA 3
+-------------------------
 - Nuendo 15.0.40 is supported (verified).
 - Dubbing scripts: many more layouts are read - also old .doc / .xls, .rtf, .odt, .ods,
   PDFs exported from Word or a browser, column headers in 12 languages, start-only
@@ -41,17 +70,18 @@ NEW IN BETA 2 (also included)
 - VVC/H.266 opens (slower formats are listed under "Likely to play too").
 - The log file is limited to 5 MB.
 
-UPDATING FROM BETA 1 OR BETA 2
-------------------------------
-Close Cubase and Nuendo and run INSTALL.cmd from this package. The earlier beta is replaced in place;
-no need to uninstall it first. Your projects and settings are not touched.
+UPDATING FROM AN EARLIER BETA
+-----------------------------
+Close Cubase and Nuendo and run INSTALL.cmd from this package. The earlier beta is
+replaced in place; no need to uninstall it first. Your projects and settings are not touched.
 
 INSTALL
 -------
 1. Close Cubase and Nuendo.
 2. Run INSTALL.cmd (Windows asks for administrator rights).
    - One compatible installation found: it is selected automatically.
-   - Several found: enter a number (several separated by commas, a range 1-3, A for all, 0 to cancel).
+   - Several found: enter a number (several separated by commas, a range 1-3, A for all,
+     0 to cancel).
    - None found: pick Cubase*.exe / Nuendo*.exe or the program folder in the dialog.
 3. Start Cubase/Nuendo and import video as usual (File > Import > Video File, or drag and
    drop). Video uses the native video track and the built-in Video Player.
@@ -79,7 +109,7 @@ VERIFIED VERSIONS
 -----------------
 Cubase: 8.0.10 and 9.0.0 (LE AI Elements), 10.5.0.68, 11, 12.0.10 / 12.0.51 / 12.0.52,
         13.0.21, 14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40, 15.0.5 / 15.0.21 / 15.0.30,
-        16.0.5
+        16.0.5, 16.0.10
 Nuendo: 10, 12.0.52, 13.0.10 / 13.0.50, 14.0.32 / 14.0.40, 15.0.21 / 15.0.30 / 15.0.40
 
 NEARBY VERSIONS VERY LIKELY WORK
@@ -93,9 +123,9 @@ and nothing is changed. Not a guarantee, but highly likely. Nuendo 7-9, 11, 16 a
 SOUND ENGINEER COPY OF THE VIDEO PLAYER (dubbing / voice-over booth)
 --------------------------------------------------------------------
 While Cubase/Nuendo runs with FrameBridge, a FrameBridge icon (blue "2") sits in the
-Windows notification area. Click it to open "Use this player on the same screen as Cubase" (or "...as Nuendo"): a live
-copy of the Cubase/Nuendo Video Player made by Windows - the same frame at the same
-moment, with subtitles, and almost no extra load.
+Windows notification area. Click it to open "Use this player on the same screen as Cubase"
+(or "...as Nuendo"): a live copy of the Cubase/Nuendo Video Player made by Windows - the
+same frame at the same moment, with subtitles, and almost no extra load.
 - Actor's screen / TV: open the Cubase/Nuendo Video Player itself in full screen there
   (best quality). Sound engineer: the copy window, at any size.
 - The copy cannot be sharper than the Video Player it copies - that is why the actor
@@ -110,6 +140,35 @@ moment, with subtitles, and almost no extra load.
 - Windows may hide new tray icons under the "^" arrow next to the clock: open the arrow
   and drag the FrameBridge icon onto the taskbar.
 - On Windows 7 the copy needs Aero (a Basic/Classic theme shows a black window).
+
+ONLY THE SECOND VIDEO WINDOW (optional, off by default)
+-------------------------------------------------------
+For a workflow that is already set up and only lacks the sound engineer copy: right-click
+the FrameBridge icon and tick
+"Only the second video window: picture, sound, text and markers stay native".
+From the next start of Cubase/Nuendo only the copy window works; video import and playback,
+subtitles and markers are Cubase/Nuendo's own, as without FrameBridge. The choice is
+remembered until you untick it. Clips in formats only FrameBridge opens (e.g. MKV) stay
+empty meanwhile.
+
+MARKERS FROM SUBTITLES AND SCRIPTS (NUENDO)
+-------------------------------------------
+Nuendo's own import, File > Import > CSV Marker, also accepts subtitle files (SRT, ASS,
+VTT, TTML, SCC, STL, SUP, VobSub ...) and dubbing scripts (DOCX, DOC, XLSX, XLS, ODT, ODS,
+RTF, TXT, PDF, .detx). The file needs no preparation and may have any name and place.
+- The dialogs, the marker track, pre-roll and the ADR attributes are Nuendo's own, as with
+  a CSV. The columns are always Start, End, Character and Dialogue; they are assigned
+  already and can be changed in Nuendo's dialog. The first row is a line, not a header.
+- A line with a start and an end becomes a cycle marker, a line with a start only becomes
+  a position marker - the same rule Nuendo uses for a CSV.
+- A script with frame timecodes (01:02:03:04): set the project to the frame rate of the
+  script before the import.
+- CSV files are read by Nuendo itself, as without FrameBridge.
+- One text at a time: while Nuendo's ADR settings put the text of the active marker track on
+  the picture (during the ADR pass, or always), FrameBridge leaves its own out, whatever file
+  the markers came from; otherwise it shows the file next to the video. To keep the text of
+  FrameBridge there, switch the dialogue text off in Nuendo's ADR Setup, Video tab.
+- Cubase has no CSV marker import, so nothing is added there.
 
 WEAK PCs
 --------
@@ -147,8 +206,9 @@ SUBTITLES FROM DUBBING SCRIPTS
 A dialogue list / dubbing script with timecodes can be used directly: give it the
 video's name (film.mkv + film.docx). Lines are shown like SRT with the role as a
 prefix. An ordinary subtitle file with the same name takes priority.
-Files: DOCX, DOC, XLSX, XLS, ODT, ODS, RTF, TXT, CSV and PDF (also PDFs exported from
-Word or a browser). Scanned PDFs are pictures and cannot be read.
+Files: DOCX, DOC, XLSX, XLS, ODT, ODS, RTF, TXT, CSV, PDF (also PDFs exported from Word or
+a browser), Pro Tools session text exports (.txt) and .detx. Scanned PDFs are pictures
+and cannot be read.
 Layouts:
 - tables with or without a header row; headers in 12 languages, e.g. Start / End /
   Text / Role, Netflix IN-TIMECODE / OUT-TIMECODE / DIALOGUE, ADR cue sheets Cue /
@@ -166,6 +226,11 @@ The file check on framebridge.cc shows how a script is read.
 
 KNOWN ISSUES
 ------------
+- Nuendo's file dialog may list only its own video formats: choose "Any Type (*.*)" as the
+  file type to see MKV, WebM and others, or drag the file from Explorer into the project.
+- Cubase 10.5-13 and Nuendo 10-13: stop playback before importing markers or an AAF while the
+  thumbnails are still being built. During playback the program can freeze; this happens
+  with its own video import as well.
 - Cubase 8/9: install QuickTime completely or remove it completely; a partly removed
   QuickTime can crash Cubase's video helpers at start-up (the next start works).
 - Cubase 8/9 build thumbnails of every imported clip right after import: with many 4K
@@ -173,6 +238,11 @@ KNOWN ISSUES
 - Nuendo: an MXF dropped onto the track list (left area) may start Nuendo's own MXF
   project import ("create new project"). Drop it onto the event display or a video
   track, or use File > Import > Video File.
+- Nuendo: File > Import > MXF with "Create new Project" = Yes opens a second project next
+  to the current one. The Video Player, transport and "Get Frame Rate from Video" belong
+  to the active project - press Activate Project in the new window.
+- Cubase 16: with "Enable Follow Tempo" ticked in the import options, extracted audio
+  follows the project tempo and becomes shorter or longer than the picture. Untick it.
 - A few MKV files with an incomplete seek index can pause ~1-2 s on an occasional jump.
 - Nuendo 15.0.40 itself shows the picture 16:9 with black sides in a small Video Player
   window (the same without FrameBridge).
@@ -180,3 +250,4 @@ KNOWN ISSUES
 DOCUMENTATION AND LICENSES
 --------------------------
 docs\README.txt, docs\COMPATIBILITY.txt, docs\END_USER_LICENSE.txt, docs\LICENSE_AND_NOTICE.txt
+

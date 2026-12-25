@@ -1,6 +1,6 @@
 FrameBridge — Native Video for Cubase & Nuendo
-Beta 3 (test version)
-COMPATIBILITY AND KNOWN LIMITATIONS - 2026-11-26
+Beta 4
+COMPATIBILITY AND KNOWN LIMITATIONS - 2026-12-25
 ================================================
 
 PLATFORM
@@ -20,7 +20,7 @@ Cubase:
   13.0.21
   14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40
   15.0.5 / 15.0.21 / 15.0.30
-  16.0.5
+  16.0.5, 16.0.10
 
 Nuendo:
   10
@@ -30,11 +30,10 @@ Nuendo:
   15.0.21 / 15.0.30 / 15.0.40
 
 These are specifically tested builds, not a claim for every release in the
-Cubase 8-16 or Nuendo 10-15 generations. Cubase 16.0.5 passed the user's full
-video, subtitle, audio and thumbnail test collection. Nuendo 15.0.40 passed the
-user's live test with Beta 3. Cubase 9 passed the full
-video and subtitle collection; Cubase 8 passed three previously unsupported video
-formats. Cubase Pro 12.0.51 was independently verified on a weak Windows 11 PC:
+Cubase 8-16 or Nuendo 10-15 generations. What was run live with Beta 4, and in which
+programs, is listed under BETA 4 VERIFICATION at the end of this file; the other builds
+of the list were checked with their video engines or with an earlier beta.
+Cubase Pro 12.0.51 was independently verified on a weak Windows 11 PC:
 installation, MKV playback with external subtitles, and restoration by uninstall.
 This does not mean all heavy media play smoothly on that PC.
 
@@ -92,10 +91,10 @@ Supported external subtitle formats:
   DCP XML, PGS/SUP and VobSub.
 
 Dubbing scripts and dialogue lists with timecodes and roles:
-  DOCX, DOC, XLSX, XLS, ODT, ODS, RTF, TXT, CSV and PDF, also PDFs exported from
-  Word or a browser (named like the video; shown in the SRT look with the role as
-  a prefix; an ordinary subtitle file takes priority). Scanned PDFs are pictures
-  and cannot be read.
+  DOCX, DOC, XLSX, XLS, ODT, ODS, RTF, TXT, CSV, PDF (also exported from Word or a
+  browser), Pro Tools session text exports and .detx (named like the video; shown in the
+  SRT look with the role as a prefix; an ordinary subtitle file takes priority). Scanned
+  PDFs are pictures and cannot be read.
   Layouts:
   - tables with or without a header row; headers in 12 languages, e.g. Start / End /
     Text / Role, Netflix IN-TIMECODE / OUT-TIMECODE / DIALOGUE, ADR cue sheets Cue /
@@ -119,14 +118,24 @@ text in 3.2 s). Unreadable lines and languages without a Windows OCR pack keep t
 original pictures. Supported sidecars are loaded automatically, so they do not
 need to be burned into the source video in advance.
 
+MARKERS (NUENDO 10, 12, 13, 14, 15)
+-----------------------------------
+
+File > Import > CSV Marker also takes the subtitle files and dubbing scripts listed above;
+PGS/SUP and VobSub are read with the Windows OCR first. Nuendo does the import itself;
+FrameBridge hands it the lines as Start, End, Character, Dialogue. Nuendo 10-13 count these
+times in frames of the project, Nuendo 14-15 also in milliseconds. Cubase has no such import.
+
 SOUND ENGINEER COPY WINDOW
 --------------------------
 
 A tray icon opens a live copy of the host's own Video Player, drawn by Windows
 (Desktop Window Manager): the same frame at the same moment, with subtitles, no
-second decoding and no separate playback. Verified on Cubase 8-15 and Nuendo 10.
+second decoding and no separate playback. Verified on Cubase 8-16 and Nuendo 10-15.
 The copy is as sharp as the Video Player it copies: show the actor the Video Player
 itself in full screen and use the copy for the sound engineer. Windows 7 needs Aero.
+Optional mode "only the second video window" (off by default, tray icon right-click): from the
+next start everything except this window is Cubase/Nuendo's own.
 Optional next-line hint (off by default, tray icon right-click): the next line under the
 current one in the actor's Video Player while the copy is open; the copy leaves it out.
 
@@ -163,16 +172,58 @@ folder picker is offered. Cancelling performs no file or registry changes.
 
 Original engines are matched by exact SHA-256 identity or by the compatibility
 check, backed up per installation, bound to product state, and restored by atomic
-replacement. On Cubase 16 the original AVI support module is backed up and restored
-the same way. For Cubase 8/9 only, the installer also makes checked local copies
-of the customer's existing QuickTime helper EXEs alongside the backed-up engine;
-its own copies are removed on rollback. These EXEs are not distributed in this
+replacement. On Cubase 16 and Nuendo 15.0.40 the original AVI support module, and on
+Nuendo the original CSV Marker module, are backed up and restored the same way.
+For Cubase 8/9 only, the installer also makes checked local copies of the
+customer's existing QuickTime helper EXEs alongside the backed-up engine; its
+own copies are removed on rollback. These EXEs are not distributed in this
 package. Existing unknown FFmpeg DLLs or unknown hashes cause install refusal;
 rollback removes only known product hashes. Product cleanup is limited to
-%ProgramData%\CubaseNuendoDirectShow and exact extension values previously recorded
-by this product. Projects, preferences, plug-ins and unrelated data are outside
-the installer scope.
+%ProgramData%\CubaseNuendoDirectShow and exact extension values previously
+recorded by this product. Projects, preferences, plug-ins and unrelated data are
+outside the installer scope.
 
 After a Cubase/Nuendo update simply run INSTALL.cmd again: the installer sees the
 update over FrameBridge and backs up the new original. A new major version with a
 different video engine is not offered, and nothing is changed.
+
+BETA 4 VERIFICATION
+-------------------
+Package videoengine.dll SHA-256
+08FE5E3AB9872505587CEE63647523C1AD0646370D3677812E664393153826FD
+
+Tests of this exact build without starting the programs:
+- MKV, MXF and AVI opened with 21 Cubase and Nuendo video engines; 20 files of different
+  formats with the engines of Cubase 8 and 9.
+- Installation, repeated installation and rollback on copies of Cubase 16.0.10 and
+  Nuendo 10, 14, 15.0.40; upgrade from Beta 3 on Nuendo 15.0.40. After every rollback the
+  original files were back, checked by SHA-256.
+- Audio import: every audio track of 103 files, read from the start and after jumps, is
+  sample for sample what the build before gave.
+- MXF without an index (cut MPEG-2, DNxHD and JPEG 2000 files, two older MPEG-2 files as far
+  as they are readable): the same pictures one after another and after jumps.
+
+Live tests of Beta 4, December 2026 (Windows 11, one computer). Every program of the first
+line was run with one of the last builds; the long series also ran on builds just before them.
+- Cubase 8, 9, 10.5, 11, 12, 13, 14, 15, 16.0.5, 16.0.10 and Nuendo 10, 12, 13, 14, 15.0.30,
+  15.0.40: import, picture, sound, subtitles and the sound engineer copy.
+- Nuendo 15.0.40: about 95 files of different formats one after another in one project, with
+  jumps while playing; Cubase 11 and 16.0.10: 26 files each. No crash, no file refused.
+- Clips of different formats one after another on the video track, playing across every joint
+  and jumping between clips: Cubase 11, 16.0.10, Nuendo 15.0.40.
+- Import of a 35 GB ProRes 4444 file with a 5.1 and a stereo track: Nuendo 15.0.40.
+- Four films of 44 to 101 minutes, up to ten audio tracks each: Nuendo 15.0.40.
+- Markers from SRT, DOCX, PDF, SUP and VobSub, the export of these markers, and the text in
+  the ADR pass: Nuendo 10, 12, 13, 14, 15.0.40; 20 more subtitle and script files in 15.0.40.
+- Nuendo's own import of a CSV file with FrameBridge installed: Nuendo 10, 12, 13, 14, 15
+  (135 of 135 markers).
+- Markers from one script, another script next to the video, in Play and in the ADR pass: one
+  text on the picture at a time in Nuendo 10, 12, 13, 14, 15.0.30, 15.0.40.
+- "Show Dialogue during ADR" switched on and off in an open project: Nuendo 10, 12, 13.
+- Markers, an AAF or a MIDI file imported while the thumbnails are still being built: every
+  program of the first line.
+- Three audio tracks of one MKV: Cubase 8 and 9. Sound of XDCAM and ProRes: Cubase 16.0.10.
+- MXF with sound only: Nuendo 10, 12, 13, 14, 15.0.40 and Cubase 14, 16.0.10.
+- An Avid AAF with external OP-Atom MXF audio: Nuendo 15.0.40.
+- Black, white and colours against a file the program opens itself: Cubase 11, 13, 15,
+  16.0.5, 16.0.10 and Nuendo 12, 14, 15.0.40.

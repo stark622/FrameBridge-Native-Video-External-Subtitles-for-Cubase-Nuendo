@@ -143,7 +143,7 @@
   ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, hi, { capture: true, passive: true }); });
 
   // clicks
-  // where a link sits: free Beta 3 line / press line under the price, mobile tab bar, footer, Legal Notice page
+  // where a link sits: free Beta 4 line / press line under the price, mobile tab bar, footer, Legal Notice page
   function linkPlace(a) {
     if (/legal-notice|impressum/.test(location.pathname) && !a.closest('.site-footer') && !a.closest('.site-header')) return 'legal_page';
     if (a.closest('.tabbar')) return 'tabbar';
@@ -174,8 +174,7 @@
     function record(name, value) { ev(name, value, name === 'sheet' ? '' : auditDestination); }
     if (a.tagName === 'BUTTON') {
       var clip = function (fig) { var v = fig && fig.querySelector('video'); return v ? (v.getAttribute('src') || '').replace(/^.*\/|\.mp4.*$/g, '') : ''; };
-      if (a.classList.contains('mt-btn')) { if (a.getAttribute('aria-expanded') !== 'true') record('guide'); }
-      else if (a.classList.contains('dt')) {
+      if (a.classList.contains('dt')) {
         var tabs = Array.prototype.slice.call(document.querySelectorAll('.dt')), figs = document.querySelectorAll('.demo');
         record('clip', clip(figs[tabs.indexOf(a)]));
       }
@@ -197,8 +196,7 @@
     }
     var h = a.getAttribute('href') || '';
     var guide = /^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\//.test(location.pathname); // help pages (from 3 Dec; 13 languages from 5 Dec)
-    if (a.id === 'demo') record('play');
-    else if (a.hasAttribute('data-yt')) record('guide_video', a.getAttribute('data-yt'));
+    if (a.hasAttribute('data-yt')) record('guide_video', a.getAttribute('data-yt'));
     else if (guide && h.indexOf('/download/') === 0) record('demo_dl', 'guide');
     else if (guide && /#check$/.test(h)) record('to_check', 'guide');
     else if (guide && /#pricing$/.test(h)) record('to_pricing', 'guide');
@@ -226,13 +224,7 @@
   document.addEventListener('click', captureClick, true);
   document.addEventListener('auxclick', captureClick, true);
 
-  // the before/after slider was moved (once per page)
-  var slid = false;
-  function slider(e) { if (!slid && e.target.closest && e.target.closest('.ba-box')) { slid = true; ev('slider'); } }
-  document.addEventListener('pointerdown', slider, true);
-  document.addEventListener('keydown', slider, true);
-
-  // hover cards (demo, file check, what's new in Beta 3): counted once per page when the mouse stays on the button 0.6 s
+  // hover cards (demo, file check, what's new): counted once per page when the mouse stays on the button 0.6 s
   var cardSeen = {}, cardTimer = null;
   function cardName(el) {
     var t = el.querySelector('[aria-describedby]');
@@ -258,7 +250,7 @@
         if (x.isIntersecting && !seen[x.target.id]) { seen[x.target.id] = 1; ev('see', x.target.id); io.unobserve(x.target); }
       });
     }, { threshold: 0.35 });
-    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
+    ['features', 'how', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
       var el = document.getElementById(id); if (el) io.observe(el);
     });
   }
@@ -269,7 +261,7 @@
   // the section on screen when the page is closed or hidden: the last one whose top is above the middle of the window
   function where() {
     var at = 'top', mid = innerHeight / 2;
-    ['how', 'features', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
+    ['features', 'how', 'formats', 'check', 'compatibility', 'pricing', 'faq', 'community', 'contact'].forEach(function (id) {
       var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < mid) at = id;
     });
     return at;

@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-br.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [日本語](README.ja.md) · **简体中文** · [한국어](README.ko.md)
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#发布文件校验) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#支持的-cubase-和-nuendo-版本) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#支持的-cubase-和-nuendo-版本) [![VirusTotal 0/61](https://img.shields.io/badge/VirusTotal-0%2F61-2f9e5b)](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection) [![Beta 3](https://img.shields.io/badge/release-Beta%203-6b7280)](#发布文件校验) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#发布文件校验) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#支持的-cubase-和-nuendo-版本) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#支持的-cubase-和-nuendo-版本) [![VirusTotal 0/58](https://img.shields.io/badge/VirusTotal-0%2F58-2f9e5b)](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection) [![Beta 4](https://img.shields.io/badge/release-Beta%204-6b7280)](#发布文件校验) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
 
 [![FrameBridge 在 Nuendo 原生视频轨上运行 — 点击观看演示](../media/poster.png)](https://youtu.be/qJqN0ybHV8E)
 
@@ -10,7 +10,7 @@
 
 **[网站](https://framebridge.cc/zh/)** · **[购买](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[购买前先检查](https://framebridge.cc/zh/#check)**
 
-FrameBridge 扩展了 Windows x64 版 Cubase 和 Nuendo 的原生视频引擎。现代视频格式可直接在原生视频轨上打开，并在内置视频播放器中播放；外挂字幕文件会自动显示在画面上——无需转码素材，也无需将字幕压制进视频。
+FrameBridge 扩展了 Windows x64 版 Cubase 和 Nuendo 的原生视频引擎。现代视频格式可直接在原生视频轨上打开，并在内置视频播放器中播放；外挂字幕文件会自动显示在画面上——无需转码素材，也无需将字幕压制进视频。在 Nuendo 中，它们还可以作为标记导入。
 
 **Cubase 或 Nuendo 提示“无效或不支持的文件！”？** FrameBridge 正是为这条提示而做的。当内置视频引擎无法处理文件的容器、编码或帧率时，Cubase 和 Nuendo 就会显示这条提示，例如 MKV、WebM、MXF、iPhone 等手机拍摄的 HEVC、可变帧率的视频。FrameBridge 用自己的解码器读取这类文件。如果您的文件仍然无法打开，可在 14 天内获得全额退款。
 
@@ -19,6 +19,7 @@ FrameBridge 扩展了 Windows x64 版 Cubase 和 Nuendo 的原生视频引擎。
 - **原生视频轨上的现代格式** — MKV、WebM、MXF、HEVC、AV1、ProRes 4444 等众多格式在内置视频播放器中直接播放，无需转码。
 - **外挂字幕显示在画面上** — 把 `film.srt` 放在 `film.mkv` 旁边即可；修改字幕文件后即时生效。视频文件永远不会被修改。
 - **为配音而做** — 为录音师提供第二个视频窗口，直接从带角色的配音台本生成字幕。
+- **从字幕和配音台本生成 Nuendo 标记** — File → Import → CSV Marker 也接受 SRT、ASS、STL、DOCX、PDF、XLSX 等格式，无需准备 CSV。
 - **不是插件** — 不占插件槽位，无需在每个工程中加载，无需 MTC 同步，无需解码器包。可用 UNINSTALL.cmd 精确还原。
 
 <details>
@@ -30,7 +31,9 @@ FrameBridge 扩展了 Windows x64 版 Cubase 和 Nuendo 的原生视频引擎。
 - 所有字幕格式均以统一样式（与 SRT 相同）显示。蓝光 PGS/SUP 和 DVD VobSub 图形字幕通过 Windows 内置 OCR 识别为文本。
 - 配音用的第二个视频窗口：演员在另一块屏幕上观看视频播放器时，为录音师显示 Cubase/Nuendo 视频播放器的实时副本。
 - 下一句提示：在演员的播放器中于当前字幕下方显示下一句（可选，默认关闭）。
-- 直接从带角色的配音台本和对白表生成字幕：PDF、DOCX、DOC、XLSX、XLS、RTF、ODT、ODS、TXT、CSV。
+- “仅第二视频窗口”模式（可选）：画面、字幕和标记保持 Cubase/Nuendo 原生，FrameBridge 只添加录音师用的副本。
+- 直接从带角色的配音台本和对白表生成字幕：PDF、DOCX、DOC、XLSX、XLS、RTF、ODT、ODS、TXT、CSV、.detx 和 Pro Tools 文本导出。
+- Nuendo 10、12、13、14 和 15：同样的字幕文件和配音台本可作为带台词和角色的标记导入 — **File → Import → CSV Marker**。Cubase 没有 CSV 标记导入功能。
 - 无需单独的视频播放器、解码器包或 LAV Filters。
 - 不是 VST 插件：不占插件槽位，无需在每个工程中加载任何东西，也不需要 MTC 同步，FrameBridge 直接扩展原生视频引擎。
 - 音频通过标准的“从视频中提取音频”导入——包括 Cubase 和 Nuendo 自身无法打开的 MKV 等文件。
@@ -48,7 +51,7 @@ Cubase 和 Nuendo 只在一个视频播放器窗口中显示视频。FrameBridge
 
 | | 已验证的版本 |
 |---|---|
-| **Cubase** | 8.0.10 和 9.0.0（LE AI Elements）、10.5.0.68、11、12.0.10 / 12.0.51 / 12.0.52、13.0.21、14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40、15.0.5 / 15.0.21 / 15.0.30、16.0.5 |
+| **Cubase** | 8.0.10 和 9.0.0（LE AI Elements）、10.5.0.68、11、12.0.10 / 12.0.51 / 12.0.52、13.0.21、14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40、15.0.5 / 15.0.21 / 15.0.30、16.0.5 / 16.0.10 |
 | **Nuendo** | 10、12.0.52、13.0.10 / 13.0.50、14.0.32 / 14.0.40、15.0.21 / 15.0.30 / 15.0.40 |
 
 Cubase Pro、Artist、Elements、AI 和 LE 版本均以相同方式识别。完整列表请参阅 [COMPATIBILITY.txt](../docs/COMPATIBILITY.txt)（英文）。 所有已验证版本的视频轨上都会显示缩略图。
@@ -58,7 +61,7 @@ Cubase Pro、Artist、Elements、AI 和 LE 版本均以相同方式识别。完�
 
 **相近版本很可能同样可以使用。** 同一代产品中的视频引擎几乎不变：例如 Nuendo 12.0.52 已经过验证，那么 12.0.20 或 12.0.70 很可能同样可以使用。安装程序会自行检查每个安装的视频引擎：兼容的会列出供安装，不兼容的不会出现在列表中，也不会做任何更改。具有相同引擎世代的旧版本（例如 Nuendo 7–9、Cubase 8.5 / 9.5）也可能适用，但尚未测试。
 
-**升级 Cubase 或 Nuendo 后还能用吗？** FrameBridge 已在上方列出的版本（最高至 Cubase 16.0.5 和 Nuendo 15.0.40）上验证。新的主版本可能会更改视频引擎，这时安装程序不会提供该安装，也不会做任何更改。升级 Cubase 或 Nuendo 后，只需重新运行 INSTALL.cmd。如果升级您的 Cubase 或 Nuendo 后 FrameBridge 不再工作，请联系支持。
+**升级 Cubase 或 Nuendo 后还能用吗？** FrameBridge 已在上方列出的版本（最高至 Cubase 16.0.10 和 Nuendo 15.0.40）上验证。新的主版本可能会更改视频引擎，这时安装程序不会提供该安装，也不会做任何更改。升级 Cubase 或 Nuendo 后，只需重新运行 INSTALL.cmd。如果升级您的 Cubase 或 Nuendo 后 FrameBridge 不再工作，请联系支持。
 
 </details>
 
@@ -106,18 +109,18 @@ PGS/SUP 和 VobSub 的文字识别使用 Windows 中已安装的 OCR 语言（�
 
 ## 发布文件校验
 
-- 当前版本：`FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v3.zip`
-- SHA-256：`e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436`
-- [VirusTotal 报告](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection)（截至 2026 年 11 月 26 日）：0/61——包括 Microsoft Defender、ESET、Malwarebytes、Sophos、Symantec 在内，没有任何引擎检出。
+- 当前版本：`FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`
+- SHA-256：`41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614`
+- [VirusTotal 报告](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection)（截至 2026 年 12 月 25 日）：0/58——包括 Microsoft Defender、ESET、Malwarebytes、Sophos、Symantec 在内，没有任何引擎检出。
 - 安装程序会在您的电脑上更改什么，以及如何自行核实: [SECURITY.md](../SECURITY.md)
 
 ## FrameBridge 的开发者
 
 我是 Roman Aksonov，配音与旁白录音工程师，也是 FrameBridge 的开发者。我为自己的工作开发了它：客户发来的视频经常是 Cubase 打不开的格式，字幕又是单独的文件；每次交付都要转码，或把字幕压进画面，非常耗时。问题和反馈会直接发到我这里：roman@framebridge.cc · stark622@ukr.net。
 
-另见： [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+另见： [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [PRONEWS](https://jp.pronews.com/news/202612211011808949.html) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
 
-配音和旁白工作室以及媒体可免费获取完整版 Beta 3 进行测试——请发邮件至 roman@framebridge.cc。
+配音和旁白工作室以及媒体可免费获取完整版 Beta 4 进行测试——请发邮件至 roman@framebridge.cc。
 
 [录音棚作品集](https://studio-uamax.pages.dev/) · [法律声明](https://framebridge.cc/zh/legal-notice)
 

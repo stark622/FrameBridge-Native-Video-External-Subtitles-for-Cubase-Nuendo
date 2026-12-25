@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-br.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **日本語** · [简体中文](README.zh.md) · [한국어](README.ko.md)
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#リリースファイルの確認) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#対応する-cubase--nuendo-のバージョン) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#対応する-cubase--nuendo-のバージョン) [![VirusTotal 0/61](https://img.shields.io/badge/VirusTotal-0%2F61-2f9e5b)](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection) [![Beta 3](https://img.shields.io/badge/release-Beta%203-6b7280)](#リリースファイルの確認) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-2b6cb0)](#リリースファイルの確認) [![Cubase 8–16](https://img.shields.io/badge/Cubase-8%E2%80%9316-2b6cb0)](#対応する-cubase--nuendo-のバージョン) [![Nuendo 10–15](https://img.shields.io/badge/Nuendo-10%E2%80%9315-2b6cb0)](#対応する-cubase--nuendo-のバージョン) [![VirusTotal 0/58](https://img.shields.io/badge/VirusTotal-0%2F58-2f9e5b)](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection) [![Beta 4](https://img.shields.io/badge/release-Beta%204-6b7280)](#リリースファイルの確認) [![Featured in MultiLingual](https://img.shields.io/badge/featured%20in-MultiLingual-c2410c)](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/)
 
 [![Nuendo 標準のビデオトラックで動作する FrameBridge — クリックでデモを再生](../media/poster.png)](https://youtu.be/qJqN0ybHV8E)
 
@@ -10,7 +10,7 @@
 
 **[Web サイト](https://framebridge.cc/ja/)** · **[購入](https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1)** · **[購入前にチェック](https://framebridge.cc/ja/#check)**
 
-FrameBridge は Windows x64 版 Cubase と Nuendo のネイティブビデオエンジンを拡張します。最新のビデオフォーマットが標準のビデオトラックで開き、内蔵のビデオプレーヤーで再生されます。外部字幕ファイルは自動的に映像の上に表示されます。素材の変換も、字幕の焼き込みも必要ありません。
+FrameBridge は Windows x64 版 Cubase と Nuendo のネイティブビデオエンジンを拡張します。最新のビデオフォーマットが標準のビデオトラックで開き、内蔵のビデオプレーヤーで再生されます。外部字幕ファイルは自動的に映像の上に表示されます。素材の変換も、字幕の焼き込みも必要ありません。Nuendo ではマーカーとしても読み込めます。
 
 **Cubase や Nuendo で「形式が不適切であるか、対応していないファイルです。」と表示されますか？** FrameBridge はまさにこのメッセージのために作られました。このメッセージは、標準のビデオエンジンがファイルのコンテナ、コーデック、フレームレートに対応できないときに表示されます。MKV、WebM、MXF、iPhone などのスマートフォンで撮影した HEVC、可変フレームレートの動画などです。FrameBridge はこうしたファイルを独自のデコーダーで読み込みます。それでもファイルが開けない場合は、14 日以内なら全額返金します。
 
@@ -19,6 +19,7 @@ FrameBridge は Windows x64 版 Cubase と Nuendo のネイティブビデオエ
 - **標準のビデオトラックでモダンなフォーマット** — MKV、WebM、MXF、HEVC、AV1、ProRes 4444 など多数を、変換なしで内蔵ビデオプレーヤーで再生できます。
 - **映像の上に外部字幕** — `film.mkv` の隣に `film.srt` を置くだけ。字幕ファイルの編集はすぐに反映されます。ビデオファイルは一切変更されません。
 - **吹き替えのために** — エンジニア用の 2 つ目のビデオウィンドウ、役名付きの吹き替え台本から直接字幕。
+- **字幕と吹き替え台本から Nuendo のマーカー** — File → Import → CSV Marker で SRT、ASS、STL、DOCX、PDF、XLSX なども読み込めます。CSV の準備は不要です。
 - **プラグインではありません** — プラグインスロット不要、プロジェクトごとの読み込み不要、MTC 同期不要、コーデックパック不要。UNINSTALL.cmd で元どおりに戻せます。
 
 <details>
@@ -30,7 +31,9 @@ FrameBridge は Windows x64 版 Cubase と Nuendo のネイティブビデオエ
 - どの字幕フォーマットも統一された表示（SRT と同じ見た目）で描画されます。Blu-ray の PGS/SUP や DVD の VobSub の画像字幕は、Windows 内蔵の OCR でテキストとして読み取ります。
 - 吹き替え用の 2 つ目のビデオウィンドウ：役者が別の画面でビデオプレーヤーを見ている間、エンジニア用に Cubase/Nuendo のビデオプレーヤーのライブコピーを表示します。
 - 次のセリフのヒント：俳優のプレーヤーで現在の字幕の下に次のセリフを表示（任意、既定ではオフ）。
-- 役名付きの吹き替え台本やダイアログリストから直接字幕：PDF、DOCX、DOC、XLSX、XLS、RTF、ODT、ODS、TXT、CSV。
+- 「2 つ目のビデオウィンドウのみ」モード（任意）：映像・字幕・マーカーは Cubase/Nuendo 標準のまま、FrameBridge はエンジニア用のコピーだけを追加します。
+- 役名付きの吹き替え台本やダイアログリストから直接字幕：PDF、DOCX、DOC、XLSX、XLS、RTF、ODT、ODS、TXT、CSV、.detx、Pro Tools のテキスト書き出し。
+- Nuendo 10、12、13、14、15：同じ字幕ファイルや吹き替え台本を、セリフと役名付きのマーカーとして読み込めます — **File → Import → CSV Marker**。Cubase には CSV マーカーの読み込みがありません。
 - 別のビデオプレーヤー、コーデックパック、LAV Filters は不要です。
 - VST プラグインではありません。プラグインスロットは不要で、プロジェクトごとに何かを読み込む必要も、MTC 同期も要りません。FrameBridge が標準のビデオエンジン自体を拡張します。
 - 標準の「ビデオからオーディオを抽出」でオーディオも読み込めます。Cubase や Nuendo 単体では開けない MKV などのファイルからも可能です。
@@ -48,7 +51,7 @@ Cubase と Nuendo では、ビデオは 1 つのビデオプレーヤーウィ�
 
 | | 検証済みバージョン |
 |---|---|
-| **Cubase** | 8.0.10 および 9.0.0（LE AI Elements）、10.5.0.68、11、12.0.10 / 12.0.51 / 12.0.52、13.0.21、14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40、15.0.5 / 15.0.21 / 15.0.30、16.0.5 |
+| **Cubase** | 8.0.10 および 9.0.0（LE AI Elements）、10.5.0.68、11、12.0.10 / 12.0.51 / 12.0.52、13.0.21、14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40、15.0.5 / 15.0.21 / 15.0.30、16.0.5 / 16.0.10 |
 | **Nuendo** | 10、12.0.52、13.0.10 / 13.0.50、14.0.32 / 14.0.40、15.0.21 / 15.0.30 / 15.0.40 |
 
 Cubase Pro、Artist、Elements、AI、LE の各エディションも同じ方法で検出されます。完全な一覧は [COMPATIBILITY.txt](../docs/COMPATIBILITY.txt)（英語）をご覧ください。 ビデオトラックのサムネイルは、すべての検証済みバージョンで表示されます。
@@ -58,7 +61,7 @@ Cubase Pro、Artist、Elements、AI、LE の各エディションも同じ方法
 
 **近いバージョンでも動作する可能性が非常に高いと考えられます。** ビデオエンジンは同じ製品世代の中ではほとんど変わりません。たとえば Nuendo 12.0.52 で検証済みなら、12.0.20 や 12.0.70 でも動作する可能性が非常に高いです。インストーラーは各インストールのビデオエンジンを自ら確認し、互換性があればインストール候補として表示し、互換性がなければ一覧に表示せず、何も変更しません。同じ世代のエンジンを持つ古いエディション（Nuendo 7–9、Cubase 8.5 / 9.5 など）も対象になる場合がありますが、テストはしていません。
 
-**Cubase や Nuendo をアップデートしても動作しますか？** FrameBridge は上記のビルド（Cubase 16.0.5 / Nuendo 15.0.40 まで）で検証済みです。新しいメジャーバージョンでビデオエンジンが変わった場合、インストーラーはそのインストールを候補に出さず、何も変更しません。Cubase / Nuendo をアップデートしたら、もう一度 INSTALL.cmd を実行するだけです。Cubase / Nuendo のアップデート後に FrameBridge が動作しなくなった場合は、サポートまでご連絡ください。
+**Cubase や Nuendo をアップデートしても動作しますか？** FrameBridge は上記のビルド（Cubase 16.0.10 / Nuendo 15.0.40 まで）で検証済みです。新しいメジャーバージョンでビデオエンジンが変わった場合、インストーラーはそのインストールを候補に出さず、何も変更しません。Cubase / Nuendo をアップデートしたら、もう一度 INSTALL.cmd を実行するだけです。Cubase / Nuendo のアップデート後に FrameBridge が動作しなくなった場合は、サポートまでご連絡ください。
 
 </details>
 
@@ -106,18 +109,18 @@ FrameBridge に内蔵された同じ FFmpeg 9.0.2 でデコードされます。
 
 ## リリースファイルの確認
 
-- 現在のリリース：`FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v3.zip`
-- SHA-256：`e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436`
-- [VirusTotal のレポート](https://www.virustotal.com/gui/file/e79196151d3289c6b99cdc94880cc61db3f26f613051897cca8f482ad5fbb436/detection)（2026 年 11 月 26 日時点）：0/61 — Microsoft Defender、ESET、Malwarebytes、Sophos、Symantec を含め、どのエンジンも検出なしです。
+- 現在のリリース：`FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`
+- SHA-256：`41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614`
+- [VirusTotal のレポート](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection)（2026 年 12 月 25 日時点）：0/58 — Microsoft Defender、ESET、Malwarebytes、Sophos、Symantec を含め、どのエンジンも検出なしです。
 - インストーラーが PC で何を変更するか、またそれを自分で確認する方法: [SECURITY.md](../SECURITY.md)
 
 ## FrameBridge の開発者
 
 吹き替え・ボイスオーバーのエンジニアで、FrameBridge の開発者の Roman Aksonov です。自分の仕事のために作りました。クライアントから届くビデオは Cubase で開けないフォーマットであることが多く、字幕も別ファイルです。納品のたびに変換したり、字幕を映像に焼き込んだりするのは時間がかかります。ご質問やご意見は直接私に届きます：roman@framebridge.cc · stark622@ukr.net。
 
-関連ページ： [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
+関連ページ： [KVR Audio](https://www.kvraudio.com/news/stark622-releases-framebridge-beta-3-for-cubase-and-nuendo-free-demo-now-available-70215) · [Gearspace](https://gearspace.com/threads/framebridge-beta-released-native-video-formats-and-external-subtitles-in-cubase-nuendo.1470656/) · [MultiLingual](https://multilingual.com/framebridge-beta-3-expands-dubbing-localization-workflow/) · [PRONEWS](https://jp.pronews.com/news/202612211011808949.html) · [Noizefield](https://www.noizefield.com/news/framebridge-beta-3-brings-video-subtitles-to-cubase-nuendo)
 
-吹き替え・ボイスオーバースタジオおよび報道関係者の方は、完全版 Beta 3 を無料でテストできます。ご連絡は roman@framebridge.cc まで。
+吹き替え・ボイスオーバースタジオおよび報道関係者の方は、完全版 Beta 4 を無料でテストできます。ご連絡は roman@framebridge.cc まで。
 
 [レコーディングスタジオのポートフォリオ](https://studio-uamax.pages.dev/) · [法的表示](https://framebridge.cc/ja/legal-notice)
 
