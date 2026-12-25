@@ -643,16 +643,18 @@ async function buildReport({ request, env }) {
   // link scanners (mail/messenger previews, antivirus URL checks) fetch the file several times within seconds with
   // different browser strings, or come from cloud networks: such downloads are left out
   const dlAll = results.filter((r) => r.ev === 'dl');
+  // UA MAX (25 Dec, game localizer): a request that came from a click on the site is a person, even through a VPN or many at once
+  const fromSite = (r) => siteKey !== 'fb' && r.ref === new URL(SITE.url).host;
   const burst = new Set();
   for (let i = 0, j = 0; i < dlAll.length; i = j) {
     for (j = i + 1; j < dlAll.length && dlAll[j].ts - dlAll[j - 1].ts < 60000; j++);
-    if (j - i >= 3) for (let k = i; k < j; k++) burst.add(dlAll[k]);
+    if (j - i >= 3) for (let k = i; k < j; k++) if (!fromSite(dlAll[k])) burst.add(dlAll[k]);
   }
   // security vendors' sandboxes (antivirus / mail gateways), Linux and phones/tablets (the demo installs only into
   // Cubase/Nuendo on Windows; on phones the site's demo buttons do not download) are scanners too
-  const dlScanner = (r) => r.bot || burst.has(r) || CLOUD.test(r.val || '') || VPN.test(r.val || '') || SECURITY.test(r.val || '') || LINK_NET.test(r.val || '')
-    || r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop';
-  const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !OWNER_COUNTRIES.includes(r.country)));
+  const dlScanner = (r) => r.bot || burst.has(r) || CLOUD.test(r.val || '') || (VPN.test(r.val || '') && !fromSite(r)) || SECURITY.test(r.val || '') || LINK_NET.test(r.val || '')
+    || (siteKey === 'fb' && (r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop'));
+  const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !SITE.ownerCountries.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
   // 21.12 (owner): a visit whose demo click really downloaded the file shows the word "demo" in colour
   for (const r of downloads) {
@@ -1024,7 +1026,8 @@ ${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure vi
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
-${siteKey === 'uamax' ? `<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
+${siteKey === 'uamax' ? `<div class="tile"><b>${downloads.length}</b>game exe downloaded<br><span class="muted">real file requests from 25 Dec; Telegram is not included</span></div>
+<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
 <div class="tile"><b>${human.filter((s) => s.evs.has('audio')).length}</b>played the radio spot</div>`}
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
@@ -1077,6 +1080,8 @@ ${table('Device', by('dev'), ['Device', 'Visits', 'Engaged'])}
 ${table('Language switched to', sorted(langSw), ['Language', 'Count'])}
 ${table('Outbound links', sorted(out), ['Site', 'Count'])}
 ` : `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', SITE.keyName])}
+${siteKey === 'uamax' ? table(`Game exe downloads (file requests, Kyiv time; from 25 Dec${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
+    kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'], { wide: true }) : ''}
 ${table(siteKey === 'uamax' ? 'Releases opened in Telegram' : 'Contact clicks', sorted(keyVals), [siteKey === 'uamax' ? 'Release' : 'Contact', 'Count'])}
 ${table('Pages opened', sorted(pagesOpened), ['Page', 'Count'])}
 ${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id, seen[id], pct(seen[id])]), ['Section', 'Visits', 'Share'])}
