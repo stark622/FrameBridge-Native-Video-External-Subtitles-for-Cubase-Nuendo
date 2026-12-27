@@ -28,6 +28,7 @@ const SHORT_VISIT_ACTIONS = new Set([
   'contact', 'order', 'support', 'release', 'watch', 'sheet', 'work', 'video', 'audio', 'mx', 'watch_start', 'download', 'M&E',
   'mate_click', 'mate_hide', 'mate_secret', 'mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look',
 ]);
+const PHONE_CARD_SINCE = Date.UTC(2026, 10, 27); // from then on the demo button on a phone opens a card and is stored as demo_phone
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
@@ -548,6 +549,7 @@ async function buildReport({ request, env }) {
       S.set(r.sid, s);
     }
     s.t1 = r.ts;
+    if (r.bot === 1 || (r.ev === 'demo_dl' && r.val !== 'guide' && s.dev === 'mobile' && r.ts >= PHONE_CARD_SINCE)) s.robot = true;
     if (r.ts < s.t0 + 60000) s.postSeconds.add(Math.floor(r.ts / 1000));
     s.pages.add(r.path);
     // one entry per page load; 'leave' values are cumulative within a page load, so keep the largest
@@ -604,7 +606,12 @@ async function buildReport({ request, env }) {
   // gaps over 30 min; one page load counts at most 1 hour (a forgotten tab on screen keeps its 'leave' growing) (5 Dec)
   for (const s of S.values()) s.time = s.views.reduce((a, v) => a + Math.min(VIEW_CAP_S, v.leave || Math.round(v.span / 1000)), 0);
   const sessions = [...S.values()];
+  // 27.12 (owner): robots that pose as people. Proof inside the visit (s.robot): a later event came from a browser that calls
+  // itself a robot, or a "phone" pressed the demo button with a mouse pointer (a real phone sends demo_phone instead).
+  // Such a robot opens the site several times in a row: an outdated browser from the same country within 2 minutes is the same one.
+  const robots = sessions.filter((s) => s.robot);
   for (const s of sessions) {
+    if (s.robot || (s.bot === 2 && robots.some((x) => x.country === s.country && Math.abs(x.t0 - s.t0) <= 120000))) s.bot = 1;
     const realPage = [...s.pages].some((path) => SITE.real.test(path));
     const weakAgent = s.bot === 2;
     const linkNet = s.bot === 3; // Microsoft / Meta network (e.js, 21.12): a one-page visit of a few seconds without clicks is a link check
