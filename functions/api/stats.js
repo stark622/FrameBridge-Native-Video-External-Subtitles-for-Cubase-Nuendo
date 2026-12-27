@@ -32,6 +32,7 @@ const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 De
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
 // UA MAX counts its Ukrainian audience. The Studio and FrameBridge reports exclude the owner's Ukrainian visits.
+const UAMAX_REPORT = 'https://uamaxdub.com/api/stats';
 const SITES = {
   fb: { name: 'FrameBridge', url: 'https://framebridge.cc/', real: REAL_PAGE, sections: SECTIONS, ownerCountries: OWNER_COUNTRIES },
   uamax: { name: 'UA MAX', url: 'https://uamax.pages.dev/', real: /^\/((index|releases|support|orders|watch|video|team)(\.html)?)?$/, // + /watch (4 Dec), /video (5 Dec)
@@ -514,6 +515,10 @@ async function buildReport({ request, env }) {
   const allTime = url.searchParams.get('days') === 'all';
   const days = allTime ? 'all' : Math.min(Math.max(parseInt(url.searchParams.get('days') || '7', 10) || 7, 1), 365);
   const since = allTime ? 0 : Date.now() - days * 86400000;
+  if (url.searchParams.get('site') === 'uamax') { // 27 Dec: UA MAX has its own site, database and report
+    url.searchParams.delete('site');
+    return new Response(null, { status: 302, headers: { Location: UAMAX_REPORT + url.search, 'Cache-Control': 'no-store' } });
+  }
   const siteKey = SITES[url.searchParams.get('site')] ? url.searchParams.get('site') : 'fb';
   const SITE = SITES[siteKey];
   const mateLabels = siteKey === 'uamax' ? UAMAX_MATE : {};
@@ -1007,7 +1012,7 @@ html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px
 .jump-menu{position:absolute;left:0;bottom:52px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#101a2e;border:1px solid #1d2a44;border-radius:12px;box-shadow:0 6px 20px #000a;white-space:nowrap}.jump-menu a{padding:8px 12px;border-radius:8px;color:#e8eef8;text-decoration:none;font-weight:600}.jump-menu a:hover{background:#1d2a44}.jump-menu b{color:#2ea8ff;margin-left:6px}</style></head><body${siteKey === 'fb' ? ' class="framebridge-report"' : ''}>
 <details class="jump"><summary aria-label="Jump to the visit lists" title="Jump to the visit lists">≡</summary><div class="jump-menu"><a href="#people">People — surely<b>${topRows.length}</b></a><a href="#people-short">Short visits<b>${shortRows.length}</b></a><a href="#unsure">Unsure<b>${bottomRows.length}</b></a></div></details>
 <script>document.querySelectorAll('.jump-menu a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));</script>
-<nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'fb' ? '' : '&site=' + k}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
+<nav class="sites">${Object.entries(SITES).map(([k, v]) => `<a class="${k === siteKey ? 'on' : ''}" href="${k === 'uamax' ? UAMAX_REPORT : ''}?key=${esc(url.searchParams.get('key'))}&days=${allTime ? 'all' : days}${k === 'studio' ? '&site=studio' : ''}${showOwner ? '&owner=1' : ''}">${esc(v.name)}</a>`).join('')}</nav>
 <h1>${esc(SITE.name)} — visit statistics</h1>${SITE.url ? ` <div class="muted"><a href="${SITE.url}" target="_blank" rel="noopener">${SITE.url}</a>${siteKey === 'uamax' ? " · Ukrainian visits are counted here; the owner's own devices: open the site once with ?fb-notrack=1" : ''}</div>` : ''}
 <div class="muted">${allTime ? 'All time' : `Last ${days} day(s)`} · counted only from real browsers that ran the page script ·
 <a href="?key=${esc(url.searchParams.get('key'))}&days=1${siteKey === 'fb' ? '' : '&site=' + siteKey}">1 day</a> · <a href="?key=${esc(url.searchParams.get('key'))}&days=7${siteKey === 'fb' ? '' : '&site=' + siteKey}">7 days</a> ·
