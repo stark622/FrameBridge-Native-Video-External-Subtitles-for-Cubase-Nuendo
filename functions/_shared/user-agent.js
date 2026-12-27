@@ -17,7 +17,9 @@ export function parseUA(ua) {
   const named = /bot|crawl|spider|slurp|headless|lighthouse|preview|inspectiontool|google-|python|curl|wget|phantom|puppeteer|playwright|selenium/i.test(ua);
   // a real Chrome always sends "KHTML, like Gecko" and a four-part version; scrapers often fake a short one
   const fakeChrome = /Chrome\//.test(ua) && (!/KHTML, like Gecko/.test(ua) || /Chrome\/\d+\.\d+ /.test(ua) || (/Windows NT/.test(ua) && !/Win64|WOW64/.test(ua)));
-  const bot = named ? 1 : (fakeChrome || staleUA(ua)) ? 2 : 0;
+  // 27.12: a new Chrome that also calls itself the 2015 Edge ("Chrome/125 … Edge/12.246") does not exist: a robot from cloud networks
+  const impossible = / Edge\/1[2-8]\./.test(ua) && +(/Chrome\/(\d+)/.exec(ua) || [])[1] > 79;
+  const bot = named || impossible ? 1 : (fakeChrome || staleUA(ua)) ? 2 : 0;
   return { os, br, dev, bot };
 }
 

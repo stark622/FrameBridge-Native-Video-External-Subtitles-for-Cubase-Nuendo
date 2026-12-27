@@ -29,8 +29,8 @@ const SHORT_VISIT_ACTIONS = new Set([
   'mate_click', 'mate_hide', 'mate_secret', 'mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look',
 ]);
 // 27.12 (owner): visits with clicks proven one by one to be robots (Cloudflare log: the same cloud address or the same browser line
-// signed itself HeadlessChrome a moment later). A visit with a click goes here only after such a check, never by a guess.
-const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc']);
+// signed itself HeadlessChrome a moment later, or a browser that cannot exist: Chrome 125 with Edge/12). A visit with a click goes here only after such a check, never by a guess.
+const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc', 'vas7zebaxzp', 'mte1keq5wo', '4wmnzveltlu']);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
