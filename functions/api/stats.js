@@ -666,15 +666,16 @@ async function buildReport({ request, env }) {
     || (siteKey === 'fb' && (r.os === 'Linux' || r.os === 'iOS' || r.os === 'Android' || r.dev !== 'desktop'));
   const downloads = dlAll.filter((r) => !dlScanner(r) && (showOwner || !SITE.ownerCountries.includes(r.country)));
   const dlBots = dlAll.filter(dlScanner).length;
-  // 21.12 (owner): a visit whose demo click really downloaded the file shows the word "demo" in colour
+  // 21.12 (owner): a visit whose demo click really downloaded the file shows the word "demo" in colour; 27.12 (owner): UA MAX — the game exe too
+  const gotEv = siteKey === 'fb' ? 'demo_dl' : 'download', gotWord = siteKey === 'fb' ? 'demo' : 'game exe';
   for (const r of downloads) {
-    const s = sessions.find((x) => x.evs.has('demo_dl') && x.country === r.country && x.os === r.os && x.br === r.br && r.ts >= x.t0 - 5000 && r.ts <= x.t1 + 600000);
+    const s = sessions.find((x) => x.evs.has(gotEv) && x.country === r.country && x.os === r.os && x.br === r.br && r.ts >= x.t0 - 5000 && r.ts <= x.t1 + 600000);
     if (s) s.demoGot = true;
   }
   // 22.12 (owner): the site's main action (FrameBridge: buy, UA MAX: opening a release in Telegram, studio: contact) in colour too
   const keyEv = siteKey === 'fb' ? 'buy' : SITE.key;
   const keyRe = new RegExp('^' + keyEv + '(?=:|$| )');
-  const trailText = (s) => s.trail.map((x) => (s.demoGot && /^demo_dl/.test(x) ? x.replace(/^demo_dl/, '\u27e6demo\u27e7')
+  const trailText = (s) => s.trail.map((x) => (s.demoGot && x.startsWith(gotEv) ? x.replace(gotEv, '\u27e6demo\u27e7')
     : keyRe.test(x) ? x.replace(keyRe, '\u27e6key:' + keyEv + '\u27e7') : x)).join(' → ');
   const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
   let communitySubmissions = 0;
@@ -946,7 +947,7 @@ async function buildReport({ request, env }) {
     const rowHtml = rows.map((row, i) => {
       const mark = rowMarks[i];
       const cells = row.map((cell, column) => {
-        const html = (v) => esc(v).replace(/\u27e6demo\u27e7/g, '<span class="demo-got">demo ⬇ downloaded</span>')
+        const html = (v) => esc(v).replace(/\u27e6demo\u27e7/g, `<span class="demo-got">${gotWord} ⬇ downloaded</span>`)
           .replace(/\u27e6key:([a-z_]+)\u27e7/g, '<span class="key-hit">$1</span>');
         if (column !== actionsColumn) return `<td${isShort(cell) ? ' class="nw"' : ''}>${html(cell)}</td>`;
         const id = `visit-actions-${++actionId}`;
