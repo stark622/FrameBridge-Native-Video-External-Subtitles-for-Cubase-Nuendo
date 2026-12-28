@@ -225,6 +225,7 @@ img { max-width: 100%; height: auto; display: block; }
 .showcase { padding: 28px 0 8px; }
 .showcase .wrap { position: relative; }
 .showcase .wrap::before {
+  overflow-anchor: none; /* the glow moves with the height of the block: the browser must not hold the page by it */
   content: "";
   position: absolute;
   inset: 8% 10% 14%;
@@ -1060,6 +1061,9 @@ details.lang .globe { flex: none; }
   .home > * { order: 10; }
   .home .hero, .home .hero > .wrap { display: contents; }
   .home .hero .wrap > * { margin-left: 20px; margin-right: 20px; text-align: center; }
+  /* these blocks stand first in the HTML but below the clip on the screen: the browser must not hold the page by them,
+     or the video guide opens upwards (28 Dec, iPhone) */
+  .home .hero .wrap > *, .home .hero .wrap > * * { overflow-anchor: none; }
   .home .hero .badge { order: 1; align-self: center; margin-top: 16px; padding: 4px 11px; gap: 7px; font-size: 10.5px; letter-spacing: 0.03em; white-space: nowrap; }
   .home .hero h1 { order: 2; font-size: clamp(26px, 7.5vw, 31px); line-height: 1.1; margin-top: 13px; margin-bottom: 11px; }
   .home #features { order: 3; padding: 8px 0 0; }
