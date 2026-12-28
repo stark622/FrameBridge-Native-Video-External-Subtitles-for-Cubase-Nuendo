@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
   const u = parseUA(request.headers.get('user-agent') || '');
   // 21.12 (owner): mail link checkers (Microsoft) and Meta's link previews open pages in a real browser from their own networks.
   // Stored as bot 3; the report drops such a visit when it is one page of a few seconds without clicks.
-  const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(String(request.cf?.asOrganization || ''));
+  const network = String(request.cf?.asOrganization || '');
   const country = (request.cf && request.cf.country) || '';
   const sid = clip(b.s, 16), path = site ? site + ':' + clip(b.p, 70) : clip(b.p, 80), lang = clip(b.l, 10);
   // 22.12.2026: a batch resent by the browser after a failed delivery keeps the time it was first sent (at most 3 days back)
@@ -59,6 +59,8 @@ export async function onRequestPost({ request, env }) {
 
   await ensureTable(env.DB);
   const source = pageSourceForPost(SOURCE_HOSTS[site || 'fb'], b.source);
+  // 28.12: Facebook opens the same posted link from Amazon in the same second
+  const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(network) || (/^amazon/i.test(network) && /(^|\.)(facebook|instagram)\.com$/i.test(source?.ref || ''));
   const rows = events.map((x) => {
     const ev = clip(x && x[0], 20), val = clip(x && x[1], 120);
     return [now, sid, path, lang, ev, ev === 'pv' ? (source ? JSON.stringify(source) : '') : val,

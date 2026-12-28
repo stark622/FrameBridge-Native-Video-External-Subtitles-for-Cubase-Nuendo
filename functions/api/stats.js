@@ -30,7 +30,7 @@ const SHORT_VISIT_ACTIONS = new Set([
 ]);
 // 27.12 (owner): visits with clicks proven one by one to be robots (Cloudflare log: the same cloud address or the same browser line
 // signed itself HeadlessChrome a moment later, or a browser that cannot exist: Chrome 125 with Edge/12). A visit with a click goes here only after such a check, never by a guess.
-const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc', 'vas7zebaxzp', 'mte1keq5wo', '4wmnzveltlu', 'rrxmm1xily', 'zg2lgp37x2', '8kd6kki57ny']);
+const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc', 'vas7zebaxzp', 'mte1keq5wo', '4wmnzveltlu', 'rrxmm1xily', 'zg2lgp37x2', '8kd6kki57ny', 'zcufqyj7tx']);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
@@ -54,6 +54,7 @@ const BOT_UA = /bot|spider|crawl|checker|validator|inspectiontool|google-|headle
 const CLOUD = /google|amazon|aws|microsoft|azure|akamai|oracle|alibaba|tencent|huawei/i;
 const VPN = /digitalocean|ovh|hetzner|linode|scaleway|vultr|choopa|contabo|leaseweb|ionos|hostinger|datacamp|m247|powerhouse|gsl networks|zenlayer|g-core|psychz|cdn77|packethub|tzulo|hostroyale|sondatech|clouvider|performive|quadranet|servers\.com|hosting|server|gthost|estnoc|custodian|datacent|logicweb|aviationai|mevspace/i;
 const LINK_NET = /^(microsoft corporation|meta platforms|facebook)/i; // 21.12: mail link checkers and Meta link previews (with a real browser)
+const SOCIAL = /(^|\.)(facebook|instagram)\.com$/i; // 28.12 (owner): Facebook checks a posted link with a real browser from its own network and from Amazon at once: up to 30 s, no touch, no scroll
 const SCANNER_NET = /censys|sprious/i;
 // 22.12 (owner): sites that wrote about FrameBridge — a reader who came from their article is a person when the rest agrees
 const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com|soundchills\.de)$/i; // internet scanners and proxy sellers for scrapers
@@ -679,7 +680,8 @@ async function buildReport({ request, env }) {
     const realPage = [...s.pages].some((path) => SITE.real.test(path));
     const weakAgent = s.bot === 2;
     const linkNet = s.bot === 3; // Microsoft / Meta network (e.js, 21.12): a one-page visit of a few seconds without clicks is a link check
-    s.bot = s.bot === 1 || isRequestSweep([...s.pages]) || (linkNet && s.pages.size <= 1 && s.time <= 15 && !s.acts && !s.input);
+    s.bot = s.bot === 1 || isRequestSweep([...s.pages]) || (linkNet && s.pages.size <= 1 && !s.acts && !s.input && (s.time <= 15 || (SOCIAL.test(s.ref || '') && !s.scroll)));
+    s.robot = ROBOT_VISITS.has(s.sid) || (linkNet && s.bot); // proven, not only suspected
     s.nonPage = !realPage && !s.input && !s.acts && !s.ref;
     s.uncertain = !realPage || (!s.input && (weakAgent || (!s.acts &&
       (s.time < 4 || (s.time <= 6 && s.sees.size >= 5)))));
@@ -829,6 +831,8 @@ async function buildReport({ request, env }) {
       v.from = best ? best.ref || 'direct' : '';
       Object.defineProperty(v, 'match', { value: best, enumerable: false }); // the same visit in this counter (not in JSON)
     }
+    // 28.12: a link check left out above does not come back here as a visit from a server
+    if (cf) cf.visits = cf.visits.filter((v) => !(v.match?.robot && Math.abs(v.match.t0 - v.t) < 60000 && (CLOUD.test(v.net || '') || LINK_NET.test(v.net || ''))));
   }
 
   // 06.12 (owner): readers without the counter are kept for good in D1 (cf_readers) — Cloudflare forgets visits after 31 days,
