@@ -385,6 +385,16 @@ function personOf(row) {
   return [full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':'), os, br, dev].join('|'); // a home or a phone keeps the first half
 }
 
+// a person's number comes from the address and the browser, so it stays the same tomorrow and on the neighbouring site
+function personNumber(who, taken) {
+  let h = 2166136261;
+  for (const ch of who) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  let n = 100 + (h % 900);
+  while (taken.has(n)) n = n === 999 ? 100 : n + 1;
+  taken.add(n);
+  return n;
+}
+
 async function repeatVisits(token, db, siteKey, countries) {
   const now = Date.now(), from = now - 31 * 86400000 + 600000, days = [];
   for (let b = now; b > from; b -= 86400000) days.push([Math.max(from, b - 86400000), b]);
@@ -415,14 +425,16 @@ async function repeatVisits(token, db, siteKey, countries) {
     if (!people.has(best[0][0])) people.set(best[0][0], []);
     people.get(best[0][0]).push({ ...v, site: at < 0 ? 'fb' : v.path.slice(0, at) });
   }
-  const again = new Map();
-  for (const list of people.values()) {
+  const again = new Map(), taken = new Set();
+  for (const [who, list] of [...people].sort((x, y) => x[1][0].a - y[1][0].a)) {
     list.sort((x, y) => x.a - y.a);
     const times = [], other = {}, own = list.filter((v) => v.site === siteKey);
     let end = -Infinity;
     for (const v of own) { if (v.a - end > AGAIN_GAP) times.push(v.a); end = Math.max(end, v.b); }
     for (const v of list) if (v.site !== siteKey && AGAIN_SITES[v.site]) other[v.site] ||= v.a;
-    if (own.length > 1 || (own.length && Object.keys(other).length)) for (const v of own) again.set(v.sid, { times, tabs: own.length, other, sids: own.map((x) => x.sid) });
+    if (own.length < 2 && !(own.length && Object.keys(other).length)) continue;
+    const number = personNumber(who, taken);
+    for (const v of own) again.set(v.sid, { number, times, tabs: own.length, other, sids: own.map((x) => x.sid) });
   }
   return again;
 }
@@ -882,7 +894,7 @@ async function buildReport({ request, env }) {
     if (!p || !p.sids.some((sid) => sureIds.has(sid))) return '';
     const when = (t) => kyiv(t).slice(5);
     const shown = p.times.slice(-6).map(when).join(', ');
-    return '\u27e6again:' + [p.times.length > 1 ? `×${p.times.length} · заходы: ${p.times.length > 6 ? '…, ' : ''}${shown}` : p.tabs > 1 ? `один человек, вкладок: ${p.tabs}` : '',
+    return '\u27e6again:' + ['№' + p.number, p.times.length > 1 ? `×${p.times.length} · заходы: ${p.times.length > 6 ? '…, ' : ''}${shown}` : p.tabs > 1 ? `один человек, вкладок: ${p.tabs}` : '',
       ...Object.entries(p.other).map(([site, t]) => `${AGAIN_SITES[site]}: ${when(t)}`)].filter(Boolean).join(' · ') + '\u27e7 ';
   };
   const visitGroup = (s) => shortSet.has(s) ? 'short' : sure.has(s) ? 'top' : 'bottom';
