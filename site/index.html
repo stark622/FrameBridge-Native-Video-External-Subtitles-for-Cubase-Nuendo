@@ -322,6 +322,7 @@
       <details>
         <summary>Is it safe that the installer replaces a program file? What if my antivirus warns?</summary>
         <p>The installer is built for exact rollback: the original file is checked and saved before it is replaced, and UNINSTALL.cmd puts it back byte for byte. No network access, no services, no autostart, and no Steinberg file in the package. VirusTotal: 0/58 (<a href="https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection" target="_blank" rel="noopener">report</a>, 25 December 2026). The files are not code-signed yet, so a heuristic scanner may still react to the DLL replacement — a reaction to the pattern, not a found threat. What exactly changes on your PC and how to check it yourself: <a href="https://github.com/stark622/FrameBridge-Native-Video-External-Subtitles-for-Cubase-Nuendo/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a></p>
+        <p>Not sure? Write to me at <a href="mailto:roman@framebridge.cc">roman@framebridge.cc</a>: I will film the installation and removal on your version of Cubase or Nuendo with my phone, unedited — plus whatever you want to see: subtitles, dubbing scripts, video formats.</p>
         <p>Release file SHA-256: <code style="word-break:break-all">41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614</code></p>
       </details>
       <details>
