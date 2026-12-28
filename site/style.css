@@ -1052,3 +1052,25 @@ details.lang .globe { flex: none; }
 .showcase#features { padding-top: 0; }
 .demos-lead { text-align: center; margin: 0 auto 16px; font-size: 15px; color: var(--muted); text-wrap: balance; }
 #fmt-scripts { scroll-margin-top: 28px; }
+
+/* Phones, the main page only (28 Dec): a shorter start, nothing removed - the clip goes right under the title,
+   the text, the buttons and the price follow it; the clip buttons are one row to swipe instead of five rows */
+@media (max-width: 600px) {
+  .home { display: flex; flex-direction: column; }
+  .home > * { order: 10; }
+  .home .hero, .home .hero > .wrap { display: contents; }
+  .home .hero .wrap > * { margin-left: 20px; margin-right: 20px; text-align: center; }
+  .home .hero .badge { order: 1; align-self: center; margin-top: 16px; padding: 4px 11px; gap: 7px; font-size: 10.5px; letter-spacing: 0.03em; white-space: nowrap; }
+  .home .hero h1 { order: 2; font-size: clamp(26px, 7.5vw, 31px); line-height: 1.1; margin-top: 13px; margin-bottom: 11px; }
+  .home #features { order: 3; padding: 8px 0 0; }
+  .home .hero p.lead { order: 4; font-size: 15px; line-height: 1.48; margin-top: 26px; margin-bottom: 16px; }
+  .home .hero .actions { order: 5; gap: 9px; }
+  .home .hero .actions .btn { padding: 11px 24px; font-size: 16px; }
+  .home .hero .price-note { order: 6; margin-top: 11px; margin-bottom: 18px; font-size: 12.5px; line-height: 1.45; }
+  .home #features h2 { font-size: 24px; margin-bottom: 8px !important; }
+  .home .demo-tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -20px 12px; padding: 2px 44px 2px 20px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+  .home .demo-tabs::-webkit-scrollbar { display: none; }
+  .home .dt { flex: none; }
+}
