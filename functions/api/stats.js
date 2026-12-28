@@ -370,9 +370,8 @@ function corroboratedClients(visit, posts) {
   return [...counts].filter(([, count]) => count >= need).map(([client]) => client);
 }
 
-// 28.12 (owner): one person's visits are shown as one person: "×3 · visits …" in both visit tables. No cookies, nothing is stored:
+// 28.12 (owner): one person's visits are shown as one person: "№417 · ×5 · visits …" in both visit tables; the count = the rows of the table. No cookies, nothing is stored:
 // the address and the browser of each counter post are read from Cloudflare's log (31 days) and matched to the visits by the second.
-const AGAIN_GAP = 1800000; // tabs and pauses under 30 min are the same visit
 const AGAIN_SITES = { fb: 'FrameBridge', studio: 'портфолио', uamax: 'UA MAX' };
 function personOf(row) {
   const net = row.clientASNDescription || '';
@@ -399,7 +398,7 @@ async function repeatVisits(token, db, siteKey, countries) {
   const now = Date.now(), from = now - 31 * 86400000 + 600000, days = [];
   for (let b = now; b > from; b -= 86400000) days.push([Math.max(from, b - 86400000), b]);
   const [{ results: visits }, rows] = await Promise.all([
-    db.prepare(`SELECT sid, MIN(ts) AS a, MAX(ts) AS b, MAX(CASE WHEN bot = 1 THEN 1 ELSE 0 END) AS bot, country, os, br, dev, MIN(path) AS path,
+    db.prepare(`SELECT sid, MIN(ts) AS a, MAX(CASE WHEN bot = 1 THEN 1 ELSE 0 END) AS bot, country, os, br, dev, MIN(path) AS path,
       group_concat(DISTINCT CAST(ts / 1000 AS INTEGER)) AS seconds FROM events WHERE ts >= ? AND ev != 'dl' AND sid != '' GROUP BY sid`).bind(from).all(),
     cfQuery(token, dayParts(days, `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(countries)}`,
       'datetime clientIP clientCountryName userAgent clientASNDescription'), true),
@@ -428,13 +427,11 @@ async function repeatVisits(token, db, siteKey, countries) {
   const again = new Map(), taken = new Set();
   for (const [who, list] of [...people].sort((x, y) => x[1][0].a - y[1][0].a)) {
     list.sort((x, y) => x.a - y.a);
-    const times = [], other = {}, own = list.filter((v) => v.site === siteKey);
-    let end = -Infinity;
-    for (const v of own) { if (v.a - end > AGAIN_GAP) times.push(v.a); end = Math.max(end, v.b); }
+    const other = {}, own = list.filter((v) => v.site === siteKey), times = own.map((v) => v.a);
     for (const v of list) if (v.site !== siteKey && AGAIN_SITES[v.site]) other[v.site] ||= v.a;
     if (own.length < 2 && !(own.length && Object.keys(other).length)) continue;
     const number = personNumber(who, taken);
-    for (const v of own) again.set(v.sid, { number, times, tabs: own.length, other, sids: own.map((x) => x.sid) });
+    for (const v of own) again.set(v.sid, { number, times, other, sids: own.map((x) => x.sid) });
   }
   return again;
 }
@@ -894,7 +891,7 @@ async function buildReport({ request, env }) {
     if (!p || !p.sids.some((sid) => sureIds.has(sid))) return '';
     const when = (t) => kyiv(t).slice(5);
     const shown = p.times.slice(-6).map(when).join(', ');
-    return '\u27e6again:' + ['№' + p.number, p.times.length > 1 ? `×${p.times.length} · заходы: ${p.times.length > 6 ? '…, ' : ''}${shown}` : p.tabs > 1 ? `один человек, вкладок: ${p.tabs}` : '',
+    return '\u27e6again:' + ['№' + p.number, p.times.length > 1 ? `×${p.times.length} · заходы: ${p.times.length > 6 ? '…, ' : ''}${shown}` : '',
       ...Object.entries(p.other).map(([site, t]) => `${AGAIN_SITES[site]}: ${when(t)}`)].filter(Boolean).join(' · ') + '\u27e7 ';
   };
   const visitGroup = (s) => shortSet.has(s) ? 'short' : sure.has(s) ? 'top' : 'bottom';
