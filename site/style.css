@@ -571,7 +571,7 @@ details.likely .grid { margin-top: 16px; align-items: start; }
 .site-footer p { margin: 6px 0; }
 
 /* Footer icon links */
-.social { display: flex; gap: 10px; margin: 0 0 18px; }
+.social { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
 .social a {
   display: inline-flex;
   align-items: center;
