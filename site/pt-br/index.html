@@ -37,7 +37,7 @@
   {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FrameBridge", "url": "https://framebridge.cc/pt-br/", "inLanguage": "pt-BR", "description": "O FrameBridge amplia o mecanismo de vídeo nativo do Cubase e do Nuendo no Windows: formatos de vídeo modernos e legendas externas, sem converter.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows (x64)", "softwareVersion": "Beta 4", "datePublished": "2026-12-25", "image": "https://framebridge.cc/og.jpg?v=20261225", "author": {"@type": "Person", "name": "Roman Aksonov"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/payment/prod_vhrQNgibUBvDcUt13M0f1", "availability": "https://schema.org/InStock"}}
   </script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O Cubase ou o Nuendo mostra “Arquivo inválido ou não suportado.” — o FrameBridge vai abrir o vídeo?", "acceptedAnswer": {"@type": "Answer", "text": "Muitas vezes, sim. O Cubase e o Nuendo mostram essa mensagem quando o mecanismo de vídeo nativo não consegue lidar com o contêiner, o codec ou a taxa de quadros do arquivo — por exemplo MKV, WebM, MXF, HEVC de celulares como o iPhone ou vídeo com taxa de quadros variável. O FrameBridge lê esses arquivos com seu próprio decodificador; os formatos verificados estão listados acima. Se o seu arquivo ainda assim não abrir, você recebe o reembolso integral em até 14 dias."}}, {"@type": "Question", "name": "Importo por Arquivo → Importar → Arquivo de vídeo e meu MKV não aparece na lista", "acceptedAnswer": {"@type": "Answer", "text": "Na parte de baixo da janela de importação, escolha o tipo que termina em (*.*) (“Any Type (*.*)” no Cubase em inglês) para mostrar todos os arquivos. Testamos tudo arrastando o arquivo da pasta direto para o projeto — o jeito mais fácil; a janela de importação também funciona."}}, {"@type": "Question", "name": "O FrameBridge altera meus arquivos de vídeo?", "acceptedAnswer": {"@type": "Answer", "text": "Não. As legendas são exibidas sobre a imagem durante a reprodução; o arquivo de vídeo e o arquivo de legenda permanecem exatamente como estão. Se você salvar um vídeo com o Export Video do Cubase, lembre que as legendas ficam gravadas no vídeo exportado (verificado no Cubase 15); renomeie o arquivo de legendas antes de exportar se precisar de uma imagem limpa."}}, {"@type": "Question", "name": "É seguro o instalador substituir um arquivo do programa? E se o antivírus avisar?", "acceptedAnswer": {"@type": "Answer", "text": "O instalador foi feito para uma restauração exata: o arquivo original é verificado e guardado antes de ser substituído, e o UNINSTALL.cmd o devolve byte a byte. Sem acesso à rede, sem serviços, sem inicialização automática e sem nenhum arquivo da Steinberg no pacote. VirusTotal: 0/58 (relatório, 25 de dezembro de 2026). Os arquivos ainda não têm assinatura digital, então um antivírus heurístico ainda pode reagir à substituição da DLL — uma reação ao padrão, não uma ameaça encontrada. O que exatamente muda no seu PC e como conferir você mesmo: SECURITY.md (em inglês)"}}, {"@type": "Question", "name": "É um plugin VST? Existe versão para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Não nos dois casos. O FrameBridge não é um plugin: ele amplia o mecanismo de vídeo nativo do Cubase e do Nuendo, então o vídeo é reproduzido no Player de Vídeo integrado: sem slot de plugin, nada para carregar em cada projeto, sem sincronização MTC. É somente para Windows x64."}}, {"@type": "Question", "name": "Vai funcionar depois de uma atualização do Cubase ou do Nuendo?", "acceptedAnswer": {"@type": "Answer", "text": "O FrameBridge é verificado com as versões listadas acima, até o Cubase 16.0.10 e o Nuendo 15.0.40. Uma nova versão principal pode alterar o mecanismo de vídeo — nesse caso o instalador simplesmente não oferece essa instalação e não altera nada. Depois de atualizar o Cubase ou o Nuendo, basta executar o INSTALL.cmd novamente. Se o FrameBridge parar de funcionar após atualizar seu Cubase ou Nuendo, escreva para o suporte."}}, {"@type": "Question", "name": "Quais layouts de roteiro de dublagem são lidos?", "acceptedAnswer": {"@type": "Answer", "text": "Dê ao roteiro o mesmo nome do vídeo (film.mkv + film.docx); um arquivo de legendas comum com o mesmo nome tem prioridade. DOCX, DOC, XLSX, XLS, PDF, RTF, ODT, ODS, TXT, CSV, .detx e exportação de texto do Pro Tools — tabelas com ou sem cabeçalho, só tempos de início, takes. No Nuendo, um roteiro assim também vira marcadores na hora: File → Import → CSV Marker (só na Beta 4 paga). Arraste seu roteiro para “Confira antes de comprar”, acima: você vê na hora como o FrameBridge o lê."}}]}</script>
-  <link rel="stylesheet" href="/style.css?v=20261228c">
+  <link rel="stylesheet" href="/style.css?v=20261228d">
   <link rel="stylesheet" href="/adr-screenshot.css">
   <script src="/t.js?v=18" defer></script>
   <script src="/fx.js?v=1" defer></script>
@@ -420,34 +420,17 @@
   var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
   function close(b) {
     var p = document.getElementById(b.getAttribute('aria-controls'));
-    b.setAttribute('aria-expanded', 'false'); p.hidden = true; b.parentNode.parentNode.insertBefore(p, b.parentNode.nextSibling);
+    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
     if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
-  }
-  // the guide opens to the side where there is room: the button low on the screen - upwards, high - downwards; the button stays under the finger
-  function place(b) {
-    var p = document.getElementById(b.getAttribute('aria-controls')), row = b.parentNode, v = p.querySelector('.player') || p;
-    var bar = document.querySelector('.tabbar'), head = document.querySelector('.site-header'), r = b.getBoundingClientRect();
-    var end = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : innerHeight, start = head ? head.offsetHeight : 0;
-    var below = v.getBoundingClientRect().bottom + 10 - end; // how much of the video does not fit under the button
-    if (below <= 0) return 0;
-    row.parentNode.insertBefore(p, row);
-    var above = start + 10 - (r.top - (b.getBoundingClientRect().top - v.getBoundingClientRect().top)); // the same above it
-    if (above <= 0) return 0;
-    if (above <= below) return above; // fits nowhere: the smaller lack is added by moving the page
-    row.parentNode.insertBefore(p, row.nextSibling);
-    return -Math.min(below, Math.max(0, r.top - start - 10));
-  }
-  function toggle(b, open) {
-    var root = document.documentElement, y = b.getBoundingClientRect().top, move = 0;
-    root.style.overflowAnchor = 'none'; // the page is held here, not by the browser
-    Array.prototype.forEach.call(btns, close);
-    if (open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; move = place(b); }
-    scrollBy({ top: b.getBoundingClientRect().top - y - move, behavior: 'instant' });
-    setTimeout(function () { root.style.overflowAnchor = ''; }, 300);
   }
   Array.prototype.forEach.call(btns, function (b) {
     b.addEventListener('click', function () {
-      toggle(b, b.getAttribute('aria-expanded') !== 'true');
+      var open = b.getAttribute('aria-expanded') === 'true', root = document.documentElement, y = b.getBoundingClientRect().top;
+      root.style.overflowAnchor = 'none'; // the button stays under the finger
+      Array.prototype.forEach.call(btns, close);
+      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
+      scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' });
+      setTimeout(function () { root.style.overflowAnchor = ''; }, 300);
     });
   });
 })();
