@@ -57,7 +57,7 @@ const LINK_NET = /^(microsoft corporation|meta platforms|facebook)/i; // 21.12: 
 const SOCIAL = /(^|\.)(facebook|instagram)\.com$/i; // 28.12 (owner): Facebook checks a posted link with a real browser from its own network and from Amazon at once: up to 30 s, no touch, no scroll
 const SCANNER_NET = /censys|sprious/i;
 // 22.12 (owner): sites that wrote about FrameBridge — a reader who came from their article is a person when the rest agrees
-const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com|soundchills\.de)$/i; // internet scanners and proxy sellers for scrapers
+const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com|soundchills\.de|tidningenmonitor\.se)$/i; // internet scanners and proxy sellers for scrapers
 const SECURITY = /fortinet|palo alto|zscaler|proofpoint|mimecast|barracuda|cisco|forcepoint|sophos|trend micro|kaspersky|\beset\b|bitdefender|check point|symantec|broadcom|mcafee|trellix|netskope|avast|gen digital|virustotal|cofense|abnormal security/i;
 
 async function cfQuery(token, parts, account = false) {
@@ -1052,7 +1052,7 @@ th,td{padding:6px 12px;border-bottom:1px solid #1d2a44;text-align:left;vertical-
 .mate-audit-toggle{margin-top:8px}.visit-action-toggle{margin-bottom:4px}.visit-action-controls{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.visit-actions{overflow-wrap:anywhere}.visit-actions-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .mark-editorial td{background:#352715;color:#ffe1a0}.mark-ireland td{background:#143329;color:#adf2d6}.mark-mediakwest td{background:#2c2144;color:#e0cbff}
 .mark-emeri td{background:#1a2e4b;color:#b8dcff}
-.mark-pronews td{background:#491d2b;color:#ffd2db}.mark-soundchills td{background:#2f3a12;color:#e2f59c}
+.mark-pronews td{background:#491d2b;color:#ffd2db}.mark-soundchills td{background:#2f3a12;color:#e2f59c}.mark-monitor td{background:#083f4d;color:#a5ecff}
 .again{display:inline-block;padding:0 9px;margin:0 4px 3px 0;border:1px solid #2ea8ff;border-radius:12px;color:#9fd6ff;font-weight:600}
 .demo-got{color:#4ade80;font-weight:700}.key-hit{color:#fbbf24;font-weight:700}
 .layout{display:flex;flex-direction:column;gap:8px}.col-visits,.col-summary{min-width:0}.col-visits{overflow-x:auto}@media(min-width:1500px){.layout{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.35fr);gap:32px;align-items:start}.col-summary{grid-column:1;grid-row:1}.col-visits{grid-column:2;grid-row:1}}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:4px 20px;align-items:start}.cards table{width:100%;min-width:0}.col-visits table{width:100%}td:first-child,td:nth-child(2){white-space:nowrap}.box{min-width:0}.trail{color:#9fb0c8;font-size:13px}a{color:#2ea8ff}.sites{display:flex;gap:8px;margin:0 0 18px}.sites a{padding:8px 16px;border-radius:999px;border:1px solid #1d2a44;background:#101a2e;color:#e8eef8;text-decoration:none;font-weight:600}.sites a.on{background:#2ea8ff;border-color:#2ea8ff;color:#05101f}
