@@ -418,14 +418,34 @@
   var demo = document.getElementById('demo'), demoHtml = demo ? demo.innerHTML : '';
   function close(b) {
     var p = document.getElementById(b.getAttribute('aria-controls'));
-    b.setAttribute('aria-expanded', 'false'); p.hidden = true;
+    b.setAttribute('aria-expanded', 'false'); p.hidden = true; b.parentNode.parentNode.insertBefore(p, b.parentNode.nextSibling);
     if (demo && p.contains(demo) && demo.querySelector('iframe')) { demo.innerHTML = demoHtml; demo.setAttribute('href', 'https://youtu.be/' + demo.getAttribute('data-yt')); }
+  }
+  // the guide opens to the side where there is room: the button low on the screen - upwards, high - downwards; the button stays under the finger
+  function place(b) {
+    var p = document.getElementById(b.getAttribute('aria-controls')), row = b.parentNode, v = p.querySelector('.player') || p;
+    var bar = document.querySelector('.tabbar'), head = document.querySelector('.site-header'), r = b.getBoundingClientRect();
+    var end = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : innerHeight, start = head ? head.offsetHeight : 0;
+    var below = v.getBoundingClientRect().bottom + 10 - end; // how much of the video does not fit under the button
+    if (below <= 0) return 0;
+    row.parentNode.insertBefore(p, row);
+    var above = start + 10 - (r.top - (b.getBoundingClientRect().top - v.getBoundingClientRect().top)); // the same above it
+    if (above <= 0) return 0;
+    if (above <= below) return above; // fits nowhere: the smaller lack is added by moving the page
+    row.parentNode.insertBefore(p, row.nextSibling);
+    return -Math.min(below, Math.max(0, r.top - start - 10));
+  }
+  function toggle(b, open) {
+    var root = document.documentElement, y = b.getBoundingClientRect().top, move = 0;
+    root.style.overflowAnchor = 'none'; // the page is held here, not by the browser
+    Array.prototype.forEach.call(btns, close);
+    if (open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; move = place(b); }
+    scrollBy({ top: b.getBoundingClientRect().top - y - move, behavior: 'instant' });
+    setTimeout(function () { root.style.overflowAnchor = ''; }, 300);
   }
   Array.prototype.forEach.call(btns, function (b) {
     b.addEventListener('click', function () {
-      var open = b.getAttribute('aria-expanded') === 'true';
-      Array.prototype.forEach.call(btns, close);
-      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')).hidden = false; }
+      toggle(b, b.getAttribute('aria-expanded') !== 'true');
     });
   });
 })();
