@@ -1,4 +1,6 @@
-import { parseUA } from './user-agent.js';
+import { pagePath, parseUA, validEntryId } from '../../site/api/report/shared.js';
+
+export { pagePath, validEntryId };
 
 export const SOURCE_HOSTS = {
   fb: 'framebridge.cc',
@@ -10,8 +12,6 @@ const tagAliases = { tg: 'Telegram (link)', yt: 'YouTube (link)', tt: 'TikTok (l
 
 const sameHost = (a, b) => a.replace(/^www\./, '') === b.replace(/^www\./, '');
 const tag = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(value) ? value : '';
-export const validEntryId = (id) => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
-export const pagePath = (path) => path.replace(/\/index(?:\.html)?$/, '/').replace(/\.html$/, '').replace(/\/$/, '') || '/';
 
 export function publicAnalyticsUrl(value) {
   if (typeof value !== 'string' || value.length > 4096) return '';
