@@ -31,7 +31,7 @@ const SHORT_VISIT_ACTIONS = new Set([
 ]);
 // 27.12 (owner): visits with clicks proven one by one to be robots (Cloudflare log: the same cloud address or the same browser line
 // signed itself HeadlessChrome a moment later, or a browser that cannot exist: Chrome 125 with Edge/12). A visit with a click goes here only after such a check, never by a guess.
-const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc', 'vas7zebaxzp', 'mte1keq5wo', '4wmnzveltlu', 'rrxmm1xily', 'zg2lgp37x2', '8kd6kki57ny', 'zcufqyj7tx']);
+const ROBOT_VISITS = new Set(['5lbupuv70w7', '81bnsdm2apm', 'xmodsg37ihl', 'jxjsvdivwp', 'lyj7xpbngtc', 'vas7zebaxzp', 'mte1keq5wo', '4wmnzveltlu', 'rrxmm1xily', 'zg2lgp37x2', '8kd6kki57ny', 'zcufqyj7tx', 'wren97rhmg']);
 const GAP_MS = 30 * 60000, VIEW_CAP_S = 3600; // active time per page load (5 Dec): silence over 30 min not counted, at most 1 hour // section on screen when the page was closed or hidden (counter from 19.11)
 // One report for the owner's three sites: ?site=uamax | studio (framebridge.cc is the default). The other sites send their
 // events from https://uamax.pages.dev and https://studio-uamax.pages.dev; e.js stores their paths as "uamax:/…", "studio:/…".
@@ -56,7 +56,7 @@ const LINK_NET = /^(microsoft corporation|meta platforms|facebook)/i; // 21.12: 
 const SOCIAL = /(^|\.)(facebook|instagram)\.com$/i; // 28.12 (owner): Facebook checks a posted link with a real browser from its own network and from Amazon at once: up to 30 s, no touch, no scroll
 const SCANNER_NET = /censys|sprious/i;
 // 22.12 (owner): sites that wrote about FrameBridge — a reader who came from their article is a person when the rest agrees
-const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com|soundchills\.de|tidningenmonitor\.se)$/i; // internet scanners and proxy sellers for scrapers
+const PRESS = /(^|\.)(pronews\.(com|jp)|multilingual\.com|kvraudio\.com|gearspace\.com|noizefield\.com|mediakwest\.com|soundchills\.de|tidningenmonitor\.se|redsharknews\.com)$/i; // internet scanners and proxy sellers for scrapers
 const SECURITY = /fortinet|palo alto|zscaler|proofpoint|mimecast|barracuda|cisco|forcepoint|sophos|trend micro|kaspersky|\beset\b|bitdefender|check point|symantec|broadcom|mcafee|trellix|netskope|avast|gen digital|virustotal|cofense|abnormal security/i;
 
 // rows of a query named in functions/api/stats.js; long answers come in pages
@@ -614,8 +614,8 @@ export async function report(page, server) {
     if (ROBOT_VISITS.has(s.sid)) s.bot = 1;
     const realPage = [...s.pages].some((path) => SITE.real.test(path));
     const weakAgent = s.bot === 2;
-    const linkNet = s.bot === 3; // Microsoft / Meta network (e.js, 21.12): a one-page visit of a few seconds without clicks is a link check
-    s.bot = s.bot === 1 || isRequestSweep([...s.pages]) || (linkNet && s.pages.size <= 1 && !s.acts && !s.input && (s.time <= 15 || (SOCIAL.test(s.ref || '') && !s.scroll)));
+    const linkNet = s.bot === 3; // Microsoft / Meta network (e.js, 21.12): a one-page visit of a few seconds without clicks is a link check, also when the mouse moved: Microsoft's checker moves it (29.12)
+    s.bot = s.bot === 1 || isRequestSweep([...s.pages]) || (linkNet && s.pages.size <= 1 && !s.acts && (!s.input || s.input === 'mouse') && (s.time <= 15 || (SOCIAL.test(s.ref || '') && !s.scroll)));
     s.robot = ROBOT_VISITS.has(s.sid) || (linkNet && s.bot); // proven, not only suspected
     s.nonPage = !realPage && !s.input && !s.acts && !s.ref;
     s.uncertain = !realPage || (!s.input && (weakAgent || (!s.acts &&

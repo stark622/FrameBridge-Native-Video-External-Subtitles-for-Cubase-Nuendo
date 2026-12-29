@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
   await ensureTable(env.DB);
   const source = pageSourceForPost(SOURCE_HOSTS[site || 'fb'], b.source);
   // 28.12: Facebook opens the same posted link from Amazon in the same second
-  const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(network) || (/^amazon/i.test(network) && /(^|\.)(facebook|instagram)\.com$/i.test(source?.ref || ''));
+  const linkCheck = /^(microsoft corporation|meta platforms|facebook)/i.test(network) || request.cf?.asn === 8075 /* Microsoft under other names, 29.12 */ || (/^amazon/i.test(network) && /(^|\.)(facebook|instagram)\.com$/i.test(source?.ref || ''));
   const rows = events.map((x) => {
     const ev = clip(x && x[0], 20), val = clip(x && x[1], 120);
     return [now, sid, path, lang, ev, ev === 'pv' ? (source ? JSON.stringify(source) : '') : val,
