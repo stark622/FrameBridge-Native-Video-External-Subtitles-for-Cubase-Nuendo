@@ -207,10 +207,9 @@ Tests of this exact build without starting the programs:
 - MXF without an index (cut MPEG-2, DNxHD and JPEG 2000 files, two older MPEG-2 files as far
   as they are readable): the same pictures one after another and after jumps.
 
-Live tests of Beta 4, December 2026 (Windows 11, one computer). The first line was run on 31
-December with the build just before this one, everything after it up to 25 December with the
-builds of those days: every program of the second line with one of the last of them, the long
-series also with builds just before them.
+Live tests of Beta 4, December 2026 (Windows 11, one computer). Every program of the first
+two lines was run with one of the last builds; the long series also ran on builds just before
+them.
 - Cubase 12.0.30, 13.0.41, 15.0.10 and Nuendo 12.0.30, 12.0.70: import, picture, sound, subtitles
   and the sound engineer copy; in Nuendo also markers from a DOCX script.
 - Cubase 8, 9, 10.5, 11, 12, 13, 14, 15, 16.0.5, 16.0.10 and Nuendo 10, 12, 13, 14, 15.0.30,
