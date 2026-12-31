@@ -1,6 +1,6 @@
 FrameBridge — Native Video for Cubase & Nuendo
 Beta 4
-COMPATIBILITY AND KNOWN LIMITATIONS - 2026-12-25
+COMPATIBILITY AND KNOWN LIMITATIONS - 2026-12-31
 ================================================
 
 PLATFORM
@@ -16,15 +16,15 @@ Cubase:
   9.0.0 (LE AI Elements)
   10.5.0.68
   11
-  12.0.10 / 12.0.51 / 12.0.52
-  13.0.21
+  12.0.10 / 12.0.30 / 12.0.51 / 12.0.52
+  13.0.21 / 13.0.41
   14.0.5 / 14.0.10 / 14.0.20 / 14.0.32 / 14.0.40
-  15.0.5 / 15.0.21 / 15.0.30
+  15.0.5 / 15.0.10 / 15.0.21 / 15.0.30
   16.0.5, 16.0.10
 
 Nuendo:
   10
-  12.0.52
+  12.0.30 / 12.0.52 / 12.0.70
   13.0.10 / 13.0.50
   14.0.32 / 14.0.40
   15.0.21 / 15.0.30 / 15.0.40
@@ -190,13 +190,15 @@ different video engine is not offered, and nothing is changed.
 BETA 4 VERIFICATION
 -------------------
 Package videoengine.dll SHA-256
-08FE5E3AB9872505587CEE63647523C1AD0646370D3677812E664393153826FD
+9C0038344D7B35B264FDD73B69C5E159A2412F2BA6B4A3C73152CF27D9EF74CD
 
 Tests of this exact build without starting the programs:
 - MKV, MXF and AVI opened with 21 Cubase and Nuendo video engines; 20 files of different
   formats with the engines of Cubase 8 and 9.
 - Nuendo 11.0.41: its video engine is the same file as in Cubase 11;
   installation and rollback were checked on a copy.
+- 20 video engines from Cubase 8 to Cubase 16 and Nuendo 15 under another build date, and the
+  update of a listed program to another build.
 - Installation, repeated installation and rollback on copies of Cubase 16.0.10 and
   Nuendo 10, 14, 15.0.40; upgrade from Beta 3 on Nuendo 15.0.40. After every rollback the
   original files were back, checked by SHA-256.
@@ -205,8 +207,12 @@ Tests of this exact build without starting the programs:
 - MXF without an index (cut MPEG-2, DNxHD and JPEG 2000 files, two older MPEG-2 files as far
   as they are readable): the same pictures one after another and after jumps.
 
-Live tests of Beta 4, December 2026 (Windows 11, one computer). Every program of the first
-line was run with one of the last builds; the long series also ran on builds just before them.
+Live tests of Beta 4, December 2026 (Windows 11, one computer). The first line was run on 31
+December with the build just before this one, everything after it up to 25 December with the
+builds of those days: every program of the second line with one of the last of them, the long
+series also with builds just before them.
+- Cubase 12.0.30, 13.0.41, 15.0.10 and Nuendo 12.0.30, 12.0.70: import, picture, sound, subtitles
+  and the sound engineer copy; in Nuendo also markers from a DOCX script.
 - Cubase 8, 9, 10.5, 11, 12, 13, 14, 15, 16.0.5, 16.0.10 and Nuendo 10, 12, 13, 14, 15.0.30,
   15.0.40: import, picture, sound, subtitles and the sound engineer copy.
 - Nuendo 15.0.40: about 95 files of different formats one after another in one project, with
@@ -223,7 +229,7 @@ line was run with one of the last builds; the long series also ran on builds jus
   text on the picture at a time in Nuendo 10, 12, 13, 14, 15.0.30, 15.0.40.
 - "Show Dialogue during ADR" switched on and off in an open project: Nuendo 10, 12, 13.
 - Markers, an AAF or a MIDI file imported while the thumbnails are still being built: every
-  program of the first line.
+  program of the second line.
 - Three audio tracks of one MKV: Cubase 8 and 9. Sound of XDCAM and ProRes: Cubase 16.0.10.
 - MXF with sound only: Nuendo 10, 12, 13, 14, 15.0.40 and Cubase 14, 16.0.10.
 - An Avid AAF with external OP-Atom MXF audio: Nuendo 15.0.40.

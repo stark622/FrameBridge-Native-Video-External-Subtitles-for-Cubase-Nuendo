@@ -38,7 +38,7 @@ To help diagnose problems, FrameBridge writes a technical log to `%TEMP%\cubase_
 
 ## Check it yourself
 
-- **Release file:** `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`, SHA-256 `41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614`. In Windows: `certutil -hashfile "<file>.zip" SHA256`. [VirusTotal report](https://www.virustotal.com/gui/file/41723741420211785b0c7da0713923af1d0bb39442f86551432d3b5818064614/detection).
+- **Release file:** `FrameBridge Native Video and Subtitles for Cubase and Nuendo Beta v4.zip`, SHA-256 `44a7d61979b187f3032beeb3bc2e9348bb1427e43183dcd7ed2156423a181623`. In Windows: `certutil -hashfile "<file>.zip" SHA256`. [VirusTotal report](https://www.virustotal.com/gui/file/44a7d61979b187f3032beeb3bc2e9348bb1427e43183dcd7ed2156423a181623/detection).
 - **No network libraries:** any PE viewer (for example `dumpbin /imports` from Visual Studio) shows that none of the DLLs or the EXE in `_runtime` import Windows networking libraries (`ws2_32`, `wininet`, `winhttp`).
 - **FFmpeg:** the libraries are built under LGPL 2.1 without network support (`--disable-network`, visible in the build configuration embedded in the DLLs). The exact FFmpeg source and the build recipe are included in the package under `_runtime\ffmpeg\SOURCE`; licences are in `_runtime\ffmpeg\LICENSES`.
 - **Installer script:** `_runtime\setup.ps1` is a plain PowerShell script you can read before running it.
