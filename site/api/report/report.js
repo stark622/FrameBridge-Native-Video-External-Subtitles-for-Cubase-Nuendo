@@ -111,24 +111,28 @@ const PAGE_VISIT_WINDOW = 2 * 3600000;
 // same user agent that opened this report (status 200) while Cloudflare still keeps the request log (31 days): his PC and phone,
 // his VPN, scripts on his PC. Not the IP alone: a mobile network shares one address between many people (CGNAT).
 let ownerPairsCache = null;
-async function ownerPairs(server) {
+function ownerPairs(server) {
+  if (!ownerPairsCache) (ownerPairsCache = askOwnerPairs(server)).catch(() => { ownerPairsCache = null; });
+  return ownerPairsCache;
+}
+async function askOwnerPairs(server) {
   const now = Date.now();
-  if (ownerPairsCache && now - ownerPairsCache.at < 600000) return ownerPairsCache.pairs;
   const days = [];
   for (let t = now - 31 * 86400000 + 600000; t < now;) {
     const end = Math.min((Math.floor(t / 86400000) + 1) * 86400000, now);
     days.push([t, end]);
     t = end;
   }
-  const pairs = new Set();
+  const pairs = new Set(), weeks = [];
   for (let i = 0; i < days.length; i += 7) {
-    const parts = days.slice(i, i + 7).map(([a, b], j) => `p${j}:httpRequestsAdaptiveGroups(limit:5000,filter:{datetime_geq:"${new Date(a).toISOString()}",datetime_lt:"${new Date(b).toISOString()}",clientRequestHTTPHost:"framebridge.cc",clientRequestPath:"/api/stats",edgeResponseStatus:200}){dimensions{clientIP userAgent}}`);
-    for (const row of await cfQuery(server, parts, true)) {
+    weeks.push(days.slice(i, i + 7).map(([a, b], j) => `p${j}:httpRequestsAdaptiveGroups(limit:5000,filter:{datetime_geq:"${new Date(a).toISOString()}",datetime_lt:"${new Date(b).toISOString()}",clientRequestHTTPHost:"framebridge.cc",clientRequestPath:"/api/stats",edgeResponseStatus:200}){dimensions{clientIP userAgent}}`));
+  }
+  for (const rows of await Promise.all(weeks.map((parts) => cfQuery(server, parts, true)))) {
+    for (const row of rows) {
       const d = row.dimensions || {};
       if (d.clientIP && d.userAgent) pairs.add(d.clientIP + '\n' + d.userAgent);
     }
   }
-  ownerPairsCache = { at: now, pairs };
   return pairs;
 }
 
@@ -145,10 +149,10 @@ async function recoverPagesVisits(server, site, since, sessions, showOwner) {
   const fields = 'datetime clientIP userAgent clientRequestPath clientCountryName clientASNDescription edgeResponseStatus';
   const visits = [];
   const groups = new Map();
-  for (let offset = 0; offset < days.length; offset += 7) {
-    const batch = days.slice(offset, offset + 7);
-    const hits = await cfQuery(server, dayParts(batch,
-      "clientRequestHTTPHost:" + JSON.stringify(host) + ',requestSource:"eyeball",edgeResponseContentTypeName:"html"', fields), true);
+  const weeks = [];
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+  for (const hits of await Promise.all(weeks.map((week) => cfQuery(server, dayParts(week,
+      "clientRequestHTTPHost:" + JSON.stringify(host) + ',requestSource:"eyeball",edgeResponseContentTypeName:"html"', fields), true)))) {
     for (const hit of hits) {
       if (!hit.clientIP || !hit.userAgent || BOT_UA.test(hit.userAgent)) continue;
       if (!showOwner && site.ownerCountries.includes(hit.clientCountryName)) continue;
@@ -201,8 +205,10 @@ async function cfVisitors(server, sinceMs, showOwner) {
   for (let t = from; t < now; t = Math.floor(t / 86400000) * 86400000 + 86400000) days.push([t, Math.min(Math.floor(t / 86400000) * 86400000 + 86400000, now)]);
   if (!days.length) return { visits: [], bots: 0, farm: 0, owner: 0 };
 
-  const rows = await cfQuery(server, dayParts(days, 'clientRequestPath:"/style.css"',
-    'datetime clientIP clientCountryName clientASNDescription userAgentOS userAgentBrowser userAgent'));
+  const weeks = [];
+  for (let i = 0; i < days.length; i += 8) weeks.push(days.slice(i, i + 8));
+  const rows = (await Promise.all(weeks.map((week) => cfQuery(server, dayParts(week, 'clientRequestPath:"/style.css"',
+    'datetime clientIP clientCountryName clientASNDescription userAgentOS userAgentBrowser userAgent'))))).flat();
   for (const r of rows) {
     const ua = r.userAgent || '', net = r.clientASNDescription || '';
     const fakeChrome = /Chrome\//.test(ua) && (!/KHTML, like Gecko/.test(ua) || /Chrome\/\d+(\.\d+)? /.test(ua) || (/Windows NT/.test(ua) && !/Win64|WOW64/.test(ua)));
@@ -330,10 +336,10 @@ function mateGroup(ev, value) {
   return actor === 'frieren' ? 'frieren' : 'room';
 }
 
-function mateMatches(filter, row) {
+function mateMatches(filter, ev, group) {
   if (filter === 'all') return true;
-  if (filter === 'controls') return ['mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look'].includes(row.ev);
-  return mateGroup(row.ev, row.val) === filter;
+  if (filter === 'controls') return ['mate_action', 'mate_sound', 'mate_mode', 'mate_actor', 'mate_look'].includes(ev);
+  return group === filter;
 }
 
 function mateDescription(ev, value) {
@@ -392,14 +398,24 @@ function personNumber(who, taken) {
   return n;
 }
 
-async function repeatVisits(server, siteKey, countries) {
+const siteOf = (path) => { const at = path.indexOf(':'); return at < 0 ? 'fb' : path.slice(0, at); };
+function visitsOf(events, from) {
+  const visits = new Map();
+  for (const r of events) {
+    if (r.ts < from || r.ev === 'dl' || !r.sid) continue;
+    let v = visits.get(r.sid);
+    if (!v) visits.set(r.sid, v = { sid: r.sid, a: r.ts, bot: 0, country: r.country, os: r.os, br: r.br, dev: r.dev, site: siteOf(r.path), seconds: new Set() });
+    if (r.bot === 1) v.bot = 1;
+    v.seconds.add(Math.floor(r.ts / 1000));
+  }
+  return visits.values();
+}
+
+async function repeatVisits(server, siteKey, countries, events) {
   const now = Date.now(), from = now - 31 * 86400000 + 600000, days = [];
   for (let b = now; b > from; b -= 86400000) days.push([Math.max(from, b - 86400000), b]);
-  const [visits, rows] = await Promise.all([
-    read(server, 'repeats', from),
-    cfQuery(server, dayParts(days, `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(countries)}`,
-      'datetime clientIP clientCountryName userAgent clientASNDescription'), true),
-  ]);
+  const rows = await cfQuery(server, dayParts(days, `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(countries)}`,
+    'datetime clientIP clientCountryName userAgent clientASNDescription'), true);
   const posts = new Map();
   for (const row of rows) {
     if (!row.clientIP || !row.userAgent) continue;
@@ -408,18 +424,17 @@ async function repeatVisits(server, siteKey, countries) {
     posts.get(key).add(personOf(row));
   }
   const people = new Map();
-  for (const v of visits) {
+  for (const v of visitsOf(events, from)) {
     if (v.bot || ROBOT_VISITS.has(v.sid)) continue;
-    const seconds = v.seconds.split(',').map(Number).filter((x) => x * 1000 < v.a + 60000), counts = new Map();
+    const seconds = [...v.seconds].filter((x) => x * 1000 < v.a + 60000), counts = new Map();
     for (const second of seconds) { // the log has the second a post arrived, the database the second it was written
       const seen = new Set([second, second - 1].flatMap((x) => [...(posts.get(browserKey(v) + x) || [])]));
       if (seen.size === 1) for (const who of seen) inc(counts, who);
     }
     const best = sorted(counts);
     if (best.length !== 1 || !best[0][0] || best[0][1] < Math.min(2, seconds.length)) continue;
-    const at = v.path.indexOf(':');
     if (!people.has(best[0][0])) people.set(best[0][0], []);
-    people.get(best[0][0]).push({ ...v, site: at < 0 ? 'fb' : v.path.slice(0, at) });
+    people.get(best[0][0]).push(v);
   }
   const again = new Map(), taken = new Set();
   for (const [who, list] of [...people].sort((x, y) => x[1][0].a - y[1][0].a)) {
@@ -457,10 +472,10 @@ async function markReturns(server, pins, human, marks) {
   const spans = [...windows.values()];
   const filter = `clientRequestPath:"/api/e",clientRequestHTTPMethodName:"POST",edgeResponseStatus:204,clientCountryName_in:${JSON.stringify(pinCountries)}`;
   const fields = 'datetime clientIP clientCountryName userAgent';
-  const rows = spans.length ? [
-    ...await cfQuery(server, dayParts(spans, filter, fields)), // framebridge.cc: FrameBridge, the studio, UA MAX before 14 Dec
-    ...await cfQuery(server, dayParts(spans, 'clientRequestHTTPHost:"uamax.pages.dev",' + filter, fields), true), // UA MAX since 14 Dec
-  ] : [];
+  const rows = spans.length ? (await Promise.all([
+    cfQuery(server, dayParts(spans, filter, fields)), // framebridge.cc: FrameBridge, the studio, UA MAX before 14 Dec
+    cfQuery(server, dayParts(spans, 'clientRequestHTTPHost:"uamax.pages.dev",' + filter, fields), true), // UA MAX since 14 Dec
+  ])).flat() : [];
   const posts = new Map();
   for (const row of rows) {
     if (!row.clientIP || !row.userAgent) continue;
@@ -480,12 +495,16 @@ async function markReturns(server, pins, human, marks) {
   // keep every pin's address, so its returns are recognised after Cloudflare forgets the logs (31 days)
   const fresh = known.filter(({ pin }) => !pin.client);
   if (fresh.length) await server({ write: 'mark_client', rows: fresh.map(({ pin, client }) => [pin.start_ts, client]) });
+  const found = [];
   for (const s of candidates) {
     const clients = corroboratedClients(s, posts);
     if (clients.length !== 1) continue;
     const mark = pinMarkFor(known, clients[0], s.t0);
-    if (mark) marks.set(s, mark);
+    if (!mark) continue;
+    marks.set(s, mark);
+    found.push([s.sid, mark.pin, +mark.same]);
   }
+  if (found.length) await server({ write: 'mark_return', rows: found });
   return known;
 }
 
@@ -497,21 +516,37 @@ function pinMarkFor(known, client, t) {
   const near = known.filter((k) => k.ip === ip && Math.abs(k.pin.start_ts - t) <= 7200000);
   const hit = same.length ? same : near;
   if (!hit.length || new Set(hit.map(({ pin }) => pin.label)).size !== 1) return null;
-  return { tone: hit[0].pin.tone, label: hit[0].pin.label + (same.length ? ' · likely return' : ' · same address'), returning: true };
+  return returnMark(hit[0].pin, same.length > 0);
+}
+function returnMark(pin, same) {
+  return { tone: pin.tone, label: pin.label + (same ? ' · likely return' : ' · same address'), returning: true, pin: pin.start_ts, same };
 }
 
-async function loadEvents(server, siteKey, since) {
-  const [{ last_id: lastId }] = await read(server, 'last_event');
-  if (lastId === null) return [];
-  // The row id breaks timestamp ties and fixes the set of events for this report.
-  const events = [];
-  let cursor = { ts: since, rowid: 0 };
-  for (;;) {
-    const { rows, more } = await readPage(server, siteKey === 'fb' ? 'events_fb' : 'events_site', [cursor.ts, cursor.rowid, lastId, ...(siteKey === 'fb' ? [] : [siteKey + ':%'])]);
-    events.push(...rows);
-    if (!more) return events;
-    cursor = rows[rows.length - 1];
-  }
+// Every event since `from`, in order. Five-day spans are read side by side; inside a span a full answer (2000 rows) leads to the next one.
+async function loadEvents(server, from) {
+  const now = Date.now(), edges = [from];
+  for (let t = now - 65 * 86400000; t < now; t += 5 * 86400000) if (t > from) edges.push(t);
+  const spans = await Promise.all(edges.map(async (start, i) => {
+    const events = [], end = edges[i + 1] || Number.MAX_SAFE_INTEGER;
+    for (let cursor = { ts: start, rowid: 0 };;) { // the row id breaks timestamp ties
+      const { rows, more } = await readPage(server, 'events', [cursor.ts, cursor.rowid, end]);
+      events.push(...rows);
+      if (!more) return events;
+      cursor = rows[rows.length - 1];
+    }
+  }));
+  return spans.flat();
+}
+
+// 31.12 (owner): the database keeps every visit of this month and of the last one, and the marked people for good. Of the older
+// months it keeps the numbers only (month_totals), written by the owner's PC with this same program: CUB\tools\stats_archive.py.
+// a, b = the same tree of numbers; the names of `a` go first
+function addUp(a, b) {
+  if (typeof a === 'number') return a + b;
+  if (Array.isArray(a)) return a.map((n, i) => n + b[i]);
+  const sum = { ...a };
+  for (const k of Object.keys(b)) sum[k] = Object.hasOwn(a, k) ? addUp(a[k], b[k]) : b[k];
+  return sum;
 }
 
 // page = the address of the report with its settings, server = the door to the data (see remote below)
@@ -529,11 +564,15 @@ export async function report(page, server) {
   // what does not depend on the events is asked for at the same time
   const soon = (promise) => { promise.catch(() => {}); return promise; };
   const cfSoon = siteKey === 'fb' ? soon(cfVisitors(server, since, url.searchParams.get('owner') === '1')) : null;
+  if (url.searchParams.get('owner') !== '1') soon(ownerPairs(server));
+  const totalsSoon = allTime ? soon(read(server, 'totals', siteKey)) : [];
+  const returnsSoon = soon(read(server, 'returns'));
   const landingsSoon = soon(read(server, 'landings', siteKey, since - 180000));
   const pinsSoon = soon(getVisitPins(server));
   const archiveSoon = soon(read(server, 'archive', siteKey, 'referrer', since));
-  const results = await loadEvents(server, siteKey, since);
-  if (siteKey !== 'fb') for (const r of results) r.path = r.path.slice(siteKey.length + 1);
+  const events = await loadEvents(server, Math.min(since, Date.now() - 31 * 86400000)); // of every site: a repeat may come from the neighbour
+  const results = events.filter((r) => r.ts >= since && siteOf(r.path) === siteKey)
+    .map((r) => (siteKey === 'fb' ? r : { ...r, path: r.path.slice(siteKey.length + 1) }));
 
   const landings = await landingsSoon;
   const landingsById = new Map(landings.map((source) => [source.id, source]));
@@ -595,7 +634,7 @@ export async function report(page, server) {
     }
     if (Object.hasOwn(mateLabels, r.ev)) {
       s.trail.push(mateDescription(r.ev, r.val));
-      if (mateAudit !== 'all' && mateMatches(mateAudit, r)) auditVisitors.add(r.sid);
+      if (mateAudit !== 'all' && mateMatches(mateAudit, r.ev, mateGroup(r.ev, r.val))) auditVisitors.add(r.sid);
       if (r.ev === 'mate_view') continue; // a passive view is not a click
     } else {
       const action = r.ev === 'faq' ? 'faq: ' + faqName(r.ts, r.val) : (r.val ? r.ev + ':' + r.val : r.ev);
@@ -626,30 +665,37 @@ export async function report(page, server) {
   const owner = sessions.filter((s) => !s.bot && !showOwner && (SITE.ownerCountries.includes(s.country) || (siteKey === 'fb' && FRIEND_VISITS.includes(s.t0))));
   const human = sessions.filter((s) => !s.bot && !s.nonPage && !owner.includes(s));
   const keep = new Set(human.map((s) => s.sid));
-  const engaged = human.filter((s) => s.acts > 0 || s.sees.size >= 2 || s.time >= 15);
+  const engaged = human.filter((s) => s.acts > 0 || s.sees.size >= 2 || s.time >= 15), engagedSet = new Set(engaged);
+  // every number of the page; the lists of visits are not in it
+  let count = {
+    sessions: sessions.length, human: human.length, engaged: engaged.length, engagedSeconds: engaged.reduce((a, s) => a + s.time, 0),
+    bots: sessions.filter((s) => s.bot).length, owner: owner.length, buy: human.filter((s) => s.buy).length, play: human.filter((s) => s.play).length,
+    input: human.filter((s) => s.input).length, demoClicks: human.filter((s) => s.trail.some((x) => /^demo_dl|^nav:\/download\//.test(x))).length,
+    visitsWith: {}, perDay: {}, guides: {}, country: {}, lang: {}, ref: {}, os: {}, br: {}, dev: {},
+    ev: {}, faq: {}, langSw: {}, out: {}, seen: {}, buyFrom: {}, checks: {}, clips: {}, demoFrom: {}, cards: {}, contacts: {}, community: {},
+    pressLinks: {}, actions: {}, pagesOpened: {}, keyVals: {}, leftAt: {}, playback: {}, mate: {},
+  };
+  const { guides: guideStat, perDay } = count;
+  for (const s of human) {
+    const isEngaged = +engagedSet.has(s);
+    for (const name of s.evs) inc(count.visitsWith, name);
+    for (const key of ['country', 'lang', 'ref', 'os', 'br', 'dev']) {
+      const n = (count[key][s[key] || '—'] ||= [0, 0]);
+      n[0]++; n[1] += isEngaged;
+    }
+  }
   // help pages (/help/…, /de/hilfe/…): per page — visits, where the visitors came from, what they did next in that visit
-  const guideStat = {};
   for (const s of human) for (const p of s.pages) {
     if (!/^\/([a-z]{2}(-[a-z]{2})?\/)?(help|hilfe|aide|ayuda|guida|ajuda|pomoc|yardim)\//.test(p)) continue;
     const g = (guideStat[p] ||= { n: 0, refs: {}, demo: 0, check: 0, video: 0, buy: 0 });
     g.n++; inc(g.refs, s.ref || 'direct');
     if (s.evs.has('demo_dl')) g.demo++; if (s.evs.has('to_check')) g.check++; if (s.evs.has('guide_video') || s.evs.has('play')) g.video++; if (s.buy) g.buy++;
   }
-  const guideRows = Object.entries(guideStat).sort((a, b) => b[1].n - a[1].n)
-    .map(([p, g]) => [p, g.n, sorted(g.refs).map(([k, n]) => `${k} ${n}`).join(', '), `${g.demo} · ${g.check} · ${g.video} · ${g.buy}`]);
-
-  const by = (key) => {
-    const all = {}, eng = {};
-    for (const s of human) inc(all, s[key] || '—');
-    for (const s of engaged) inc(eng, s[key] || '—');
-    return sorted(all).map(([k, n]) => [k, n, eng[k] || 0]);
-  };
-  const perDay = {};
   for (const s of human) {
     const d = kyiv(s.t0).slice(0, 10);
     perDay[d] = perDay[d] || [0, 0, 0];
     perDay[d][0]++;
-    if (engaged.includes(s)) perDay[d][1]++;
+    if (engagedSet.has(s)) perDay[d][1]++;
     if (siteKey === 'fb' ? s.buy : s.evs.has(SITE.key)) perDay[d][2]++;
   }
   // demo file downloads (counted from 26.11, also from direct links such as e-mails); the owner's are left out like his visits
@@ -680,7 +726,7 @@ export async function report(page, server) {
   const keyRe = new RegExp('^' + keyEv + '(?=:|$| )');
   const trailText = (s) => s.trail.map((x) => (s.demoGot && x.startsWith(gotEv) ? x.replace(gotEv, '\u27e6demo\u27e7')
     : keyRe.test(x) ? x.replace(keyRe, '\u27e6key:' + keyEv + '\u27e7') : x)).join(' → ');
-  const ev = {}, faq = {}, langSw = {}, out = {}, seen = {}, buyFrom = {}, checks = {}, clips = {}, demoFrom = {}, cards = {}, contacts = {}, community = {}, pressLinks = {}, actions = {}, pagesOpened = {}, keyVals = {};
+  const { ev, faq, langSw, out, seen, buyFrom, checks, clips, demoFrom, cards, contacts, community, pressLinks, actions, pagesOpened, keyVals } = count;
   let communitySubmissions = 0;
   const mateStats = new Map();
   const playback = new Map();
@@ -715,13 +761,11 @@ export async function report(page, server) {
       if (r.ev === 'community_submit') communitySubmissions++;
     }
     if (Object.hasOwn(mateLabels, r.ev)) {
-      if (mateMatches(mateAudit, r)) {
-        const action = mateDescription(r.ev, r.val);
-        if (!mateStats.has(action)) mateStats.set(action, { count: 0, visits: new Set() });
-        const entry = mateStats.get(action);
-        entry.count++;
-        entry.visits.add(r.sid);
-      }
+      const action = mateDescription(r.ev, r.val);
+      if (!mateStats.has(action)) mateStats.set(action, { count: 0, visits: new Set(), group: mateGroup(r.ev, r.val), ev: r.ev });
+      const entry = mateStats.get(action);
+      entry.count++;
+      entry.visits.add(r.sid);
       if (r.ev === 'mate_view') continue;
     }
     if (r.ev === 'hi') continue; // real-input marker: shown as its own tile, not as an action
@@ -730,21 +774,27 @@ export async function report(page, server) {
     else if (r.ev !== 'see' && r.ev !== 'leave') inc(actions, r.val ? r.ev + ': ' + r.val : r.ev);
     if (siteKey !== 'fb' && r.ev === SITE.key) inc(keyVals, r.val || '—');
   }
-  const mateRows = [...mateStats].sort(([a], [b]) => a.localeCompare(b))
-    .map(([action, { count, visits }]) => [action, count, visits.size]);
+  for (const [action, m] of mateStats) ((count.mate[m.ev] ||= {})[m.group] ||= {})[action] = [m.count, m.visits.size];
+  for (const [title, v] of playback) count.playback[title] = [v.starts, v.seconds, v.visits.size];
   for (const s of human) for (const id of s.sees) inc(seen, id);
-  const leftAt = {};
-  for (const s of human) if (s.at) inc(leftAt, s.at);
-  const avgTime = engaged.length ? Math.round(engaged.reduce((a, s) => a + s.time, 0) / engaged.length) : 0;
+  for (const s of human) if (s.at) inc(count.leftAt, s.at);
 
-  const summary = {
-    days, sessions_all: sessions.length, sessions_real_browser: human.length, sessions_engaged: engaged.length,
-    sessions_flagged_bot: sessions.filter((s) => s.bot).length, sessions_owner_excluded: owner.length, buy_click_sessions: human.filter((s) => s.buy).length,
-    video_play_sessions: human.filter((s) => s.play).length, avg_active_seconds_engaged: avgTime,
-    demo_downloads: downloads.length, demo_download_bots: dlBots, community_submissions: communitySubmissions,
-    demo_click_sessions: human.filter((s) => s.trail.some((x) => /^demo_dl|^nav:\/download\//.test(x))).length,
-  };
-
+  const recentSoon = siteKey === 'fb' ? null : soon(recoverPagesVisits(server, SITE, since, sessions, showOwner));
+  const marks = new Map();
+  let pins = [], markError = '', pinClients = [];
+  const marksSoon = (async () => { try {
+    pins = await pinsSoon;
+    const byId = new Map(pins.map((p) => [p.sid, p]));
+    for (const s of human) if (byId.has(s.sid)) marks.set(s, byId.get(s.sid));
+    const byStart = new Map(pins.map((p) => [p.start_ts, p])), returnOf = new Map((await returnsSoon).map((v) => [v.id, v]));
+    for (const s of human) { const back = returnOf.get(s.sid), pin = byStart.get(back?.start_ts); if (pin && !marks.has(s)) marks.set(s, returnMark(pin, back.same)); }
+    if (pins.length) pinClients = await markReturns(server, pins, human, marks);
+  } catch (e) { markError = String((e && e.message) || e); } })();
+  let again = new Map(), againError = '';
+  const againSoon = (async () => { if (human.length) {
+    try { again = await repeatVisits(server, siteKey, [...new Set(human.map((s) => s.country).filter(Boolean))], events); }
+    catch (e) { againError = String((e && e.message) || e); }
+  } })();
   const confirmedDemos = new Set();
   let cf = null, cfError = '';
   if (cfSoon) {
@@ -780,28 +830,20 @@ export async function report(page, server) {
         JSON.stringify(v.pages || []), JSON.stringify(v.steps || [])]) });
       const kept = await read(server, 'readers', since);
       const now = new Set(readers.map((v) => `${v.t}|${v.country}|${v.net}`));
+      const pinOf = new Map((await pinsSoon).map((p) => [p.start_ts, p])), returnOf = new Map((await returnsSoon).map((v) => [v.id, v]));
       const older = kept.filter((r) => !now.has(r.id) && !cf?.ownerVisits?.has(r.id) && r.country !== 'UA').map((r) => ({ t: r.t, country: r.country, net: r.net, sys: r.sys, time: r.time,
         pages: JSON.parse(r.pages || '[]'), steps: JSON.parse(r.steps || '[]'), k: 'human', reader: true, stored: true }));
+      for (const v of older) { const back = returnOf.get(`${v.t}|${v.country}|${v.net}`), pin = pinOf.get(back?.start_ts); if (pin) Object.defineProperty(v, 'pinMark', { value: returnMark(pin, back.same) }); }
       readers = [...older, ...readers].filter((v) => !isRequestSweep(v.pages)).sort((a, b) => a.t - b.t);
     } catch (e) { cfError = (cfError ? cfError + '; ' : '') + 'stored readers: ' + String((e && e.message) || e); }
   }
-  summary.readers_without_counter = readers.length;
 
-  const marks = new Map();
-  let pins = [], markError = '', pinClients = [];
-  try {
-    pins = await pinsSoon;
-    const byId = new Map(pins.map((p) => [p.sid, p]));
-    for (const s of human) if (byId.has(s.sid)) marks.set(s, byId.get(s.sid));
-    if (pins.length) pinClients = await markReturns(server, pins, human, marks);
-  } catch (e) { markError = String((e && e.message) || e); }
+  await marksSoon;
   // 21.12: visits only Cloudflare saw get the mark of their address too
   if (cf) for (const v of cf.visits) { const m = pinMarkFor(pinClients, v.client, v.t); if (m) Object.defineProperty(v, 'pinMark', { value: m }); }
-  let again = new Map(), againError = '';
-  if (human.length) {
-    try { again = await repeatVisits(server, siteKey, [...new Set(human.map((s) => s.country).filter(Boolean))]); }
-    catch (e) { againError = String((e && e.message) || e); }
-  }
+  const markedReaders = readers.filter((v) => v.pinMark && !v.stored).map((v) => [`${v.t}|${v.country}|${v.net}`, v.pinMark.pin, +v.pinMark.same]);
+  if (markedReaders.length && !showOwner) await server({ write: 'mark_return', rows: markedReaders }).catch(() => {});
+  await againSoon;
   const recMark = (v) => (v.mark_tone ? { tone: v.mark_tone, label: v.visit_mark } : null);
 
   // Time separates the two people lists. A short visit also needs evidence of interaction or a confirmed mark.
@@ -836,18 +878,13 @@ export async function report(page, server) {
   const unsure = human.filter((s) => !sure.has(s));
   const cfRest = cf ? cf.visits.filter((v) => !v.reader && !sure.has(v.match)) : [];
   const shownByCf = new Set(cfRest.map((v) => v.match).filter(Boolean));
-  summary.people_surely = sure.size + readers.length;
-  summary.people_surely_short = shortPeople.length;
-  summary.visits_unsure = unsure.length + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length;
   const matchesAudit = (s) => mateAudit === 'all' || auditVisitors.has(s.sid);
-  const videoRows = [...playback.values()].map((v) => ({ ...v, visits: v.visits.size }))
-    .sort((a, b) => b.seconds - a.seconds || b.starts - a.starts || a.title.localeCompare(b.title));
   const archiveRows = await archiveSoon;
   const recoveredById = new Map(archiveRows.filter((r) => r.kind === 'visit' || r.kind === 'pages_visit' || (showOwner && r.kind === 'owner_visit'))
     .map((r) => [r.id, JSON.parse(r.payload)]));
   if (siteKey !== 'fb') {
     try {
-      const recent = await recoverPagesVisits(server, SITE, since, sessions, showOwner);
+      const recent = await recentSoon;
       for (const visit of recent) { const m = pinMarkFor(pinClients, visit.client, visit.t); if (m) { visit.visit_mark = m.label; visit.mark_tone = m.tone; } }
       const additions = [];
       for (const visit of recent) {
@@ -870,9 +907,31 @@ export async function report(page, server) {
     v.pages.length > 0 && v.pages.every((p) => SITE.real.test(p)) && homeNetwork(v.network || '');
   const recoveredPeople = recovered.filter(recoveredPerson);
   const recoveredRest = recovered.filter((v) => !recoveredPerson(v));
-  summary.people_surely += recoveredPeople.length;
-  summary.people_seen_only_by_cloudflare = recoveredPeople.length;
-  summary.visits_unsure += recoveredRest.length;
+  Object.assign(count, { top: topPeople.length, short: shortPeople.length, unsure: unsure.length, cfPeople: recoveredPeople.length, cfUnsure: recoveredRest.length,
+    downloads: downloads.length, dlBots, communitySubmissions });
+  if (url.searchParams.get('format') === 'totals') return Response.json(await withOlderMonths());
+  async function withOlderMonths() { return (await totalsSoon).reduce((sum, { payload }) => addUp(JSON.parse(payload), sum), count); }
+  count = await withOlderMonths();
+  const by = (key) => Object.entries(count[key]).sort((a, b) => b[1][0] - a[1][0]).map(([name, n]) => [name, ...n]);
+  const guideRows = Object.entries(count.guides).sort((a, b) => b[1].n - a[1].n)
+    .map(([p, g]) => [p, g.n, sorted(g.refs).map(([k, n]) => `${k} ${n}`).join(', '), `${g.demo} · ${g.check} · ${g.video} · ${g.buy}`]);
+
+  const mateRows = Object.entries(count.mate).flatMap(([name, groups]) => Object.entries(groups).flatMap(([group, list]) =>
+    (mateMatches(mateAudit, name, group) ? Object.entries(list).map(([action, n]) => [action, ...n]) : []))).sort(([a], [b]) => a.localeCompare(b));
+  const videoRows = Object.entries(count.playback).map(([title, [starts, seconds, visits]]) => ({ title, starts, seconds, visits }))
+    .sort((a, b) => b.seconds - a.seconds || b.starts - a.starts || a.title.localeCompare(b.title));
+  const avgTime = count.engaged ? Math.round(count.engagedSeconds / count.engaged) : 0;
+  const visitsWith = (name) => count.visitsWith[name] || 0;
+  const summary = {
+    days, sessions_all: count.sessions, sessions_real_browser: count.human, sessions_engaged: count.engaged,
+    sessions_flagged_bot: count.bots, sessions_owner_excluded: count.owner, buy_click_sessions: count.buy,
+    video_play_sessions: count.play, avg_active_seconds_engaged: avgTime,
+    demo_downloads: count.downloads, demo_download_bots: count.dlBots, community_submissions: count.communitySubmissions,
+    demo_click_sessions: count.demoClicks, readers_without_counter: readers.length,
+    people_surely: count.top + count.short + readers.length + count.cfPeople, people_surely_short: count.short,
+    visits_unsure: count.unsure + count.cfUnsure + cfRest.filter((v) => !v.match || !unsure.includes(v.match)).length,
+    people_seen_only_by_cloudflare: count.cfPeople, counter_people: count.top + count.short, counter_unsure: count.unsure,
+  };
   const eligibleLandings = landings.filter((row) => row.t >= since && (showOwner || !SITE.ownerCountries.includes(row.country)));
   const landingsByPlace = new Map();
   for (const row of eligibleLandings) {
@@ -939,10 +998,10 @@ export async function report(page, server) {
         counter_says: v.match ? (v.match.bot ? 'bot' : sure.has(v.match) ? 'surely a person' : 'short, unconfirmed') : '' })) : null, cf_error: cfError || undefined,
       ...(markError ? { visit_marks_error: markError } : {}),
       recovered_visits: recovered.map((v) => ({ ...v, list: recoveredPerson(v) ? 'top (seen only by Cloudflare)' : 'bottom' })), archived_web_referrers: archivedReferrers, server_sources: serverSources, playback: videoRows,
-      site: siteKey, summary, per_day: perDay, pages: pagesOpened, actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
-      language: by('lang'), referrer: by('ref'), events: ev, buy_from: buyFrom, faq, lang_switch: langSw, outbound: out, sections_seen: seen,
+      site: siteKey, summary, per_day: count.perDay, pages: count.pagesOpened, actions: count.actions, os: by('os'), browser: by('br'), device: by('dev'), country: by('country'),
+      language: by('lang'), referrer: by('ref'), events: count.ev, buy_from: count.buyFrom, faq: count.faq, lang_switch: count.langSw, outbound: count.out, sections_seen: count.seen,
       ...(siteKey === 'uamax' ? { mate: mateRows.map(([action, events, visits]) => ({ action, events, visits })) } : {}),
-      left_at: leftAt, demo_button: demoFrom, hover_cards: cards, contacts, community, press_links: pressLinks,
+      left_at: count.leftAt, demo_button: count.demoFrom, hover_cards: count.cards, contacts: count.contacts, community: count.community, press_links: count.pressLinks,
       readers: readers.map((v) => ({ start: new Date(v.t).toISOString(), country: v.country, net: v.net, sys: v.sys, time: v.time, pages: v.pages, steps: v.steps })),
       guides: guideRows.map(([page, n, from, next]) => ({ page, visits: n, from, demo_check_video_buy: next })),
       demo_downloads: downloads.map((r) => ({ time: new Date(r.ts).toISOString(), file: r.path, country: r.country, os: r.os, br: r.br, dev: r.dev, net: r.val, ref: r.ref })),
@@ -1006,9 +1065,9 @@ export async function report(page, server) {
     if (filter !== 'all') params.set('mate_audit', filter);
     return `<a href="?${esc(params.toString())}#mate-audit"${filter === mateAudit ? ' class="on" aria-current="true"' : ''}>${esc(label)}</a>`;
   }).join('') : '';
-  const pct = (n) => (human.length ? Math.round((100 * n) / human.length) + '%' : '—');
+  const pct = (n) => (count.human ? Math.round((100 * n) / count.human) + '%' : '—');
 
-  const peopleBreakdown = `${topPeople.length} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''}${recoveredPeople.length ? ` · ${recoveredPeople.length} seen only by Cloudflare` : ''} · ${shortPeople.length} under 15 s`;
+  const peopleBreakdown = `${count.top} active 15 s+${siteKey === 'fb' ? ` · ${readers.length} readers without the counter` : ''}${count.cfPeople ? ` · ${count.cfPeople} seen only by Cloudflare` : ''} · ${count.short} under 15 s`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${esc(SITE.name)} stats</title><style>
 .cards .report-wide{grid-column:1/-1}
@@ -1043,21 +1102,21 @@ html{scroll-behavior:smooth}#people,#people-short,#unsure{scroll-margin-top:12px
 ${siteKey === 'fb' ? `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
 <div class="tile"><b>${summary.buy_click_sessions}</b>visits clicked Buy</div>
 <div class="tile"><b>${summary.demo_click_sessions}</b>pressed "Download demo"<br><span class="muted">the button on the site</span></div>
-<div class="tile"><b>${downloads.length}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (e-mail)</span></div>
+<div class="tile"><b>${count.downloads}</b>demo actually downloaded<br><span class="muted">from the site or a direct link (e-mail)</span></div>
 <div class="tile"><b>${summary.video_play_sessions}</b>visits played the video</div>
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
-<div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
+<div class="tile"><b>${count.input}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
 <div class="tile"><b>${readers.length}</b>readers without the counter<br><span class="muted">counter was unavailable: seen only by Cloudflare,<br>read on 15 s+ (clip, file check, next page); kept for good from 6 Dec, in the list</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 <div class="tile"><b>${summary.community_submissions}</b>comments<br><span class="muted">reviews and questions submitted</span></div>
 ` : `<div class="tile"><b>${summary.visits_unsure}</b>unsure visits<br><span class="muted">person or bot: the list at the bottom</span></div>
-<div class="tile"><b>${human.filter((s) => s.evs.has(SITE.key)).length}</b>visits: ${esc(SITE.keyName)}</div>
-${siteKey === 'uamax' ? `<div class="tile"><b>${downloads.length}</b>game exe downloaded<br><span class="muted">real file requests from 25 Dec; Telegram is not included</span></div>
-<div class="tile"><b>${human.filter((s) => s.evs.has('support')).length}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
-<div class="tile"><b>${human.filter((s) => s.evs.has('order')).length}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${human.filter((s) => s.evs.has('work')).length}</b>visits opened a work</div>
-<div class="tile"><b>${human.filter((s) => s.evs.has('audio')).length}</b>played the radio spot</div>`}
+<div class="tile"><b>${visitsWith(SITE.key)}</b>visits: ${esc(SITE.keyName)}</div>
+${siteKey === 'uamax' ? `<div class="tile"><b>${count.downloads}</b>game exe downloaded<br><span class="muted">real file requests from 25 Dec; Telegram is not included</span></div>
+<div class="tile"><b>${visitsWith('support')}</b>visits clicked support<br><span class="muted">Monobank, Buy Me a Coffee, USDT</span></div>
+<div class="tile"><b>${visitsWith('order')}</b>visits clicked order<br><span class="muted">Telegram @stark622</span></div>` : `<div class="tile"><b>${visitsWith('work')}</b>visits opened a work</div>
+<div class="tile"><b>${visitsWith('audio')}</b>played the radio spot</div>`}
 <div class="tile"><b>${avgTime} s</b>avg active time (engaged)</div>
-<div class="tile"><b>${human.filter((s) => s.input).length}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
+<div class="tile"><b>${count.input}</b>visits with real input<br><span class="muted">mouse, touch or keys (from 3 Dec)</span></div>
 <div class="tile"><b>${summary.sessions_flagged_bot}</b>flagged as bots<br><span class="muted">excluded</span></div>
 `}
 </div>
@@ -1080,42 +1139,42 @@ ${table('Measured playback · time actually played (new events)', videoRows.map(
 ${allTime ? table('Archived Cloudflare Web Analytics · referral snapshot', archivedReferrers.map((v) => [
   v.from || 'unknown', v.visits, v.pageviews, kyiv(v.as_of).slice(5),
 ]), ['Referrer', 'Visits', 'Pageviews', 'Snapshot (Kyiv)']) : ''}
-${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
-${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
+${siteKey === 'fb' ? `${table('Per day (Kyiv time)', sorted(count.perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', 'Clicked Buy'])}
+${table(`Demo downloads (file requests, Kyiv time; from 26 Nov${count.dlBots ? `; ${count.dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
     kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'], { wide: true })}
 ${table('Guides — help pages (from 3 Dec): visits, where from, what next in the same visit', guideRows, ['Page', 'Visits', 'Came from', 'Demo · check · video · buy'], { wide: true })}
-${table('Download demo clicked from', sorted(demoFrom), ['Button', 'Count'])}
-${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(cards), ['Card', 'Count'])}
-${table('Sections seen', SECTIONS.map((id) => [id, seen[id] || 0, pct(seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
-${table('Left the page at (section on screen, from 19 Nov)', LEFT_AT.filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
-${table('Contact, legal and studio clicks (target:where)', sorted(contacts), ['Target', 'Count'])}
-${table('Press and social links (KVR, Gearspace, MultiLingual, Noizefield, GitHub, YouTube)', sorted(pressLinks), ['Link', 'Count'])}
-${table('Reviews and questions (form opened / submitted)', sorted(community), ['Action', 'Count'])}
-${table('Clicks', sorted(ev), ['Action', 'Count'])}
-${table('File checks (kind:result, no file names)', sorted(checks), ['Check', 'Count'])}
-${table('Demo clips (tab / enlarge)', sorted(clips), ['Clip', 'Count'])}
-${table('Buy clicked from', sorted(buyFrom), ['Button', 'Count'])}
-${table('FAQ opened', sorted(faq), ['Question', 'Count'])}
+${table('Download demo clicked from', sorted(count.demoFrom), ['Button', 'Count'])}
+${table('Hover cards opened (mouse 0.6 s+, from 26 Nov)', sorted(count.cards), ['Card', 'Count'])}
+${table('Sections seen', SECTIONS.map((id) => [id, count.seen[id] || 0, pct(count.seen[id] || 0)]), ['Section', 'Visits', 'Share'])}
+${table('Left the page at (section on screen, from 19 Nov)', LEFT_AT.filter((id) => count.leftAt[id]).map((id) => [id, count.leftAt[id]]), ['Section', 'Visits'])}
+${table('Contact, legal and studio clicks (target:where)', sorted(count.contacts), ['Target', 'Count'])}
+${table('Press and social links (KVR, Gearspace, MultiLingual, Noizefield, GitHub, YouTube)', sorted(count.pressLinks), ['Link', 'Count'])}
+${table('Reviews and questions (form opened / submitted)', sorted(count.community), ['Action', 'Count'])}
+${table('Clicks', sorted(count.ev), ['Action', 'Count'])}
+${table('File checks (kind:result, no file names)', sorted(count.checks), ['Check', 'Count'])}
+${table('Demo clips (tab / enlarge)', sorted(count.clips), ['Clip', 'Count'])}
+${table('Buy clicked from', sorted(count.buyFrom), ['Button', 'Count'])}
+${table('FAQ opened', sorted(count.faq), ['Question', 'Count'])}
 ${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
 ${table('Site language', by('lang'), ['Language', 'Visits', 'Engaged'])}
 ${table('Came from', by('ref'), ['Referrer', 'Visits', 'Engaged'])}
 ${table('Operating system', by('os'), ['OS', 'Visits', 'Engaged'])}
 ${table('Browser', by('br'), ['Browser', 'Visits', 'Engaged'])}
 ${table('Device', by('dev'), ['Device', 'Visits', 'Engaged'])}
-${table('Language switched to', sorted(langSw), ['Language', 'Count'])}
-${table('Outbound links', sorted(out), ['Site', 'Count'])}
-` : `${table('Per day (Kyiv time)', sorted(perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', SITE.keyName])}
-${siteKey === 'uamax' ? table(`Game exe downloads (file requests, Kyiv time; from 25 Dec${dlBots ? `; ${dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
+${table('Language switched to', sorted(count.langSw), ['Language', 'Count'])}
+${table('Outbound links', sorted(count.out), ['Site', 'Count'])}
+` : `${table('Per day (Kyiv time)', sorted(count.perDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [d, v[0], v[1], v[2]]), ['Day', 'Visits', 'Engaged', SITE.keyName])}
+${siteKey === 'uamax' ? table(`Game exe downloads (file requests, Kyiv time; from 25 Dec${count.dlBots ? `; ${count.dlBots} by bots and link scanners left out` : ''})`, downloads.slice().reverse().map((r) => [
     kyiv(r.ts).slice(5), r.country || '—', `${r.os} · ${r.br} · ${r.dev}`, r.val || '—', r.ref || 'direct']), ['Time', 'Country', 'System', 'Network', 'From'], { wide: true }) : ''}
-${table(siteKey === 'uamax' ? 'Releases opened in Telegram' : 'Contact clicks', sorted(keyVals), [siteKey === 'uamax' ? 'Release' : 'Contact', 'Count'])}
-${table('Pages opened', sorted(pagesOpened), ['Page', 'Count'])}
-${table('Sections seen', SITE.sections.filter((id) => seen[id]).map((id) => [id, seen[id], pct(seen[id])]), ['Section', 'Visits', 'Share'])}
-${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => leftAt[id]).map((id) => [id, leftAt[id]]), ['Section', 'Visits'])}
+${table(siteKey === 'uamax' ? 'Releases opened in Telegram' : 'Contact clicks', sorted(count.keyVals), [siteKey === 'uamax' ? 'Release' : 'Contact', 'Count'])}
+${table('Pages opened', sorted(count.pagesOpened), ['Page', 'Count'])}
+${table('Sections seen', SITE.sections.filter((id) => count.seen[id]).map((id) => [id, count.seen[id], pct(count.seen[id])]), ['Section', 'Visits', 'Share'])}
+${table('Left the page at (section on screen)', ['top', ...SITE.sections].filter((id) => count.leftAt[id]).map((id) => [id, count.leftAt[id]]), ['Section', 'Visits'])}
 ${siteKey === 'uamax' ? `<div id="mate-audit" class="mate-audit">
   <nav class="sites" aria-label="Character audit">${auditLinks}</nav>
   ${table('Character and secret room', mateRows, ['Action', 'Events', 'Visits'], { previewRows: 5 })}
  </div>` : ''}
-${table('All actions (event: value)', sorted(actions), ['Action', 'Count'])}
+${table('All actions (event: value)', sorted(count.actions), ['Action', 'Count'])}
 ${table('Country', by('country'), ['Country', 'Visits', 'Engaged'])}
 ${table('Came from', by('ref'), ['Referrer', 'Visits', 'Engaged'])}
 ${table('Operating system', by('os'), ['OS', 'Visits', 'Engaged'])}

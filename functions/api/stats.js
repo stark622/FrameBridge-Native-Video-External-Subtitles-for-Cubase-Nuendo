@@ -7,12 +7,11 @@ const UAMAX_REPORT = 'https://uamaxdub.com/api/stats';
 const PAGE_ROWS = 2000;
 
 const EVENTS = ['rowid', 'ts', 'sid', 'path', 'lang', 'ev', 'val', 'os', 'br', 'dev', 'country', 'ref', 'bot'];
-const events = (filter) => `SELECT ${EVENTS} FROM events WHERE (ts, rowid) > (?, ?) AND rowid <= ? AND ${filter} ORDER BY ts, rowid`;
 const LANDINGS = ['id', 't', 'path', 'country', 'os', 'br', 'dev', 'ref', 'referrer_url', 'source_tag', 'campaign', 'placement'];
 const QUERIES = { // name: [columns, SQL]
-  last_event: [['last_id'], 'SELECT MAX(rowid) AS last_id FROM events'],
-  events_fb: [EVENTS, events("instr(path, ':') = 0")],
-  events_site: [EVENTS, events('path LIKE ?')],
+  events: [EVENTS, `SELECT ${EVENTS} FROM events WHERE (ts, rowid) > (?, ?) AND ts < ? ORDER BY ts, rowid`],
+  // 31.12: the months before the last one are kept as numbers, one row per site and month (CUB\tools\stats_archive.py)
+  totals: [['payload'], 'SELECT payload FROM month_totals WHERE site = ? ORDER BY month DESC'],
   landings: [LANDINGS, `SELECT ${LANDINGS} FROM landing_sources WHERE site = ? AND t >= ? AND excluded = 0 ORDER BY t DESC`],
   readers: [['id', 't', 'country', 'net', 'sys', 'time', 'pages', 'steps'], 'SELECT * FROM cf_readers WHERE t >= ? ORDER BY t'],
   archive: [['kind', 'id', 'payload'], 'SELECT kind, id, payload FROM cf_traffic_archive WHERE site = ? AND (kind = ? OR t >= ?) ORDER BY t DESC'],
@@ -26,10 +25,10 @@ const QUERIES = { // name: [columns, SQL]
     JOIN events e ON e.sid = a.sid AND e.ts >= a.ts AND e.ts < a.ts + 60000
       AND (CASE WHEN instr(e.path, ':') = 0 THEN 'fb' ELSE substr(e.path, 1, instr(e.path, ':') - 1) END) = m.site
     GROUP BY m.start_ts, a.sid`],
-  repeats: [['sid', 'a', 'bot', 'country', 'os', 'br', 'dev', 'path', 'seconds'], `SELECT sid, MIN(ts) AS a, MAX(CASE WHEN bot = 1 THEN 1 ELSE 0 END) AS bot, country, os, br, dev, MIN(path) AS path,
-      group_concat(DISTINCT CAST(ts / 1000 AS INTEGER)) AS seconds FROM events WHERE ts >= ? AND ev != 'dl' AND sid != '' GROUP BY sid`],
+  returns: [['id', 'start_ts', 'same'], 'SELECT id, start_ts, same FROM visit_returns'],
 };
 const WRITES = {
+  mark_return: 'INSERT OR IGNORE INTO visit_returns (id, start_ts, same) VALUES (?, ?, ?)',
   mark_client: 'INSERT OR IGNORE INTO visit_mark_clients (start_ts, client) VALUES (?, ?)',
   reader: 'INSERT OR REPLACE INTO cf_readers (id, t, country, net, sys, time, pages, steps) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   pages_visit: `INSERT OR IGNORE INTO cf_traffic_archive (site, kind, id, t, payload)
